@@ -62,15 +62,7 @@ namespace wow::formats::m2
 
             if (!result)
             {
-                auto error = result.error();
-
-                error.message =
-                    std::string{ "Invalid M2 array " } +
-                    name + ": " +
-                    error.message;
-
-                return core::Result<void>::failure(
-                    std::move(error));
+                return core::Result<void>::failure(core::withContext(result.error(), std::string{ "Invalid M2 array " } + name));
             }
 
             return core::Result<void>::success();

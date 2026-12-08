@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Target architecture
 
-Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 committed; W1.2 Result implementation validated; exhaustive consumer audit remains open. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
+Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 committed; W1.2 Result implementation committed; W1.3 diagnostic context validated; exhaustive consumer audit remains open. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
 
 ## Purpose and scope
 
@@ -81,7 +81,7 @@ Collision geometry independent of visual geometry; WMO grouped geometry and dood
 
 ## Open design checkpoints
 
-Result invalid-access policy; diagnostic origin model; generic array interface; resource identity scope; shader semantics/equality/ownership; optional native diagnostics; atomic registration failure handling; loading context/cache ownership; exact canonical coordinates. No new advanced shader calculations, collision parsing, WMO/ADT parsing, animation, glTF exporter or Unreal integration during structural refactoring. Packaging/install/export configuration deferred.
+Diagnostic origin model; generic array interface; resource identity scope; shader semantics/equality/ownership; optional native diagnostics; atomic registration failure handling; loading context/cache ownership; exact canonical coordinates. No new advanced shader calculations, collision parsing, WMO/ADT parsing, animation, glTF exporter or Unreal integration during structural refactoring. Packaging/install/export configuration deferred.
 
 ## Validation status
 
@@ -104,3 +104,7 @@ Both reference assets passed integration validation, independent capture compari
 ### W1.2 — Result contracts
 
 `Result<T>` retains variant storage and `Result<void>` retains optional storage. All seven accessors check the requested state and invoke `std::terminate()` on invalid access in either build configuration. Operational failures continue to return Error. Termination also terminates the host process. Public factories remain by value; private constructors take rvalue references to avoid intermediate moves. `Result<Error>` and cv-qualified Error specializations are explicitly unsupported. Lvalue access borrows; rvalue access permits transfer without changing the active alternative. Moved-from contents must not be relied upon. Both configurations passed 1,725 tests (user-reported). Exhaustive consumer access verification remains open under F-008.
+
+### W1.3 — Diagnostic context
+
+`wow::core::withContext(Error error, std::string_view context)` is an inline free function in `wow/core/Error.h`. It prepends context followed by `": "` to the message, preserving error code and optional offset. Nested context is supported; the by-value Error parameter permits copying or moving. Domain-specific wrappers may construct prefixes and delegate to the shared helper. Prefer explicit `core::withContext` qualification to avoid ambiguity with local helpers. Preserve existing diagnostic text and const qualification; transfer errors from non-const results when no longer needed. Offset origin changes remain separate under W1.5. Seven new unit tests added; user reported both full suites passing and snapshots unchanged. Expected total: 1,732 tests per configuration.

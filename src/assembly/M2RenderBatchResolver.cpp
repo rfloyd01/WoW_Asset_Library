@@ -95,40 +95,22 @@ namespace wow::assembly
 
         if (!textureResult)
         {
-            auto error = textureResult.error();
-
-            error.message =
-                "M2 rendering batch " +
-                std::to_string(nativeBatchIndex) +
-                ": " +
-                error.message;
-
-            return Result::failure(
-                std::move(error));
+            return Result::failure(withContext(textureResult.error(), std::string{ "M2 rendering batch " } + std::to_string(nativeBatchIndex)));
         }
 
-        resolved.textureResolution =
-            std::move(textureResult).value();
+        resolved.textureResolution = std::move(textureResult).value();
 
         // Construct engine-independent representation.
-        resolved.batch.sectionIndex =
-            textureUnit.skinSectionIndex;
+        resolved.batch.sectionIndex = textureUnit.skinSectionIndex;
+        resolved.batch.material = resolved.resolvedMaterial.state;
+        resolved.batch.textureBindings.reserve( resolved.textureResolution.bindingCount());
 
-        resolved.batch.material =
-            resolved.resolvedMaterial.state;
-
-        resolved.batch.textureBindings.reserve(
-            resolved.textureResolution.bindingCount());
-
-        for (const auto& binding :
-            resolved.textureResolution.bindings)
+        for (const auto& binding : resolved.textureResolution.bindings)
         {
-            resolved.batch.textureBindings.push_back(
-                binding.binding);
+            resolved.batch.textureBindings.push_back(binding.binding);
         }
 
-        return Result::success(
-            std::move(resolved));
+        return Result::success(std::move(resolved));
     }
 
     core::Result<std::vector<ResolvedM2RenderBatch>>
@@ -169,7 +151,6 @@ namespace wow::assembly
             batches.push_back(std::move(batchResult).value());
         }
 
-        return Result::success(
-            std::move(batches));
+        return Result::success(std::move(batches));
     }
 }

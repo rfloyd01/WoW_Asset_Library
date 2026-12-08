@@ -24,18 +24,6 @@ namespace wow::assembly
     {
         using Result = core::Result<ResolvedM2Model>;
 
-        core::Error withContext(
-            std::string_view context,
-            core::Error error)
-        {
-            error.message =
-                std::string(context) +
-                ": " +
-                error.message;
-
-            return error;
-        }
-
         core::Result<void> validateCount(
             std::string_view name,
             std::size_t expected,
@@ -130,10 +118,7 @@ namespace wow::assembly
 
         if (!meshResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 mesh assembly",
-                    meshResult.error()));
+            return Result::failure(withContext(meshResult.error(), "M2 mesh assembly"));
         }
 
         auto mesh =
@@ -147,10 +132,7 @@ namespace wow::assembly
 
         if (!sectionResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 section assembly",
-                    sectionResult.error()));
+            return Result::failure(withContext(sectionResult.error(), "M2 section assembly"));
         }
 
         auto sections =
@@ -175,10 +157,7 @@ namespace wow::assembly
 
         if (!textureResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 texture resolution",
-                    textureResult.error()));
+            return Result::failure(withContext(textureResult.error(), "M2 texture resolution"));
         }
 
         auto textures =
@@ -195,10 +174,7 @@ namespace wow::assembly
 
         if (!batchResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 render batch resolution",
-                    batchResult.error()));
+            return Result::failure(withContext(batchResult.error(), "M2 render batch resolution"));
         }
 
         auto resolvedBatches =
@@ -224,10 +200,7 @@ namespace wow::assembly
 
         if (!modelResult)
         {
-            return Result::failure(
-                withContext(
-                    "Model asset creation",
-                    modelResult.error()));
+            return Result::failure(withContext(modelResult.error(), "Model asset creation"));
         }
 
         // 9. Construct independently owned output.

@@ -26,20 +26,7 @@ namespace wow::loaders
 {
     namespace
     {
-        using Result =
-            core::Result<assembly::ResolvedM2Model>;
-
-        core::Error withContext(
-            std::string_view context,
-            core::Error error)
-        {
-            error.message =
-                std::string(context) +
-                ": " +
-                error.message;
-
-            return error;
-        }
+        using Result = core::Result<assembly::ResolvedM2Model>;
     }
 
     core::Result<assembly::ResolvedM2Model>
@@ -54,10 +41,7 @@ namespace wow::loaders
 
         if (!containerResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 container parsing",
-                    containerResult.error()));
+            return Result::failure(withContext(containerResult.error(), "M2 container parsing"));
         }
 
         const auto& container =
@@ -73,14 +57,10 @@ namespace wow::loaders
 
         if (!headerResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 header parsing",
-                    headerResult.error()));
+            return Result::failure(withContext(headerResult.error(), "M2 header parsing"));
         }
 
-        const auto& header =
-            headerResult.value();
+        const auto& header = headerResult.value();
 
         // 3. Parse M2 vertices.
         const auto vertexResult =
@@ -90,10 +70,7 @@ namespace wow::loaders
 
         if (!vertexResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 vertex parsing",
-                    vertexResult.error()));
+            return Result::failure(withContext(vertexResult.error(), "M2 vertex parsing"));
         }
 
         // 4. Parse native materials.
@@ -104,10 +81,7 @@ namespace wow::loaders
 
         if (!materialResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 material parsing",
-                    materialResult.error()));
+            return Result::failure(withContext(materialResult.error(), "M2 material parsing"));
         }
 
         // 5. Parse native textures.
@@ -118,10 +92,7 @@ namespace wow::loaders
 
         if (!textureResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 texture parsing",
-                    textureResult.error()));
+            return Result::failure(withContext(textureResult.error(), "M2 texture parsing"));
         }
 
         // 6. Parse the texture lookup table.
@@ -132,10 +103,7 @@ namespace wow::loaders
 
         if (!textureLookupResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 texture lookup parsing",
-                    textureLookupResult.error()));
+            return Result::failure(withContext(textureLookupResult.error(), "M2 texture lookup parsing"));
         }
 
         // 7. Parse the SKIN header.
@@ -145,14 +113,10 @@ namespace wow::loaders
 
         if (!skinHeaderResult)
         {
-            return Result::failure(
-                withContext(
-                    "SKIN header parsing",
-                    skinHeaderResult.error()));
+            return Result::failure(withContext(skinHeaderResult.error(), "M2 SKIN header parsing"));
         }
 
-        const auto& skinHeader =
-            skinHeaderResult.value();
+        const auto& skinHeader = skinHeaderResult.value();
 
         // 8. Parse SKIN topology.
         const auto topologyResult =
@@ -162,10 +126,7 @@ namespace wow::loaders
 
         if (!topologyResult)
         {
-            return Result::failure(
-                withContext(
-                    "SKIN topology parsing",
-                    topologyResult.error()));
+            return Result::failure(withContext(topologyResult.error(), "M2 SKIN topology parsing"));
         }
 
         // 9. Parse SKIN submeshes.
@@ -176,10 +137,7 @@ namespace wow::loaders
 
         if (!submeshResult)
         {
-            return Result::failure(
-                withContext(
-                    "SKIN submesh parsing",
-                    submeshResult.error()));
+            return Result::failure(withContext(submeshResult.error(), "M2 SKIN submesh parsing"));
         }
 
         // 10. Parse SKIN texture units.
@@ -190,10 +148,7 @@ namespace wow::loaders
 
         if (!textureUnitResult)
         {
-            return Result::failure(
-                withContext(
-                    "SKIN texture unit parsing",
-                    textureUnitResult.error()));
+            return Result::failure(withContext(textureUnitResult.error(), "M2 SKIN texture unit parsing"));
         }
 
         // 11. Construct the assembly input.
@@ -217,10 +172,7 @@ namespace wow::loaders
 
         if (!assemblyResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 model assembly",
-                    assemblyResult.error()));
+            return Result::failure(withContext(assemblyResult.error(), "M2 model assembly"));
         }
 
         return assemblyResult;
@@ -236,10 +188,7 @@ namespace wow::loaders
 
         if (!m2FileResult)
         {
-            return Result::failure(
-                withContext(
-                    "M2 file loading",
-                    m2FileResult.error()));
+            return Result::failure(withContext(m2FileResult.error(), "M2 file loading"));
         }
 
         const auto skinFileResult =
@@ -247,14 +196,9 @@ namespace wow::loaders
 
         if (!skinFileResult)
         {
-            return Result::failure(
-                withContext(
-                    "SKIN file loading",
-                    skinFileResult.error()));
+            return Result::failure(withContext(skinFileResult.error(), "SKIN file loading"));
         }
 
-        return load(
-            m2FileResult.value().data(),
-            skinFileResult.value().data());
+        return load(m2FileResult.value().data(), skinFileResult.value().data());
     }
 }

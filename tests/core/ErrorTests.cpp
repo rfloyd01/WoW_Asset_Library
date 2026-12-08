@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 namespace wow::core
 {
@@ -78,5 +79,107 @@ namespace wow::core
 
         EXPECT_EQ(error.message, "Original message.");
         EXPECT_EQ(message, "Modified message.");
+    }
+
+    TEST(ErrorTests, WithContextPrependsMessage)
+    {
+        const Error error{
+            ErrorCode::InvalidData,
+            "Invalid vertex."
+        };
+
+        const auto contextual = withContext(error, "M2 parsing");
+
+        EXPECT_EQ(contextual.message, "M2 parsing: Invalid vertex.");
+    }
+
+    TEST(ErrorTests, WithContextPreservesErrorCode)
+    {
+        const Error error{
+            ErrorCode::OutOfBounds,
+            "Invalid read."
+        };
+
+        const auto contextual = withContext(error, "Header");
+
+        EXPECT_EQ(contextual.code, ErrorCode::OutOfBounds);
+    }
+
+    TEST(ErrorTests, WithContextPreservesOffset)
+    {
+        const Error error{
+            ErrorCode::OutOfBounds,
+            "Invalid read.",
+            128
+        };
+
+        const auto contextual = withContext(error, "Header");
+
+        ASSERT_TRUE(contextual.offset.has_value());
+        EXPECT_EQ(*contextual.offset, 128u);
+    }
+
+    TEST(ErrorTests, WithContextPreservesAbsentOffset)
+    {
+        const Error error{
+            ErrorCode::InvalidData,
+            "Invalid model."
+        };
+
+        const auto contextual = withContext(error, "Model loading");
+
+        EXPECT_FALSE(contextual.offset.has_value());
+    }
+
+    TEST(ErrorTests, WithContextDoesNotModifyOriginalError)
+    {
+        const Error error{
+            ErrorCode::InvalidData,
+            "Original message.",
+            64
+        };
+
+        const auto contextual = withContext(error, "Context");
+
+        EXPECT_EQ(error.message, "Original message.");
+        EXPECT_EQ(contextual.message, "Context: Original message.");
+    }
+
+    TEST(ErrorTests, WithContextSupportsMovedErrors)
+    {
+        Error error{
+            ErrorCode::InvalidData,
+            "Invalid texture.",
+            128
+        };
+
+        const auto contextual =
+            withContext(std::move(error), "Texture loading");
+
+        EXPECT_EQ(contextual.code, ErrorCode::InvalidData);
+        EXPECT_EQ(contextual.message, "Texture loading: Invalid texture.");
+        EXPECT_EQ(contextual.offset, 128u);
+    }
+
+    TEST(ErrorTests, WithContextSupportsNestedContext)
+    {
+        const Error error{
+            ErrorCode::OutOfBounds,
+            "Invalid read.",
+            256
+        };
+
+        const auto contextual = withContext(
+            withContext(error, "Vertex parsing"),
+            "Model loading"
+        );
+
+        EXPECT_EQ(
+            contextual.message,
+            "Model loading: Vertex parsing: Invalid read."
+        );
+
+        EXPECT_EQ(contextual.code, ErrorCode::OutOfBounds);
+        EXPECT_EQ(contextual.offset, 256u);
     }
 }

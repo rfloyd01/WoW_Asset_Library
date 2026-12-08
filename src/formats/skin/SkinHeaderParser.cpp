@@ -40,14 +40,7 @@ namespace wow::formats::skin
 
             if (!result)
             {
-                auto error = result.error();
-
-                error.message =
-                    std::string{ "Invalid SKIN array " } +
-                    name + ": " + error.message;
-
-                return core::Result<void>::failure(
-                    std::move(error));
+                return core::Result<void>::failure(core::withContext(result.error(), std::string{ "Invalid SKIN array " } + name));
             }
 
             return core::Result<void>::success();
@@ -97,10 +90,7 @@ namespace wow::formats::skin
         header.boneIndices = readArray(reader);
         header.submeshes = readArray(reader);
         header.textureUnits = readArray(reader);
-
-        header.boneCount =
-            reader.read<std::uint32_t>().value();
-
+        header.boneCount = reader.read<std::uint32_t>().value();
         header.shadowBatches = readArray(reader);
 
         if (reader.position() != SkinHeaderSize)

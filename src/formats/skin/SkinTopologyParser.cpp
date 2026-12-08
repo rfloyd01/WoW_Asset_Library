@@ -38,14 +38,7 @@ namespace wow::formats::skin
 
             if (!bytesResult)
             {
-                auto error = bytesResult.error();
-
-                error.message =
-                    std::string{ "Invalid SKIN array " } +
-                    name + ": " + error.message;
-
-                return core::Result<Array>::failure(
-                    std::move(error));
+                return core::Result<Array>::failure(core::withContext(bytesResult.error(), std::string{ "Invalid SKIN array " } + name));
             }
 
             Array values;

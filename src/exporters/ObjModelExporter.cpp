@@ -23,11 +23,9 @@ namespace wow::exporters
     {
         using Path = std::filesystem::path;
 
-        using ExportResult =
-            core::Result<ObjModelExportReport>;
+        using ExportResult = core::Result<ObjModelExportReport>;
 
-        using ValidationResult =
-            core::Result<void>;
+        using ValidationResult = core::Result<void>;
 
         struct PackagePaths
         {
@@ -38,21 +36,7 @@ namespace wow::exporters
             std::string materialLibrary;
         };
 
-        using PathResult =
-            core::Result<PackagePaths>;
-
-        core::Error withContext(
-            core::Error error,
-            std::string_view operation)
-        {
-            error.message =
-                "OBJ model export [" +
-                std::string(operation) +
-                "]: " +
-                error.message;
-
-            return error;
-        }
+        using PathResult = core::Result<PackagePaths>;
 
         ValidationResult batchError(
             std::size_t batchIndex,

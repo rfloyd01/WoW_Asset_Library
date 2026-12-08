@@ -45,7 +45,11 @@ namespace wow::core
 		{
 			auto* value = std::get_if<T>(&m_data);
 
-			if (!value) std::terminate();
+			if (!value)
+			{
+				std::terminate();
+			}
+
 			return *value;
 		}
 
@@ -53,7 +57,11 @@ namespace wow::core
 		{
 			const auto* value = std::get_if<T>(&m_data);
 
-			if (!value) std::terminate();
+			if (!value)
+			{
+				std::terminate();
+			}
+
 			return *value;
 		}
 
@@ -66,7 +74,11 @@ namespace wow::core
 		{
 			const auto* error = std::get_if<Error>(&m_data);
 
-			if (!error) std::terminate();
+			if (!error)
+			{
+				std::terminate();
+			}
+
 			return *error;
 		}
 
@@ -118,13 +130,21 @@ namespace wow::core
 
 		const Error& error() const&
 		{
-			if (!m_error.has_value()) std::terminate();
+			if (!m_error.has_value())
+			{
+				std::terminate();
+			}
+
 			return *m_error;
 		}
 
 		Error&& error()&&
 		{
-			if (!m_error.has_value()) std::terminate();
+			if (!m_error.has_value())
+			{
+				std::terminate();
+			}
+
 			return std::move(*m_error);
 		}
 

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace wow::core
 {
@@ -35,4 +36,10 @@ namespace wow::core
         std::string message;
         std::optional<std::size_t> offset;
     };
+
+    [[nodiscard]] inline Error withContext(Error error, std::string_view context)
+    {
+        error.message = std::string(context) + ": " + error.message;
+        return error;
+    }
 }

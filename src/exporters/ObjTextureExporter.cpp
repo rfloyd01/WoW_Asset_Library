@@ -42,20 +42,9 @@ namespace wow::exporters
         using TextureResult =
             core::Result<ObjExportedTexture>;
 
-        core::Error withTextureContext(
-            core::Error error,
-            std::uint32_t fileDataId,
-            std::string_view operation)
+        core::Error withTextureContext(core::Error error, std::uint32_t fileDataId, std::string_view operation)
         {
-            error.message =
-                "Texture FileDataID " +
-                std::to_string(fileDataId) +
-                " [" +
-                std::string(operation) +
-                "]: " +
-                error.message;
-
-            return error;
+            return core::withContext(std::move(error), "Texture FileDataID " + std::to_string(fileDataId) + " [" + std::string(operation) + "]");
         }
 
         bool isSafePathCharacter(
@@ -287,7 +276,7 @@ namespace wow::exporters
                 {
                     return PlanResult::failure(
                         withTextureContext(
-                            source.error(),
+                            std::move(source).error(),
                             fileDataId,
                             "resource resolution"));
                 }
@@ -307,7 +296,6 @@ namespace wow::exporters
 
             // Ensure no planned output aliases a registered
             // source used by this export.
-
             for (const auto& destination : plan)
             {
                 for (const auto& source : plan)
@@ -325,8 +313,7 @@ namespace wow::exporters
                 }
             }
 
-            return PlanResult::success(
-                std::move(plan));
+            return PlanResult::success(std::move(plan));
         }
 
         core::Result<void> validateOutputPaths(

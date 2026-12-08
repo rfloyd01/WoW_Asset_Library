@@ -349,15 +349,7 @@ namespace wow::resources
 
                 if (!resource)
                 {
-                    auto error = resource.error();
-
-                    error.message =
-                        name +
-                        "[" + std::to_string(i) + "]: " +
-                        error.message;
-
-                    return ResourceListResult::failure(
-                        std::move(error));
+                    return ResourceListResult::failure(core::withContext(std::move(resource).error(), name + "[" + std::to_string(i) + "]"));
                 }
 
                 resources.push_back(
@@ -573,17 +565,7 @@ namespace wow::resources
 
                     if (!result)
                     {
-                        auto error = result.error();
-
-                        error.message =
-                            name +
-                            "[" +
-                            std::to_string(i) +
-                            "]: " +
-                            error.message;
-
-                        return core::Result<void>::failure(
-                            std::move(error));
+                        return core::Result<void>::failure(core::withContext(std::move(result).error(), name + "[" + std::to_string(i) + "]"));
                     }
                 }
 

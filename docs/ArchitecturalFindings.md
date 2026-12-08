@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 6 resolved, 1 deferred, 65 open (F-070 partially addressed).
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 7 resolved, 1 deferred, 64 open (F-070 partially addressed).
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-008 | P2 | Result access audit | W1.2 | Open |
 | F-009 | P2 | Consumer build/package integration | Future | Deferred |
 | F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Resolved |
-| F-011 | P2 | Diagnostic context | W1.3 | Open |
+| F-011 | P2 | Diagnostic context | W1.3 | Resolved |
 | F-012 | P2 | Invalid Result access policy | W1.2 | Resolved |
 | F-013 | P3 | Intermediate Result moves | W1.2 | Resolved |
 | F-014 | P2 | BinaryFile ownership/copies | W1.4 | Open |
@@ -107,3 +107,9 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 - F-013: Private constructors accept rvalue references; public factories unchanged. Three move-count tests verify successful construction. 29 error propagation moves and section value transfer implemented.
 - Seven compile-time accessor checks and two error ownership tests added; 12 new runtime tests. User confirmed 1,725 tests in each configuration, both real-asset regressions, unchanged snapshots and clean whitespace checks.
 - F-008 remains open: refreshed include/src inventory contains 321 matching access lines (including non-Result accesses); representative state, bounds, lifetime and move checks found no confirmed violation, but exhaustive control-flow verification is not established. Tools were not included in the refreshed archive.
+
+## W1.3 completion evidence (2026-12-08)
+
+- F-011: Shared inline `wow::core::withContext(Error, std::string_view)` in `include/wow/core/Error.h` centralizes message prefixing while preserving code and optional offset. Seven new tests in `tests/core/ErrorTests.cpp` cover formatting, metadata, copying, moving and nested context. Specialized wrappers may delegate to the shared helper.
+- Consumer migration reported complete. An ADL ambiguity required migrating local helpers in the same buildable batch. A wrong Result error access and a missing diagnostic prefix were detected by existing tests and corrected without weakening tests. Updated `WowExportModelLoader.cpp` reviewed directly; other final migrated files not independently inspected.
+- User confirmed full Debug and Release suites pass (expected 1,732 tests each), unchanged regression snapshots and clean Git checks. W1.3 commit pending; W1.2 committed, hash not supplied. F-008 remains open.

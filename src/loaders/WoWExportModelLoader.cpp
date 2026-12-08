@@ -26,27 +26,9 @@ namespace wow::loaders
 {
     namespace
     {
-        using LoadResult =
-            core::Result<WowExportLoadedModel>;
-
-        using SkinIdResult =
-            core::Result<std::uint32_t>;
-
-        using ResourceReference =
-            resources::WowExportResourceReference;
-
-        core::Error withContext(
-            core::Error error,
-            std::string_view operation)
-        {
-            error.message =
-                "Model loading [" +
-                std::string(operation) +
-                "]: " +
-                error.message;
-
-            return error;
-        }
+        using LoadResult = core::Result<WowExportLoadedModel>;
+        using SkinIdResult = core::Result<std::uint32_t>;
+        using ResourceReference = resources::WowExportResourceReference;
 
         bool containsResource(
             std::span<const ResourceReference> resources,
@@ -192,10 +174,7 @@ namespace wow::loaders
 
         if (!manifest)
         {
-            return LoadResult::failure(
-                withContext(
-                    manifest.error(),
-                    "manifest loading"));
+            return LoadResult::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
         }
 
         resources::AssetResourceIndex resourceIndex;
@@ -208,21 +187,14 @@ namespace wow::loaders
 
         if (!registration)
         {
-            return LoadResult::failure(
-                withContext(
-                    registration.error(),
-                    "resource registration"));
+            return LoadResult::failure(core::withContext(registration.error(), "Model loading [resource registration]"));
         }
 
-        const auto m2File =
-            io::BinaryFile::load(m2Path);
+        const auto m2File = io::BinaryFile::load(m2Path);
 
         if (!m2File)
         {
-            return LoadResult::failure(
-                withContext(
-                    m2File.error(),
-                    "M2 file loading"));
+            return LoadResult::failure(core::withContext(m2File.error(), "Model loading [M2 file loading]"));
         }
 
         auto primarySkin =
@@ -234,22 +206,14 @@ namespace wow::loaders
 
                 if (!container)
                 {
-                    return SkinIdResult::failure(
-                        withContext(
-                            container.error(),
-                            "M2 container parsing"));
+                    return SkinIdResult::failure(core::withContext(container.error(), "Model loading [M2 container parsing]"));
                 }
 
-                const auto header =
-                    formats::m2::M2HeaderParser::parse(
-                        container.value().modelData());
+                const auto header = formats::m2::M2HeaderParser::parse(container.value().modelData());
 
                 if (!header)
                 {
-                    return SkinIdResult::failure(
-                        withContext(
-                            header.error(),
-                            "M2 header parsing"));
+                    return SkinIdResult::failure(core::withContext(header.error(), "Model loading [M2 header parsing]"));
                 }
 
                 auto selected =
@@ -260,10 +224,7 @@ namespace wow::loaders
 
                 if (!selected)
                 {
-                    return SkinIdResult::failure(
-                        withContext(
-                            selected.error(),
-                            "primary SKIN selection"));
+                    return SkinIdResult::failure(core::withContext(std::move(selected).error(), "Model loading [primary SKIN selection]"));
                 }
 
                 const auto textures =
@@ -273,10 +234,7 @@ namespace wow::loaders
 
                 if (!textures)
                 {
-                    return SkinIdResult::failure(
-                        withContext(
-                            textures.error(),
-                            "texture dependency validation"));
+                    return SkinIdResult::failure(core::withContext(textures.error(), "Model loading [texture dependency validation]"));
                 }
 
                 return selected;
@@ -287,28 +245,18 @@ namespace wow::loaders
             return LoadResult::failure(std::move(primarySkin).error());
         }
 
-        auto skinPath =
-            resourceIndex.resolve(
-                primarySkin.value());
+        auto skinPath = resourceIndex.resolve(primarySkin.value());
 
         if (!skinPath)
         {
-            return LoadResult::failure(
-                withContext(
-                    skinPath.error(),
-                    "primary SKIN resolution"));
+            return LoadResult::failure(core::withContext(std::move(skinPath).error(), "Model loading [primary SKIN resolution]"));
         }
 
-        const auto skinFile =
-            io::BinaryFile::load(
-                skinPath.value());
+        const auto skinFile = io::BinaryFile::load(skinPath.value());
 
         if (!skinFile)
         {
-            return LoadResult::failure(
-                withContext(
-                    skinFile.error(),
-                    "SKIN file loading"));
+            return LoadResult::failure(core::withContext(skinFile.error(), "Model loading [SKIN file loading]"));
         }
 
         auto resolvedModel =
@@ -318,18 +266,15 @@ namespace wow::loaders
 
         if (!resolvedModel)
         {
-            return LoadResult::failure(
-                withContext(
-                    resolvedModel.error(),
-                    "model assembly"));
+            return LoadResult::failure(core::withContext(std::move(resolvedModel).error(), "Model loading [model assembly]"));
         }
 
         return LoadResult::success({
-            std::move(resolvedModel.value()),
-            std::move(manifest.value()),
+            std::move(resolvedModel).value(),
+            std::move(manifest).value(),
             std::move(resourceIndex),
             m2File.value().path(),
-            std::move(skinPath.value()),
+            std::move(skinPath).value(),
             primarySkin.value()
             });
     }

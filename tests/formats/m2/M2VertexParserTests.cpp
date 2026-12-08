@@ -8,7 +8,7 @@
 #include <span>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/formats/m2/M2VertexParser.h"
 
 namespace wow::formats::m2

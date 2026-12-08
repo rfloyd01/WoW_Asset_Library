@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/exporters/ObjWriter.h"
 
 namespace wow::exporters

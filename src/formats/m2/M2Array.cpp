@@ -2,7 +2,7 @@
 
 #include <limits>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::formats::m2
 {

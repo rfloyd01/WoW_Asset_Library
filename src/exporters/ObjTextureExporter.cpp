@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"

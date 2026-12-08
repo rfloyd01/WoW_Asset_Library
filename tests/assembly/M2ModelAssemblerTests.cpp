@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "wow/core/Result.h"
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 #include "wow/assets/ModelAsset.h"
 #include "wow/assets/BlendMode.h"

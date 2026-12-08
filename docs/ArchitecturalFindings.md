@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 3 resolved, 1 deferred, 68 open (F-070 partially addressed).
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 4 resolved, 1 deferred, 67 open (F-070 partially addressed).
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-007 | P2 | File cohesion and API visibility | W9.2–4 (throughout) | Open |
 | F-008 | P2 | Result access audit | W1.2 | Open |
 | F-009 | P2 | Consumer build/package integration | Future | Deferred |
-| F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Open |
+| F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Resolved |
 | F-011 | P2 | Diagnostic context | W1.3 | Open |
 | F-012 | P2 | Invalid Result access policy | W1.2 | Open |
 | F-013 | P3 | Intermediate Result moves | W1.2 | Open |
@@ -94,3 +94,9 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 - F-069: `tests/regression/` provides checksums, snapshot serialization, capture and comparison; `tests/integration/ModelRegressionTests.cpp` and its CMake registration provide two opt-in real-asset tests. Both passed in Debug and Release; independent captures matched and JSON SHA-256 hashes matched. Reference snapshots committed by user; exact commit hash not supplied. W9.12 remains a final revalidation gate.
 - F-070: `tests/regression/BenchmarkMain.cpp` and its CMake target provide a standalone warm-cache Release benchmark. Twelve operation/asset summaries captured; see `RegressionBaseline.md`. Memory/allocations not measured; keep open for W9.12. Benchmark commit hash not supplied.
 - F-068 remains open: two real assets supplement existing unit coverage but do not complete the coverage audit. No other finding is closed by the existence of regression safeguards.
+
+## W1.1 completion evidence
+
+- F-010: Consolidated `ErrorCode` and `Error` in `include/wow/core/Error.h`; removed `ErrorCode.h` after 50 include replacements and nine redundant include removals. Existing error contracts and Result implementation preserved.
+- Added six runtime tests and two compile-time assertions in `tests/core/ErrorTests.cpp`. User reported successful Debug compilation and all 1,713 tests passing.
+- Final explicit verification of both real-asset tests and unchanged committed snapshots is required before committing W1.1. No snapshot regeneration authorized.

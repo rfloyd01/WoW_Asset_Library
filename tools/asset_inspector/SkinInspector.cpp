@@ -17,7 +17,6 @@
 #include "wow/io/BinaryFile.h"
 #include "wow/formats/skin/SkinHeader.h"
 #include "wow/formats/skin/SkinHeaderParser.h"
-#include "wow/core/ErrorCode.h"
 #include "wow/formats/skin/SkinTopology.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
 #include "wow/formats/skin/SkinSubmesh.h"

@@ -1,7 +1,6 @@
 #include "wow/io/ChunkReader.h"
 
 #include "wow/core/Error.h"
-#include "wow/core/ErrorCode.h"
 
 namespace wow::io
 {

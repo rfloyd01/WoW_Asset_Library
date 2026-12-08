@@ -5,7 +5,7 @@
 #include <system_error>
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::resources
 {

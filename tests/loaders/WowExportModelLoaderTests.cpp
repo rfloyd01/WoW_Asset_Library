@@ -3,7 +3,7 @@
 #include "../fixtures/FilesystemFixture.h"
 #include "wow/loaders/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include <algorithm>
 #include <initializer_list>
 #include <string_view>

@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/assets/ModelAsset.h"
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshVertex.h"

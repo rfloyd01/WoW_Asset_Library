@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/BinaryReader.h"
 
 namespace wow::formats::skin

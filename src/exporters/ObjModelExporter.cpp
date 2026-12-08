@@ -9,7 +9,7 @@
 #include <system_error>
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/assembly/M2VertexShader.h"
 #include "wow/assembly/M2PixelShader.h"
 

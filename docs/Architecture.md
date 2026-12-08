@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Target architecture
 
-Status: agreed target direction; W0 regression infrastructure validated, M1 documentation commit and tag pending. Production migration has not begun; detailed implementation contracts remain pending. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
+Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 implementation and Debug suite complete; remaining implementation contracts pending. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
 
 ## Purpose and scope
 
@@ -94,3 +94,9 @@ The test-only `tests/regression/` module provides `wow::regression_support`, can
 Committed JSON snapshots under `tests/regression/baselines/` preserve native resource identity, geometry, effective ordered render batches, shader and binding semantics, decoded mip pixels and exported package checksums. Native inputs remain outside Git under `resources/models/wow.export/` by default; generated outputs are ignored. Comparisons use the existing production pipeline. Keep baseline files unchanged during behavior-preserving refactoring; intentional changes require explicit review.
 
 Both reference assets passed integration validation, independent capture comparison and byte-identical JSON verification. Debug and Release each passed 1,707 tests (1,705 unit tests and two integration tests), as reported locally. Blender validation and Release timing references are recorded in `RegressionBaseline.md`. These safeguards do not establish that the target architecture is implemented, nor cover every native format or shader. See `RefactoringRoadmap.md` for validation cadence and milestone gates.
+
+## Production migration progress
+
+### W1.1 — Error representation
+
+`wow/core/Error.h` now defines both `ErrorCode` and `Error`; the former `ErrorCode.h` header has been removed. The enum retains its underlying `std::uint32_t` type and ordering. `Error` remains an aggregate with an owning message and optional byte offset, independent of Result. Dedicated tests establish these contracts. Result access policy, diagnostic context and absolute offsets remain separate work packages.

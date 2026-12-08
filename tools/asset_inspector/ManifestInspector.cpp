@@ -8,7 +8,6 @@
 #include <unordered_map>
 
 #include "wow/core/Error.h"
-#include "wow/core/ErrorCode.h"
 #include "wow/resources/AssetResourceIndex.h"
 #include "wow/resources/WowExportManifestLoader.h"
 #include "wow/resources/WowExportResourceReference.h"

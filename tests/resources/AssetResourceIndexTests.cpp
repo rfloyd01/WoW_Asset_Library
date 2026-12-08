@@ -7,7 +7,7 @@
 #include <string>
 #include <system_error>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/resources/AssetResourceIndex.h"
 
 namespace wow::resources

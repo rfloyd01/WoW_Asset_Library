@@ -48,6 +48,7 @@ add_executable(wow_asset_tests
     exporters/ObjModelExporterTests.cpp
     exporters/MtlWriterTests.cpp
     core/ResultTests.cpp
+    core/ErrorTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp

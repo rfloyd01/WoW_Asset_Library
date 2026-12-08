@@ -10,7 +10,7 @@
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshSection.h"
 #include "wow/assets/RenderBatch.h"
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::assets
 {

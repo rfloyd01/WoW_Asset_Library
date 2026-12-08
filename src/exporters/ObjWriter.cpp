@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::exporters
 {

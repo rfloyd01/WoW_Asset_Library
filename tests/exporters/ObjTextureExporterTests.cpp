@@ -9,7 +9,7 @@
 #include <system_error>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/exporters/ObjTextureExporter.h"
 

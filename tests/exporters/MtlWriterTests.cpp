@@ -11,7 +11,7 @@
 #include <string_view>
 #include <system_error>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/assets/BlendMode.h"
 #include "wow/assets/TextureAddressMode.h"
 #include "wow/assets/TextureCoordinateSource.h"

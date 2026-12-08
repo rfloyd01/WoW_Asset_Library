@@ -9,7 +9,7 @@
 
 #include "wow/assembly/M2SectionAssembler.h"
 #include "wow/assets/MeshVertex.h"
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::assembly
 {

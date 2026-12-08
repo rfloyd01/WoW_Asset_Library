@@ -8,7 +8,7 @@
 #include <string_view>
 #include <system_error>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/resources/WowExportManifestLoader.h"
 
 namespace wow::resources

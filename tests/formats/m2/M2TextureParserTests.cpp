@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/formats/m2/M2TextureParser.h"
 
 namespace wow::formats::m2

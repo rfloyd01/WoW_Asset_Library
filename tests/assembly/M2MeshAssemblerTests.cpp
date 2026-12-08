@@ -6,7 +6,7 @@
 #include <limits>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/assembly/M2MeshAssembler.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
 

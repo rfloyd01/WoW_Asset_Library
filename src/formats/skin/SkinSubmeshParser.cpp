@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/formats/skin/SkinHeader.h"
 
 namespace wow::formats::skin

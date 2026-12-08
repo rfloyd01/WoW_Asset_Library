@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
 

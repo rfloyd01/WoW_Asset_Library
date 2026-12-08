@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "wow/assembly/M2TextureResolver.h"
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 
 namespace wow::assembly
 {

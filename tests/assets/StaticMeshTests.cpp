@@ -4,7 +4,7 @@
 #include <limits>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/assets/StaticMesh.h"
 
 namespace wow::assets

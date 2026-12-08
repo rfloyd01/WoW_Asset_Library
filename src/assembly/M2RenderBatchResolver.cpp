@@ -5,7 +5,6 @@
 #include <utility>
 
 #include "wow/core/Error.h"
-#include "wow/core/ErrorCode.h"
 
 #include "wow/assembly/M2ShaderResolver.h"
 #include "wow/assembly/M2VertexCoordinateResolver.h"

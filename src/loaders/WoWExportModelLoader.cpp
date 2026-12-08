@@ -9,7 +9,7 @@
 #include <string_view>
 #include <utility>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 
 #include "wow/formats/m2/M2Container.h"

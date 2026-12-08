@@ -153,6 +153,6 @@ Temporary directory setup/cleanup excluded; operations overlap and are not addit
 
 Tree end-to-end maximum (93.745700 ms) is retained; cause unknown. Texture processing and export dominate these workloads; no isolated attribution to codec, I/O or allocations is established. These small models do not represent regional import performance. F-070 remains open for memory profiling and final comparison.
 
-## M1 — Regression ready (validation complete; tag pending)
+## M1 — Regression ready (established)
 
-All seven W0 implementation batches validated; no production changes reported. Both models reproducibly validated; both full suites pass. Reference snapshots committed by user. Benchmark commit and final documentation commit/tag require local confirmation. Before W1, verify clean working tree, confirm production files unchanged relative to M0, commit documentation and establish annotated `refactor-regression-ready` tag. Record exact W0 commit identities in Git; no unknown hashes invented. See roadmap for subsequent gates.
+All seven W0 implementation batches validated. Both models reproducibly validated; both full suites passed. Reference snapshots committed by user. M1 established at `d3b67ee` with annotated tag `refactor-regression-ready`; clean synchronized branch reported before W1. Historical W0 test counts, reference snapshots and performance measurements remain authoritative. Subsequent validation is recorded in the roadmap and findings register.

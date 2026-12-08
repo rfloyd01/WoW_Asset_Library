@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/core/ErrorCode.h"
 #include "wow/io/BinaryReader.h"
 #include "wow/io/ChunkReader.h"
 #include "wow/io/FourCC.h"

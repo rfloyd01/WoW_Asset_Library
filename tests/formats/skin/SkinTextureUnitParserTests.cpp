@@ -6,7 +6,7 @@
 #include <limits>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/formats/skin/SkinHeader.h"
 #include "wow/formats/skin/SkinTextureUnitParser.h"
 

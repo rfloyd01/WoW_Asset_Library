@@ -11,7 +11,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 
 namespace wow::resources

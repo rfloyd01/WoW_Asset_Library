@@ -5,7 +5,7 @@
 #include <initializer_list>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/io/ChunkReader.h"
 
 using wow::core::ErrorCode;

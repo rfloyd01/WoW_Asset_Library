@@ -5,7 +5,7 @@
 #include <limits>
 #include <vector>
 
-#include "wow/core/ErrorCode.h"
+#include "wow/core/Error.h"
 #include "wow/formats/m2/M2MaterialParser.h"
 
 namespace wow::formats::m2

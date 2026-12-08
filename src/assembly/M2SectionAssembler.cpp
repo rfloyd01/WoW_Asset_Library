@@ -38,8 +38,7 @@ namespace wow::assembly
 
             if (!section.isTriangleAligned())
             {
-                return core::Result<
-                    assets::MeshSection>::failure(
+                return core::Result<assets::MeshSection>::failure(
                         {
                             core::ErrorCode::InvalidData,
 
@@ -53,8 +52,7 @@ namespace wow::assembly
 
             if (!section.isWithin(totalIndexCount))
             {
-                return core::Result<
-                    assets::MeshSection>::failure(
+                return core::Result<assets::MeshSection>::failure(
                         {
                             core::ErrorCode::OutOfBounds,
 
@@ -66,8 +64,7 @@ namespace wow::assembly
                         });
             }
 
-            return core::Result<
-                assets::MeshSection>::success(section);
+            return core::Result<assets::MeshSection>::success(section);
         }
     }
 
@@ -103,10 +100,10 @@ namespace wow::assembly
             {
                 return core::Result<
                     std::vector<assets::MeshSection>>::failure(
-                        result.error());
+                        std::move(result).error());
             }
 
-            sections.push_back(result.value());
+            sections.push_back(std::move(result).value());
         }
 
         return core::Result<

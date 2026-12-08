@@ -69,17 +69,14 @@ namespace wow::resources
                 });
         }
 
-        auto normalization =
-            normalizePath(path);
+        auto normalization = normalizePath(path);
 
         if (!normalization)
         {
-            return core::Result<void>::failure(
-                normalization.error());
+            return core::Result<void>::failure(std::move(normalization).error());
         }
 
-        const auto& normalizedPath =
-            normalization.value();
+        const auto& normalizedPath = normalization.value();
 
         // Check the forward index.
 

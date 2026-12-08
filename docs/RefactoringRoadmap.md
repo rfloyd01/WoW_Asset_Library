@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 implementation and full Debug suite complete; final regression checks and commit pending. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
 
 ## Baseline and milestones
 
@@ -32,8 +32,8 @@ Exit gate: Both models reproducibly validated; Debug and Release suites passed. 
 
 ### W1 — Core, math and I/O
 
-- [x] W1.1 — Consolidate Error/ErrorCode (implementation and Debug suite complete; final regression checks and commit pending)
-- [ ] W1.2 — Strengthen Result contracts
+- [x] W1.1 — Consolidate Error/ErrorCode (committed at `b8e0ad9`)
+- [ ] W1.2 — Strengthen Result contracts (implementation validated; F-008 exhaustive audit outstanding)
 - [ ] W1.3 — Centralize diagnostic context
 - [ ] W1.4 — Binary ownership/borrowing
 - [ ] W1.5 — Absolute diagnostic offsets
@@ -42,7 +42,9 @@ Exit gate: Both models reproducibly validated; Debug and Release suites passed. 
 - [ ] W1.8 — Binary math helpers
 - [ ] W1.9 — Filesystem normalization
 
-W1.1 evidence: 59 consumers migrated, obsolete header removed, six runtime tests and two compile-time assertions added. All 1,713 Debug tests passed (user-reported). Explicit real-asset and snapshot checks required before commit.
+W1.1 evidence: 59 consumers migrated, obsolete header removed, six runtime tests and two compile-time assertions added. All 1,713 Debug tests passed (user-reported). Committed at `b8e0ad9`; subsequent W1.2 validation confirmed real-asset regressions and unchanged snapshots.
+
+W1.2 evidence: seven checked accessors, optimized private constructors, unsupported Error specialization restriction, 12 new runtime tests and seven compile-time checks, 29 error propagation moves. Debug and Release each passed 1,725 tests; both real-asset regressions passed and snapshots unchanged (user-reported). F-012 and F-013 resolved; F-008 remains open and must be completed before the W1 exit gate. Implementation commit pending.
 
 Exit gate: Foundations tested, existing consumers functional.
 

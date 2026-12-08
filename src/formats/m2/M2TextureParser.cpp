@@ -95,8 +95,7 @@ namespace wow::formats::m2
 
         if (!descriptorResult)
         {
-            return core::Result<M2Texture>::failure(
-                descriptorResult.error());
+            return core::Result<M2Texture>::failure(std::move(descriptorResult).error());
         }
 
         texture.filenameDescriptor =
@@ -109,17 +108,14 @@ namespace wow::formats::m2
 
         if (!filenameResult)
         {
-            return core::Result<M2Texture>::failure(
-                filenameResult.error());
+            return core::Result<M2Texture>::failure(std::move(filenameResult).error());
         }
 
-        texture.filename =
-            std::move(filenameResult).value();
+        texture.filename = std::move(filenameResult).value();
 
         reader = recordReader;
 
-        return core::Result<M2Texture>::success(
-            std::move(texture));
+        return core::Result<M2Texture>::success(std::move(texture));
     }
 
     core::Result<std::vector<M2Texture>>
@@ -168,26 +164,18 @@ namespace wow::formats::m2
             }
         }
 
-        for (std::uint32_t i = 0;
-            i < descriptor.count;
-            ++i)
+        for (std::uint32_t i = 0; i < descriptor.count; ++i)
         {
-            auto textureResult =
-                read(reader, modelData);
+            auto textureResult = read(reader, modelData);
 
             if (!textureResult)
             {
-                return core::Result<
-                    std::vector<M2Texture>>::failure(
-                        textureResult.error());
+                return core::Result<std::vector<M2Texture>>::failure(std::move(textureResult).error());
             }
 
-            textures.push_back(
-                std::move(textureResult).value());
+            textures.push_back(std::move(textureResult).value());
         }
 
-        return core::Result<
-            std::vector<M2Texture>>::success(
-                std::move(textures));
+        return core::Result<std::vector<M2Texture>>::success(std::move(textures));
     }
 }

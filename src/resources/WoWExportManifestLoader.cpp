@@ -228,9 +228,7 @@ namespace wow::resources
                     });
             }
 
-            auto physicalPath =
-                (manifestDirectory / path)
-                .lexically_normal();
+            auto physicalPath = (manifestDirectory / path).lexically_normal();
 
             physicalPath.make_preferred();
 
@@ -248,8 +246,7 @@ namespace wow::resources
                     });
             }
 
-            return PathResult::success(
-                std::move(physicalPath));
+            return PathResult::success(std::move(physicalPath));
         }
 
         ReferenceResult parseResource(
@@ -298,7 +295,7 @@ namespace wow::resources
             if (!physicalPath)
             {
                 return ReferenceResult::failure(
-                    physicalPath.error());
+                    std::move(physicalPath).error());
             }
 
             return ReferenceResult::success({
@@ -383,24 +380,19 @@ namespace wow::resources
 
         if (!normalizedManifest)
         {
-            return ManifestResult::failure(
-                normalizedManifest.error());
+            return ManifestResult::failure(std::move(normalizedManifest).error());
         }
 
-        auto normalizedRoot =
-            normalizeAbsolutePath(exportRoot);
+        auto normalizedRoot = normalizeAbsolutePath(exportRoot);
 
         if (!normalizedRoot)
         {
-            return ManifestResult::failure(
-                normalizedRoot.error());
+            return ManifestResult::failure(std::move(normalizedRoot).error());
         }
 
-        const auto& manifestFile =
-            normalizedManifest.value();
+        const auto& manifestFile = normalizedManifest.value();
 
-        const auto& root =
-            normalizedRoot.value();
+        const auto& root = normalizedRoot.value();
 
         if (!isWithinRoot(manifestFile, root) ||
             manifestFile == root)
@@ -449,8 +441,7 @@ namespace wow::resources
 
             if (!textures)
             {
-                return ManifestResult::failure(
-                    textures.error());
+                return ManifestResult::failure(std::move(textures).error());
             }
 
             auto skins =
@@ -462,8 +453,7 @@ namespace wow::resources
 
             if (!skins)
             {
-                return ManifestResult::failure(
-                    skins.error());
+                return ManifestResult::failure(std::move(skins).error());
             }
 
             auto lodSkins =
@@ -475,8 +465,7 @@ namespace wow::resources
 
             if (!lodSkins)
             {
-                return ManifestResult::failure(
-                    lodSkins.error());
+                return ManifestResult::failure(std::move(lodSkins).error());
             }
 
             return ManifestResult::success({

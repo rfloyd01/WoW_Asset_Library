@@ -224,9 +224,7 @@ namespace wow::formats::blp
 
         if (!magic)
         {
-            return Result<BlpHeader>::failure(
-                magic.error()
-            );
+            return Result<BlpHeader>::failure(std::move(magic).error());
         }
 
         header.magic = io::FourCC{ magic.value() };
@@ -247,13 +245,10 @@ namespace wow::formats::blp
 
         if (!type)
         {
-            return Result<BlpHeader>::failure(
-                type.error()
-            );
+            return Result<BlpHeader>::failure(std::move(type).error());
         }
 
-        header.type =
-            static_cast<BlpContentType>(type.value());
+        header.type = static_cast<BlpContentType>(type.value());
 
         if (header.type != BlpContentType::Direct)
         {
@@ -279,18 +274,10 @@ namespace wow::formats::blp
         }
 
         // Read encoding flags.
-        header.encoding = static_cast<BlpEncoding>(
-            reader.read<std::uint8_t>().value()
-            );
-
-        header.alphaDepth =
-            reader.read<std::uint8_t>().value();
-
-        header.alphaEncoding =
-            reader.read<std::uint8_t>().value();
-
-        header.hasMipmaps =
-            reader.read<std::uint8_t>().value();
+        header.encoding = static_cast<BlpEncoding>(reader.read<std::uint8_t>().value());
+        header.alphaDepth = reader.read<std::uint8_t>().value();
+        header.alphaEncoding = reader.read<std::uint8_t>().value();
+        header.hasMipmaps = reader.read<std::uint8_t>().value();
 
         // Validate primary encoding.
         switch (header.encoding)
@@ -364,9 +351,7 @@ namespace wow::formats::blp
 
         if (!headerResult)
         {
-            return Result<BlpTexture>::failure(
-                headerResult.error()
-            );
+            return Result<BlpTexture>::failure(std::move(headerResult).error());
         }
 
         auto header = std::move(headerResult).value();
@@ -377,9 +362,7 @@ namespace wow::formats::blp
 
         if (!formatResult)
         {
-            return Result<BlpTexture>::failure(
-                formatResult.error()
-            );
+            return Result<BlpTexture>::failure(std::move(formatResult).error());
         }
 
         const auto format = formatResult.value();

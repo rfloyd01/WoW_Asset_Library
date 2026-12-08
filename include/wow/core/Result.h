@@ -2,8 +2,9 @@
 
 #include "Error.h"
 
-#include <cassert>
+#include <exception>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <variant>
 
@@ -13,6 +14,11 @@ namespace wow::core
 	class [[nodiscard]] Result
 	{
 	public:
+
+		static_assert(
+			!std::is_same_v<std::remove_cv_t<T>, Error>,
+			"Result<Error> is not supported."
+			);
 
 		static Result success(T value)
 		{
@@ -35,42 +41,49 @@ namespace wow::core
 			return hasValue();
 		}
 
-		T& value() &
+		T& value()&
 		{
-			assert(hasValue());
-			return *std::get_if<T>(&m_data);
+			auto* value = std::get_if<T>(&m_data);
+
+			if (!value) std::terminate();
+			return *value;
 		}
 
-		const T& value() const &
+		const T& value() const&
 		{
-			assert(hasValue());
-			return *std::get_if<T>(&m_data);
+			const auto* value = std::get_if<T>(&m_data);
+
+			if (!value) std::terminate();
+			return *value;
 		}
 
 		T&& value()&&
 		{
-			assert(hasValue());
-			return std::move(*std::get_if<T>(&m_data));
+			return std::move(this->value());
 		}
 
 		const Error& error() const&
 		{
-			assert(!hasValue());
-			return *std::get_if<Error>(&m_data);
+			const auto* error = std::get_if<Error>(&m_data);
+
+			if (!error) std::terminate();
+			return *error;
 		}
 
 		Error&& error()&&
 		{
-			assert(!hasValue());
-			return std::move(*std::get_if<Error>(&m_data));
+			auto* error = std::get_if<Error>(&m_data);
+
+			if (!error) std::terminate();
+			return std::move(*error);
 		}
 
 	private:
-		explicit Result(T value) : m_data(std::move(value))
+		explicit Result(T&& value) : m_data(std::move(value))
 		{
 		}
 
-		explicit Result(Error error) : m_data(std::move(error))
+		explicit Result(Error&& error) : m_data(std::move(error))
 		{
 		}
 
@@ -105,13 +118,13 @@ namespace wow::core
 
 		const Error& error() const&
 		{
-			assert(!hasValue());
+			if (!m_error.has_value()) std::terminate();
 			return *m_error;
 		}
 
 		Error&& error()&&
 		{
-			assert(!hasValue());
+			if (!m_error.has_value()) std::terminate();
 			return std::move(*m_error);
 		}
 
@@ -119,8 +132,7 @@ namespace wow::core
 
 		Result() = default;
 
-		explicit Result(Error error)
-			: m_error(std::move(error))
+		explicit Result(Error&& error) : m_error(std::move(error))
 		{
 		}
 

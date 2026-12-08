@@ -399,9 +399,7 @@ namespace wow::codecs::bc
             pixels[i].a = palette[paletteIndex];
         }
 
-        return Result<DecodedBlock>::success(
-            std::move(pixels)
-        );
+        return Result<DecodedBlock>::success(std::move(pixels));
     }
 
     Result<Image> BcDecoder::decodeImage(
@@ -427,9 +425,7 @@ namespace wow::codecs::bc
 
         if (!blockSizeResult)
         {
-            return Result<Image>::failure(
-                blockSizeResult.error()
-            );
+            return Result<Image>::failure(std::move(blockSizeResult).error());
         }
 
         const auto blockSize = blockSizeResult.value();
@@ -489,9 +485,7 @@ namespace wow::codecs::bc
 
         if (!imageResult)
         {
-            return Result<Image>::failure(
-                imageResult.error()
-            );
+            return Result<Image>::failure(std::move(imageResult).error());
         }
 
         auto image = std::move(imageResult).value();
@@ -520,9 +514,7 @@ namespace wow::codecs::bc
 
                 if (!blockResult)
                 {
-                    return Result<Image>::failure(
-                        blockResult.error()
-                    );
+                    return Result<Image>::failure(std::move(blockResult).error());
                 }
 
                 const auto& pixels = blockResult.value();
@@ -563,8 +555,6 @@ namespace wow::codecs::bc
             }
         }
 
-        return Result<Image>::success(
-            std::move(image)
-        );
+        return Result<Image>::success(std::move(image));
     }
 }

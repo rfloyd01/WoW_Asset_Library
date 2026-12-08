@@ -284,8 +284,7 @@ namespace wow::loaders
 
         if (!primarySkin)
         {
-            return LoadResult::failure(
-                primarySkin.error());
+            return LoadResult::failure(std::move(primarySkin).error());
         }
 
         auto skinPath =

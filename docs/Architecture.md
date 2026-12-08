@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Target architecture
 
-Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 implementation and Debug suite complete; remaining implementation contracts pending. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
+Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 committed; W1.2 Result implementation validated; exhaustive consumer audit remains open. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
 
 ## Purpose and scope
 
@@ -100,3 +100,7 @@ Both reference assets passed integration validation, independent capture compari
 ### W1.1 — Error representation
 
 `wow/core/Error.h` now defines both `ErrorCode` and `Error`; the former `ErrorCode.h` header has been removed. The enum retains its underlying `std::uint32_t` type and ordering. `Error` remains an aggregate with an owning message and optional byte offset, independent of Result. Dedicated tests establish these contracts. Result access policy, diagnostic context and absolute offsets remain separate work packages.
+
+### W1.2 — Result contracts
+
+`Result<T>` retains variant storage and `Result<void>` retains optional storage. All seven accessors check the requested state and invoke `std::terminate()` on invalid access in either build configuration. Operational failures continue to return Error. Termination also terminates the host process. Public factories remain by value; private constructors take rvalue references to avoid intermediate moves. `Result<Error>` and cv-qualified Error specializations are explicitly unsupported. Lvalue access borrows; rvalue access permits transfer without changing the active alternative. Moved-from contents must not be relied upon. Both configurations passed 1,725 tests (user-reported). Exhaustive consumer access verification remains open under F-008.

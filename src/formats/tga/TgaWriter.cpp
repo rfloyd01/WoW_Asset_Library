@@ -130,9 +130,7 @@ namespace wow::formats::tga
 
         if (!encodeResult)
         {
-            return Result<void>::failure(
-                encodeResult.error()
-            );
+            return Result<void>::failure(std::move(encodeResult).error());
         }
 
         const auto& data = encodeResult.value();

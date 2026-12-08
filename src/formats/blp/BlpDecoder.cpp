@@ -35,9 +35,7 @@ namespace wow::formats::blp
 
             if (!imageResult)
             {
-                return Result<Image>::failure(
-                    imageResult.error()
-                );
+                return Result<Image>::failure(std::move(imageResult).error());
             }
 
             auto image = std::move(imageResult).value();
@@ -160,9 +158,7 @@ namespace wow::formats::blp
 
             if (!imageResult)
             {
-                return Result<Image>::failure(
-                    imageResult.error()
-                );
+                return Result<Image>::failure(std::move(imageResult).error());
             }
 
             auto image = std::move(imageResult).value();
@@ -228,13 +224,10 @@ namespace wow::formats::blp
 
         if (!dataResult)
         {
-            return Result<Image>::failure(
-                dataResult.error()
-            );
+            return Result<Image>::failure(std::move(dataResult).error());
         }
 
-        const auto& mipmap =
-            texture.mipmaps()[level];
+        const auto& mipmap = texture.mipmaps()[level];
 
         const auto data = dataResult.value();
 

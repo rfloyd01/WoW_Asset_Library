@@ -22,14 +22,10 @@ namespace wow::assembly
             std::span<const std::uint16_t> textureLookup,
             std::span<const ResolvedM2Texture> textures)
     {
-        using Result =
-            core::Result<ResolvedM2RenderBatch>;
+        using Result = core::Result<ResolvedM2RenderBatch>;
 
-        const std::size_t sectionIndex =
-            textureUnit.skinSectionIndex;
-
-        const std::size_t materialIndex =
-            textureUnit.materialIndex;
+        const std::size_t sectionIndex = textureUnit.skinSectionIndex;
+        const std::size_t materialIndex = textureUnit.materialIndex;
 
         // Validate native section reference.
         if (sectionIndex >= sections.size())
@@ -167,12 +163,10 @@ namespace wow::assembly
 
             if (!batchResult)
             {
-                return Result::failure(
-                    batchResult.error());
+                return Result::failure(std::move(batchResult).error());
             }
 
-            batches.push_back(
-                std::move(batchResult).value());
+            batches.push_back(std::move(batchResult).value());
         }
 
         return Result::success(

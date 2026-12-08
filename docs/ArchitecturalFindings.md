@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 4 resolved, 1 deferred, 67 open (F-070 partially addressed).
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 6 resolved, 1 deferred, 65 open (F-070 partially addressed).
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
@@ -15,8 +15,8 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-009 | P2 | Consumer build/package integration | Future | Deferred |
 | F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Resolved |
 | F-011 | P2 | Diagnostic context | W1.3 | Open |
-| F-012 | P2 | Invalid Result access policy | W1.2 | Open |
-| F-013 | P3 | Intermediate Result moves | W1.2 | Open |
+| F-012 | P2 | Invalid Result access policy | W1.2 | Resolved |
+| F-013 | P3 | Intermediate Result moves | W1.2 | Resolved |
 | F-014 | P2 | BinaryFile ownership/copies | W1.4 | Open |
 | F-015 | P2 | Borrowed-data lifetime contracts | W1.4/W3.10 | Open |
 | F-016 | P2 | Diagnostic offset coordinates | W1.5 | Open |
@@ -99,4 +99,11 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 
 - F-010: Consolidated `ErrorCode` and `Error` in `include/wow/core/Error.h`; removed `ErrorCode.h` after 50 include replacements and nine redundant include removals. Existing error contracts and Result implementation preserved.
 - Added six runtime tests and two compile-time assertions in `tests/core/ErrorTests.cpp`. User reported successful Debug compilation and all 1,713 tests passing.
-- Final explicit verification of both real-asset tests and unchanged committed snapshots is required before committing W1.1. No snapshot regeneration authorized.
+- W1.1 committed at `b8e0ad9`; subsequent W1.2 validation confirmed both real-asset tests and unchanged snapshots. No snapshot regeneration authorized.
+
+## W1.2 implementation evidence
+
+- F-012: All seven accessors terminate on invalid access in Debug and Release; seven exit tests verify the termination handler is invoked.
+- F-013: Private constructors accept rvalue references; public factories unchanged. Three move-count tests verify successful construction. 29 error propagation moves and section value transfer implemented.
+- Seven compile-time accessor checks and two error ownership tests added; 12 new runtime tests. User confirmed 1,725 tests in each configuration, both real-asset regressions, unchanged snapshots and clean whitespace checks.
+- F-008 remains open: refreshed include/src inventory contains 321 matching access lines (including non-Result accesses); representative state, bounds, lifetime and move checks found no confirmed violation, but exhaustive control-flow verification is not established. Tools were not included in the refreshed archive.

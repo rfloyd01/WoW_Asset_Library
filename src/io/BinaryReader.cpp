@@ -1,5 +1,7 @@
 #include <wow/io/BinaryReader.h>
 
+#include <utility>
+
 namespace wow::io
 {
     using core::Error;
@@ -101,9 +103,7 @@ namespace wow::io
 
         if (!result)
         {
-            return Result<BinaryReader>::failure(
-                result.error()
-            );
+            return Result<BinaryReader>::failure(std::move(result).error());
         }
 
         return Result<BinaryReader>::success(

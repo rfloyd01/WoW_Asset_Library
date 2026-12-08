@@ -541,25 +541,20 @@ namespace wow::exporters
 
         ObjTextureExportReport report;
 
-        report.textures.reserve(
-            plan.value().size());
+        report.textures.reserve(plan.value().size());
 
         for (const auto& texture : plan.value())
         {
-            auto exported =
-                exportTexture(texture);
+            auto exported = exportTexture(texture);
 
             if (!exported)
             {
-                return ExportResult::failure(
-                    exported.error());
+                return ExportResult::failure(std::move(exported).error());
             }
 
-            report.textures.push_back(
-                std::move(exported.value()));
+            report.textures.push_back(std::move(exported.value()));
         }
 
-        return ExportResult::success(
-            std::move(report));
+        return ExportResult::success(std::move(report));
     }
 }

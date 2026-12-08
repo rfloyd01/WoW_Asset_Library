@@ -355,8 +355,7 @@ namespace wow::formats::m2
 
         if (!nameResult)
         {
-            return core::Result<M2Header>::failure(
-                nameResult.error());
+            return core::Result<M2Header>::failure(std::move(nameResult).error());
         }
 
         header.name = std::move(nameResult).value();

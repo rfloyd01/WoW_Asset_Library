@@ -116,8 +116,7 @@ namespace wow::formats::skin
 
         if (!lookupResult)
         {
-            return core::Result<SkinTopology>::failure(
-                lookupResult.error());
+            return core::Result<SkinTopology>::failure(std::move(lookupResult).error());
         }
 
         auto indicesResult = readUint16Array(
@@ -127,8 +126,7 @@ namespace wow::formats::skin
 
         if (!indicesResult)
         {
-            return core::Result<SkinTopology>::failure(
-                indicesResult.error());
+            return core::Result<SkinTopology>::failure(std::move(indicesResult).error());
         }
 
         auto lookup = std::move(lookupResult).value();

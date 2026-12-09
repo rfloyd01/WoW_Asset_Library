@@ -469,4 +469,85 @@ namespace wow::io
         EXPECT_EQ(value.value(), 0x90ABCDEFu);
         EXPECT_TRUE(child.eof());
     }
+
+    static_assert(!std::is_constructible_v<BinaryReader, std::vector<std::byte>, std::size_t>);
+    static_assert(!std::is_constructible_v<BinaryReader, const std::array<std::byte, 8>, std::size_t>);
+    static_assert(std::is_constructible_v<BinaryReader, std::span<const std::byte>, std::size_t>);
+
+    TEST_F(BinaryReaderTests, NonzeroOriginPreservesRelativeCursor)
+    {
+        const std::array<std::byte, 8> data{};
+        BinaryReader reader{data, 100};
+        EXPECT_EQ(reader.baseOffset(), 100u);
+        ASSERT_TRUE(reader.seek(3));
+        EXPECT_EQ(reader.position(), 3u);
+        EXPECT_EQ(reader.absolutePosition(), 103u);
+        ASSERT_TRUE(reader.readAt<std::uint16_t>(0));
+        EXPECT_EQ(reader.position(), 3u);
+        ASSERT_TRUE(reader.read<std::uint16_t>());
+        EXPECT_EQ(reader.absolutePosition(), 105u);
+        EXPECT_EQ(reader.remaining(), 3u);
+    }
+
+    TEST_F(BinaryReaderTests, FailedOperationsReportAbsoluteOffsets)
+    {
+        const std::array<std::byte, 8> data{};
+        BinaryReader reader{data, 100};
+        ASSERT_TRUE(reader.seek(7));
+        const auto primitive = reader.read<std::uint16_t>();
+        const auto bytes = reader.readBytes(2);
+        const auto at = reader.readAt<std::uint32_t>(6);
+        const auto bytesAt = reader.readBytesAt(9, 1);
+        const auto seek = reader.seek(10);
+        const auto skip = reader.skip(2);
+        const auto sub = reader.subReader(6, 3);
+        ASSERT_FALSE(primitive); ASSERT_FALSE(bytes); ASSERT_FALSE(at);
+        ASSERT_FALSE(bytesAt); ASSERT_FALSE(seek); ASSERT_FALSE(skip); ASSERT_FALSE(sub);
+        EXPECT_EQ(primitive.error().offset, 107u);
+        EXPECT_EQ(bytes.error().offset, 107u);
+        EXPECT_EQ(at.error().offset, 106u);
+        EXPECT_EQ(bytesAt.error().offset, 109u);
+        EXPECT_EQ(seek.error().offset, 110u);
+        EXPECT_EQ(skip.error().offset, 107u);
+        EXPECT_EQ(sub.error().offset, 106u);
+        EXPECT_EQ(reader.position(), 7u);
+    }
+
+    TEST_F(BinaryReaderTests, NestedSubreadersAccumulateOriginOnce)
+    {
+        const std::array<std::byte, 16> data{};
+        BinaryReader parent{data, 100};
+        ASSERT_TRUE(parent.seek(9));
+        auto child = parent.subReader(4, 8);
+        ASSERT_TRUE(child);
+        auto grandchild = child.value().subReader(2, 3);
+        ASSERT_TRUE(grandchild);
+        EXPECT_EQ(grandchild.value().baseOffset(), 106u);
+        ASSERT_TRUE(grandchild.value().skip(2));
+        const auto failure = grandchild.value().read<std::uint16_t>();
+        ASSERT_FALSE(failure);
+        EXPECT_EQ(failure.error().offset, 108u);
+        EXPECT_EQ(parent.position(), 9u);
+        EXPECT_EQ(child.value().position(), 0u);
+    }
+
+    TEST_F(BinaryReaderTests, OverflowDoesNotPreventValidReads)
+    {
+        constexpr auto max = (std::numeric_limits<std::size_t>::max)();
+        const std::array<std::byte, 4> data{};
+        BinaryReader reader{data, max};
+        EXPECT_EQ(reader.absolutePosition(), max);
+        ASSERT_TRUE(reader.read<std::uint8_t>());
+        EXPECT_FALSE(reader.absolutePosition());
+        auto child = reader.subReader(1, 2);
+        ASSERT_TRUE(child);
+        EXPECT_FALSE(child.value().baseOffset());
+        ASSERT_TRUE(child.value().read<std::uint16_t>());
+        const auto failure = child.value().read<std::uint8_t>();
+        ASSERT_FALSE(failure);
+        EXPECT_FALSE(failure.error().offset);
+        ASSERT_TRUE(reader.seek(0));
+        EXPECT_EQ(reader.absolutePosition(), max);
+    }
+
 }

@@ -1,3 +1,4 @@
+#include <limits>
 #include <wow/core/Error.h>
 
 #include <gtest/gtest.h>
@@ -182,4 +183,35 @@ namespace wow::core
         EXPECT_EQ(contextual.code, ErrorCode::OutOfBounds);
         EXPECT_EQ(contextual.offset, 256u);
     }
+
+    TEST(ErrorTests, AbsoluteOffsetChecksRepresentability)
+    {
+        constexpr auto max = (std::numeric_limits<std::size_t>::max)();
+        EXPECT_EQ(absoluteOffset(100, 25), 125u);
+        EXPECT_EQ(absoluteOffset(max - 1, 1), max);
+        EXPECT_FALSE(absoluteOffset(max, 1));
+        EXPECT_FALSE(absoluteOffset(std::nullopt, 0));
+    }
+
+    TEST(ErrorTests, RebaseErrorPreservesDiagnostic)
+    {
+        const Error original{ErrorCode::InvalidData, "Invalid record.", 12};
+        const auto translated = rebaseError(original, 100);
+        EXPECT_EQ(translated.code, original.code);
+        EXPECT_EQ(translated.message, original.message);
+        EXPECT_EQ(translated.offset, 112u);
+        EXPECT_EQ(original.offset, 12u);
+        EXPECT_EQ(withContext(translated, "Parser").offset, 112u);
+    }
+
+    TEST(ErrorTests, RebaseErrorPreservesAbsentAndOverflowedOffsets)
+    {
+        constexpr auto max = (std::numeric_limits<std::size_t>::max)();
+        EXPECT_FALSE(rebaseError({ErrorCode::InvalidData, "Unknown", std::nullopt}, 8).offset);
+        const auto error = rebaseError({ErrorCode::OutOfBounds, "Overflow", max}, 1);
+        EXPECT_FALSE(error.offset);
+        EXPECT_EQ(error.code, ErrorCode::OutOfBounds);
+        EXPECT_EQ(error.message, "Overflow");
+    }
+
 }

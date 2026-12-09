@@ -14,7 +14,7 @@ namespace wow::formats::m2
             return core::Result<M2Array>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete M2 array descriptor.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 

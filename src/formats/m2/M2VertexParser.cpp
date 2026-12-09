@@ -36,7 +36,7 @@ namespace wow::formats::m2
             return core::Result<M2Vertex>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete M2 vertex record.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 
@@ -96,7 +96,7 @@ namespace wow::formats::m2
 
         vertices.reserve(descriptor.count);
 
-        io::BinaryReader reader{ dataResult.value() };
+        io::BinaryReader reader{ dataResult.value(), descriptor.offset };
 
         for (std::uint32_t i = 0;
             i < descriptor.count;
@@ -106,15 +106,7 @@ namespace wow::formats::m2
 
             if (!vertexResult)
             {
-                auto error = vertexResult.error();
-
-                if (error.offset)
-                {
-                    error.offset =
-                        static_cast<std::size_t>(
-                            descriptor.offset) +
-                        error.offset.value();
-                }
+                auto error = std::move(vertexResult).error();
 
                 return core::Result<
                     std::vector<M2Vertex>>::failure(

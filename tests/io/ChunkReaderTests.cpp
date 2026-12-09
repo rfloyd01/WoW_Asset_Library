@@ -1,3 +1,4 @@
+#include <limits>
 #include <gtest/gtest.h>
 
 #include <array>
@@ -690,4 +691,91 @@ namespace wow::io
         EXPECT_EQ(value.value(), 0x12345678u);
         EXPECT_TRUE(payloadReader.eof());
     }
+
+    static_assert(!std::is_constructible_v<ChunkReader, std::vector<std::byte>, std::size_t>);
+    static_assert(!std::is_constructible_v<ChunkReader, const std::array<std::byte, 8>, std::size_t>);
+    static_assert(std::is_constructible_v<ChunkReader, std::span<const std::byte>, std::size_t>);
+
+    TEST(ChunkReaderTests, NonzeroOriginPreservesChunkTraversal)
+    {
+        std::vector<std::byte> data;
+        appendChunk(data, FourCC{"TEST"}, {1, 2});
+        appendChunk(data, FourCC{"NEXT"}, {3});
+        ChunkReader reader{data, 100};
+        const auto peek = reader.peekNext();
+        ASSERT_TRUE(peek);
+        EXPECT_EQ(reader.position(), 0u);
+        const auto first = reader.readNext();
+        ASSERT_TRUE(first);
+        EXPECT_EQ(first.value().headerOffset, 0u);
+        EXPECT_EQ(first.value().payloadOffset, 8u);
+        EXPECT_EQ(first.value().absoluteHeaderOffset(), 100u);
+        EXPECT_EQ(first.value().absolutePayloadOffset(), 108u);
+        EXPECT_EQ(reader.position(), 10u);
+        const auto second = reader.readNext();
+        ASSERT_TRUE(second);
+        EXPECT_EQ(second.value().absoluteHeaderOffset(), 110u);
+        EXPECT_EQ(second.value().absolutePayloadOffset(), 118u);
+        EXPECT_TRUE(reader.eof());
+        reader.reset();
+        EXPECT_EQ(reader.absolutePosition(), 100u);
+    }
+
+    TEST(ChunkReaderTests, NestedChunkPayloadReaderRetainsFileOrigin)
+    {
+        std::vector<std::byte> data;
+        appendChunk(data, FourCC{"OUTR"}, {'I','N','N','R',2,0,0,0,1,2});
+        ChunkReader outer{data, 100};
+        const auto outerChunk = outer.readNext();
+        ASSERT_TRUE(outerChunk);
+        ChunkReader inner{outerChunk.value().payload, outerChunk.value().absolutePayloadOffset()};
+        const auto innerChunk = inner.readNext();
+        ASSERT_TRUE(innerChunk);
+        auto payload = innerChunk.value().reader();
+        EXPECT_EQ(payload.baseOffset(), 116u);
+        ASSERT_TRUE(payload.skip(1));
+        const auto failure = payload.read<std::uint16_t>();
+        ASSERT_FALSE(failure);
+        EXPECT_EQ(failure.error().offset, 117u);
+    }
+
+    TEST(ChunkReaderTests, MalformedChunksReportAbsoluteOffsets)
+    {
+        std::vector<std::byte> data;
+        appendChunk(data, FourCC{"TEST"}, {1});
+        data.push_back(std::byte{0});
+        ChunkReader reader{data, 100};
+        ASSERT_TRUE(reader.readNext());
+        const auto header = reader.readNext();
+        ASSERT_FALSE(header);
+        EXPECT_EQ(header.error().offset, 109u);
+        EXPECT_EQ(reader.position(), 9u);
+        data.clear();
+        appendUint32(data, FourCC{"TEST"}.value());
+        appendUint32(data, 5);
+        ChunkReader truncated{data, 200};
+        const auto payload = truncated.readNext();
+        ASSERT_FALSE(payload);
+        EXPECT_EQ(payload.error().offset, 208u);
+        EXPECT_EQ(truncated.position(), 0u);
+    }
+
+    TEST(ChunkReaderTests, OverflowedPayloadOriginRemainsUnknown)
+    {
+        std::vector<std::byte> data;
+        appendChunk(data, FourCC{"TEST"}, {1});
+        constexpr auto max = (std::numeric_limits<std::size_t>::max)();
+        ChunkReader reader{data, max};
+        const auto chunk = reader.readNext();
+        ASSERT_TRUE(chunk);
+        EXPECT_EQ(chunk.value().absoluteHeaderOffset(), max);
+        EXPECT_FALSE(chunk.value().absolutePayloadOffset());
+        auto payload = chunk.value().reader();
+        ASSERT_TRUE(payload.read<std::uint8_t>());
+        const auto failure = payload.read<std::uint8_t>();
+        ASSERT_FALSE(failure);
+        EXPECT_FALSE(failure.error().offset);
+        EXPECT_TRUE(reader.eof());
+    }
+
 }

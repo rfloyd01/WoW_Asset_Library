@@ -76,7 +76,7 @@ namespace wow::formats::m2
             return core::Result<M2Texture>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete M2 texture record.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 

@@ -212,7 +212,7 @@ namespace wow::loaders
         if (!header)
         {
             return LoadResult::failure(core::withContext(
-                header.error(), "Model loading [M2 header parsing]"));
+                core::rebaseError(header.error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
         }
 
         auto primarySkin = selectPrimarySkin(

@@ -291,4 +291,27 @@ namespace wow::loaders
         for (auto context : {"Model loading [model assembly]", "M2 model assembly", "M2 render batch resolution", "batch 0"})
             EXPECT_NE(r.error().message.find(context),std::string::npos);
     }
+
+    TEST_F(WowExportModelLoaderTests, HeaderDiagnosticUsesChunkedFileOffset)
+    {
+        auto data = makeChunkedM2();
+        writeUInt32(data, 12, 999);
+        ASSERT_TRUE(writeFile(m2Path, data));
+        const auto result = load();
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, ErrorCode::UnsupportedVersion);
+        EXPECT_EQ(result.error().offset, 12u);
+    }
+
+    TEST_F(WowExportModelLoaderTests, SkinDiagnosticIsNotRebased)
+    {
+        auto data = makeSkin();
+        writeMagic(data, 0, "FAIL");
+        ASSERT_TRUE(writeFile(skinPath, data));
+        const auto result = load();
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, ErrorCode::InvalidMagic);
+        EXPECT_EQ(result.error().offset, 0u);
+    }
+
 }

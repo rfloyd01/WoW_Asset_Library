@@ -16,7 +16,7 @@ namespace wow::formats::skin
             return core::Result<SkinTextureUnit>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete SKIN texture unit record.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 
@@ -97,7 +97,7 @@ namespace wow::formats::skin
         units.reserve(descriptor.count);
 
         io::BinaryReader reader{
-            arrayResult.value()
+            arrayResult.value(), descriptor.offset
         };
 
         for (std::uint32_t i = 0;
@@ -108,12 +108,7 @@ namespace wow::formats::skin
 
             if (!unitResult)
             {
-                auto error = unitResult.error();
-
-                if (error.offset)
-                {
-                    *error.offset += descriptor.offset;
-                }
+                auto error = std::move(unitResult).error();
 
                 return core::Result<
                     std::vector<SkinTextureUnit>>::failure(

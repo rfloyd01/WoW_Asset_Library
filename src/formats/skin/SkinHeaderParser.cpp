@@ -98,7 +98,7 @@ namespace wow::formats::skin
             return core::Result<SkinHeader>::failure({
                 core::ErrorCode::InvalidData,
                 "Unexpected SKIN header size.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <ranges>
 #include <span>
+#include <optional>
 
 #include "wow/core/Result.h"
 #include "wow/io/BinaryReader.h"
@@ -31,11 +32,20 @@ namespace wow::io
         std::size_t payloadOffset = 0;
 
         std::span<const std::byte> payload;
+        std::optional<std::size_t> baseOffset = 0;
+
+        [[nodiscard]]
+        std::optional<std::size_t> absoluteHeaderOffset() const noexcept
+        { return core::absoluteOffset(baseOffset, headerOffset); }
+
+        [[nodiscard]]
+        std::optional<std::size_t> absolutePayloadOffset() const noexcept
+        { return core::absoluteOffset(baseOffset, payloadOffset); }
 
         [[nodiscard]]
         BinaryReader reader() const noexcept
         {
-            return BinaryReader{ payload };
+            return BinaryReader{ payload, absolutePayloadOffset() };
         }
     };
 
@@ -48,14 +58,15 @@ namespace wow::io
     class ChunkReader
     {
     public:
-        explicit ChunkReader(std::span<const std::byte> data) noexcept;
+        explicit ChunkReader(std::span<const std::byte> data,
+            std::optional<std::size_t> baseOffset = 0) noexcept;
 
         template<std::ranges::contiguous_range R>
             requires (
         !std::ranges::borrowed_range<R>&&
             std::constructible_from<std::span<const std::byte>, R>
             )
-            explicit ChunkReader(R&&) = delete;
+            explicit ChunkReader(R&&, std::optional<std::size_t> = 0) = delete;
 
         [[nodiscard]]
         core::Result<ChunkView> readNext();
@@ -65,6 +76,14 @@ namespace wow::io
 
         [[nodiscard]]
         std::size_t position() const noexcept;
+
+        // Absolute coordinates are absent if the origin or sum is unrepresentable.
+        [[nodiscard]]
+        std::optional<std::size_t> baseOffset() const noexcept { return m_baseOffset; }
+
+        [[nodiscard]]
+        std::optional<std::size_t> absolutePosition() const noexcept
+        { return core::absoluteOffset(m_baseOffset, m_position); }
 
         [[nodiscard]]
         std::size_t size() const noexcept;
@@ -80,5 +99,6 @@ namespace wow::io
     private:
         std::span<const std::byte> m_data;
         std::size_t m_position = 0;
+        std::optional<std::size_t> m_baseOffset = 0;
     };
 }

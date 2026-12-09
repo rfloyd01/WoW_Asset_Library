@@ -11,6 +11,7 @@
 #include <cstring>
 #include <ranges>
 #include <span>
+#include <optional>
 #include <type_traits>
 
 namespace wow::io
@@ -38,14 +39,15 @@ namespace wow::io
     {
     public:
 
-        explicit BinaryReader(std::span<const std::byte> data) noexcept;
+        explicit BinaryReader(std::span<const std::byte> data,
+            std::optional<std::size_t> baseOffset = 0) noexcept;
 
         template<std::ranges::contiguous_range R>
             requires (
         !std::ranges::borrowed_range<R>&&
             std::constructible_from<std::span<const std::byte>, R>
             )
-            explicit BinaryReader(R&&) = delete;
+            explicit BinaryReader(R&&, std::optional<std::size_t> = 0) = delete;
 
         template<BinaryPrimitive T>
         [[nodiscard]]
@@ -83,6 +85,14 @@ namespace wow::io
         [[nodiscard]]
         std::size_t position() const noexcept;
 
+        // Absolute coordinates are absent if the origin or sum is unrepresentable.
+        [[nodiscard]]
+        std::optional<std::size_t> baseOffset() const noexcept { return m_baseOffset; }
+
+        [[nodiscard]]
+        std::optional<std::size_t> absolutePosition() const noexcept
+        { return core::absoluteOffset(m_baseOffset, m_position); }
+
         [[nodiscard]]
         std::size_t size() const noexcept;
 
@@ -99,6 +109,7 @@ namespace wow::io
 
         std::span<const std::byte> m_data;
         std::size_t m_position = 0;
+        std::optional<std::size_t> m_baseOffset = 0;
     };
 
     // Template implementations
@@ -127,7 +138,7 @@ namespace wow::io
                 core::Error{
                     core::ErrorCode::OutOfBounds,
                     "Primitive read exceeds binary data.",
-                    offset
+                    core::absoluteOffset(m_baseOffset, offset)
                 }
             );
         }

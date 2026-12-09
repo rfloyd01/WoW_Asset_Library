@@ -9,9 +9,10 @@ namespace wow::io
     using core::Result;
 
     BinaryReader::BinaryReader(
-        std::span<const std::byte> data
+        std::span<const std::byte> data,
+        std::optional<std::size_t> baseOffset
     ) noexcept
-        : m_data(data)
+        : m_data(data), m_baseOffset(baseOffset)
     {
     }
 
@@ -42,7 +43,7 @@ namespace wow::io
                 Error{
                     ErrorCode::OutOfBounds,
                     "Byte range exceeds binary data.",
-                    offset
+                    core::absoluteOffset(m_baseOffset, offset)
                 }
             );
         }
@@ -64,7 +65,7 @@ namespace wow::io
                 Error{
                     ErrorCode::OutOfBounds,
                     "Seek position exceeds binary data.",
-                    offset
+                    core::absoluteOffset(m_baseOffset, offset)
                 }
             );
         }
@@ -84,7 +85,7 @@ namespace wow::io
                 Error{
                     ErrorCode::OutOfBounds,
                     "Skip exceeds remaining binary data.",
-                    m_position
+                    absolutePosition()
                 }
             );
         }
@@ -107,7 +108,7 @@ namespace wow::io
         }
 
         return Result<BinaryReader>::success(
-            BinaryReader(result.value())
+            BinaryReader(result.value(), core::absoluteOffset(m_baseOffset, offset))
         );
     }
 

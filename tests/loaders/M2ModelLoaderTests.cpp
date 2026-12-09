@@ -1,3 +1,4 @@
+#include "wow/formats/m2/M2HeaderParser.h"
 #include <gtest/gtest.h>
 #include <algorithm>
 #include "wow/formats/m2/M2ContainerParser.h"
@@ -969,6 +970,52 @@ namespace wow::loaders
                 EXPECT_EQ(av[i].textureCoordinates[1], bv[i].textureCoordinates[1]);
             }
         }
+    }
+
+
+    TEST(M2ModelLoaderTests, HeaderDiagnosticsUseOriginalFileCoordinates)
+    {
+        auto legacy = makeLegacyM2();
+        auto chunked = makeChunkedM2();
+        writeUInt32(legacy, 4, 999);
+        writeUInt32(chunked, 12, 999);
+        const auto native = formats::m2::M2HeaderParser::parse(legacy);
+        const auto a = M2ModelLoader::load(legacy, makeSkin());
+        const auto b = M2ModelLoader::load(chunked, makeSkin());
+        ASSERT_FALSE(native); ASSERT_FALSE(a); ASSERT_FALSE(b);
+        EXPECT_EQ(native.error().offset, 4u);
+        EXPECT_EQ(a.error().offset, 4u);
+        EXPECT_EQ(b.error().offset, 12u);
+        EXPECT_EQ(a.error().code, b.error().code);
+        EXPECT_EQ(a.error().message, b.error().message);
+    }
+
+    TEST(M2ModelLoaderTests, TextureDiagnosticsAreRebasedExactlyOnce)
+    {
+        auto legacy = makeLegacyM2();
+        auto chunked = makeChunkedM2();
+        writeUInt32(legacy, M2TextureOffset + 12, 10000);
+        writeUInt32(chunked, 8 + M2TextureOffset + 12, 10000);
+        const auto a = M2ModelLoader::load(legacy, makeSkin());
+        const auto b = M2ModelLoader::load(chunked, makeSkin());
+        ASSERT_FALSE(a); ASSERT_FALSE(b);
+        EXPECT_EQ(a.error().offset, 10000u);
+        EXPECT_EQ(b.error().offset, 10008u);
+        EXPECT_EQ(a.error().code, b.error().code);
+        EXPECT_EQ(a.error().message, b.error().message);
+    }
+
+    TEST(M2ModelLoaderTests, SkinTopologyDiagnosticsRemainSkinRelative)
+    {
+        auto skin = makeSkin();
+        writeUInt16(skin, SkinIndicesOffset, 99);
+        const auto a = M2ModelLoader::load(makeLegacyM2(), skin);
+        const auto b = M2ModelLoader::load(makeChunkedM2(), skin);
+        ASSERT_FALSE(a); ASSERT_FALSE(b);
+        EXPECT_EQ(a.error().offset, SkinIndicesOffset);
+        EXPECT_EQ(b.error().offset, SkinIndicesOffset);
+        EXPECT_EQ(a.error().code, b.error().code);
+        EXPECT_EQ(a.error().message, b.error().message);
     }
 
 }

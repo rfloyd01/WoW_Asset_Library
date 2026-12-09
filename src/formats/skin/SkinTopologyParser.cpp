@@ -56,7 +56,7 @@ namespace wow::formats::skin
             values.reserve(descriptor.count);
 
             io::BinaryReader reader{
-                bytesResult.value()
+                bytesResult.value(), descriptor.offset
             };
 
             for (std::uint32_t i = 0;
@@ -68,12 +68,7 @@ namespace wow::formats::skin
 
                 if (!valueResult)
                 {
-                    auto error = valueResult.error();
-
-                    if (error.offset)
-                    {
-                        *error.offset += descriptor.offset;
-                    }
+                    auto error = std::move(valueResult).error();
 
                     return core::Result<Array>::failure(
                         std::move(error));

@@ -15,7 +15,7 @@ namespace wow::formats::m2
             return core::Result<M2Material>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete M2 material record.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 
@@ -63,7 +63,7 @@ namespace wow::formats::m2
         materials.reserve(descriptor.count);
 
         io::BinaryReader reader{
-            arrayResult.value()
+            arrayResult.value(), descriptor.offset
         };
 
         for (std::uint32_t i = 0;
@@ -74,12 +74,7 @@ namespace wow::formats::m2
 
             if (!materialResult)
             {
-                auto error = materialResult.error();
-
-                if (error.offset)
-                {
-                    *error.offset += descriptor.offset;
-                }
+                auto error = std::move(materialResult).error();
 
                 return core::Result<
                     std::vector<M2Material>>::failure(

@@ -29,7 +29,7 @@ namespace wow::formats::skin
             return core::Result<SkinSubmesh>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Incomplete SKIN submesh record.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 
@@ -110,7 +110,7 @@ namespace wow::formats::skin
         submeshes.reserve(descriptor.count);
 
         io::BinaryReader reader{
-            arrayResult.value()
+            arrayResult.value(), descriptor.offset
         };
 
         for (std::uint32_t i = 0;
@@ -121,12 +121,7 @@ namespace wow::formats::skin
 
             if (!submeshResult)
             {
-                auto error = submeshResult.error();
-
-                if (error.offset)
-                {
-                    *error.offset += descriptor.offset;
-                }
+                auto error = std::move(submeshResult).error();
 
                 return core::Result<
                     std::vector<SkinSubmesh>>::failure(

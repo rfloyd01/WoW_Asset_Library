@@ -328,7 +328,7 @@ namespace wow::formats::m2
             return core::Result<M2Header>::failure({
                 core::ErrorCode::InvalidData,
                 "Unexpected MD20 header parsing position.",
-                reader.position()
+                reader.absolutePosition()
                 });
         }
 

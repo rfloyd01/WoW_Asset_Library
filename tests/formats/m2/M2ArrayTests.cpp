@@ -640,4 +640,16 @@ namespace wow::formats::m2
             result.error().code,
             core::ErrorCode::OutOfBounds);
     }
+
+    TEST(M2ArrayTests, IncompleteDescriptorReportsAbsoluteReaderPosition)
+    {
+        const std::array<std::byte, 8> data{};
+        io::BinaryReader reader{data, 100};
+        ASSERT_TRUE(reader.seek(4));
+        const auto result = M2Array::read(reader);
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().offset, 104u);
+        EXPECT_EQ(reader.position(), 4u);
+    }
+
 }

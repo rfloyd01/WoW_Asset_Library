@@ -5,8 +5,9 @@
 namespace wow::io
 {
     ChunkReader::ChunkReader(
-        std::span<const std::byte> data) noexcept
-        : m_data(data)
+        std::span<const std::byte> data,
+        std::optional<std::size_t> baseOffset) noexcept
+        : m_data(data), m_baseOffset(baseOffset)
     {
     }
 
@@ -17,11 +18,11 @@ namespace wow::io
             return core::Result<ChunkView>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Insufficient data for chunk header.",
-                m_position
+                absolutePosition()
                 });
         }
 
-        const BinaryReader reader{ m_data };
+        const BinaryReader reader{ m_data, m_baseOffset };
 
         const auto id = reader
             .readAt<std::uint32_t>(m_position)
@@ -42,7 +43,7 @@ namespace wow::io
             return core::Result<ChunkView>::failure({
                 core::ErrorCode::OutOfBounds,
                 "Chunk payload exceeds available data.",
-                payloadOffset
+                core::absoluteOffset(m_baseOffset, payloadOffset)
                 });
         }
 
@@ -52,6 +53,7 @@ namespace wow::io
         chunk.size = payloadSize;
         chunk.headerOffset = m_position;
         chunk.payloadOffset = payloadOffset;
+        chunk.baseOffset = m_baseOffset;
 
         chunk.payload = m_data.subspan(
             payloadOffset,

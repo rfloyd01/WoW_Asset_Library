@@ -39,7 +39,7 @@ namespace wow::formats::m2
         entries.reserve(descriptor.count);
 
         io::BinaryReader reader{
-            arrayResult.value()
+            arrayResult.value(), descriptor.offset
         };
 
         for (std::uint32_t i = 0;
@@ -51,12 +51,7 @@ namespace wow::formats::m2
 
             if (!entryResult)
             {
-                auto error = entryResult.error();
-
-                if (error.offset)
-                {
-                    *error.offset += descriptor.offset;
-                }
+                auto error = std::move(entryResult).error();
 
                 return core::Result<
                     std::vector<std::uint16_t>>::failure(

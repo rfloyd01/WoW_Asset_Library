@@ -62,7 +62,7 @@ namespace wow::loaders
 
         if (!headerResult)
         {
-            return Result::failure(withContext(headerResult.error(), "M2 header parsing"));
+            return Result::failure(withContext(core::rebaseError(headerResult.error(), container.modelOffset()), "M2 header parsing"));
         }
 
         return loadParsed(container, headerResult.value(), skinData);
@@ -83,7 +83,7 @@ namespace wow::loaders
 
         if (!vertexResult)
         {
-            return Result::failure(withContext(vertexResult.error(), "M2 vertex parsing"));
+            return Result::failure(withContext(core::rebaseError(vertexResult.error(), container.modelOffset()), "M2 vertex parsing"));
         }
 
         // 4. Parse native materials.
@@ -94,7 +94,7 @@ namespace wow::loaders
 
         if (!materialResult)
         {
-            return Result::failure(withContext(materialResult.error(), "M2 material parsing"));
+            return Result::failure(withContext(core::rebaseError(materialResult.error(), container.modelOffset()), "M2 material parsing"));
         }
 
         // 5. Parse native textures.
@@ -105,7 +105,7 @@ namespace wow::loaders
 
         if (!textureResult)
         {
-            return Result::failure(withContext(textureResult.error(), "M2 texture parsing"));
+            return Result::failure(withContext(core::rebaseError(textureResult.error(), container.modelOffset()), "M2 texture parsing"));
         }
 
         // 6. Parse the texture lookup table.
@@ -116,7 +116,7 @@ namespace wow::loaders
 
         if (!textureLookupResult)
         {
-            return Result::failure(withContext(textureLookupResult.error(), "M2 texture lookup parsing"));
+            return Result::failure(withContext(core::rebaseError(textureLookupResult.error(), container.modelOffset()), "M2 texture lookup parsing"));
         }
 
         // 7. Parse the SKIN header.

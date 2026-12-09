@@ -4,31 +4,10 @@
 #include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
+#include "wow/io/BinaryMathReader.h"
 
 namespace wow::formats::m2
 {
-    namespace
-    {
-        math::Vector2 readVector2(
-            io::BinaryReader& reader)
-        {
-            return {
-                reader.read<float>().value(),
-                reader.read<float>().value()
-            };
-        }
-
-        math::Vector3 readVector3(
-            io::BinaryReader& reader)
-        {
-            return {
-                reader.read<float>().value(),
-                reader.read<float>().value(),
-                reader.read<float>().value()
-            };
-        }
-    }
-
     core::Result<M2Vertex> M2VertexParser::read(
         io::BinaryReader& reader)
     {
@@ -43,7 +22,7 @@ namespace wow::formats::m2
 
         M2Vertex vertex;
 
-        vertex.position = readVector3(reader);
+        vertex.position = io::readVector3(reader).value();
 
         for (auto& weight : vertex.boneWeights)
         {
@@ -57,11 +36,11 @@ namespace wow::formats::m2
                 reader.read<std::uint8_t>().value();
         }
 
-        vertex.normal = readVector3(reader);
+        vertex.normal = io::readVector3(reader).value();
 
         for (auto& uv : vertex.textureCoordinates)
         {
-            uv = readVector2(reader);
+            uv = io::readVector2(reader).value();
         }
 
         return core::Result<M2Vertex>::success(vertex);

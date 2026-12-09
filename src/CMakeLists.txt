@@ -19,6 +19,7 @@
     exporters/ObjModelExporter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
+    io/BinaryMathReader.cpp
     io/ChunkReader.cpp
     loaders/M2ModelLoader.cpp
     loaders/WowExportModelLoader.cpp

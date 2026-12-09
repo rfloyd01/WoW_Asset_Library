@@ -4,23 +4,11 @@
 #include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
+#include "wow/io/BinaryMathReader.h"
 #include "wow/formats/skin/SkinHeader.h"
 
 namespace wow::formats::skin
 {
-    namespace
-    {
-        math::Vector3 readVector3(
-            io::BinaryReader& reader)
-        {
-            return {
-                reader.read<float>().value(),
-                reader.read<float>().value(),
-                reader.read<float>().value()
-            };
-        }
-    }
-
     core::Result<SkinSubmesh>
         SkinSubmeshParser::read(
             io::BinaryReader& reader)
@@ -67,10 +55,10 @@ namespace wow::formats::skin
             reader.read<std::uint16_t>().value();
 
         submesh.centerPosition =
-            readVector3(reader);
+            io::readVector3(reader).value();
 
         submesh.sortCenterPosition =
-            readVector3(reader);
+            io::readVector3(reader).value();
 
         submesh.sortRadius =
             reader.read<float>().value();

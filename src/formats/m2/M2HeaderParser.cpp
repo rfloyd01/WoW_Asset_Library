@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "wow/core/Error.h"
+#include "wow/io/BinaryMathReader.h"
 #include "wow/io/BinaryReader.h"
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
@@ -15,25 +16,6 @@ namespace wow::formats::m2
 {
     namespace
     {
-        math::Vector3 readVector3(
-            io::BinaryReader& reader)
-        {
-            return {
-                reader.read<float>().value(),
-                reader.read<float>().value(),
-                reader.read<float>().value()
-            };
-        }
-
-        math::BoundingBox readBoundingBox(
-            io::BinaryReader& reader)
-        {
-            return {
-                readVector3(reader),
-                readVector3(reader)
-            };
-        }
-
         io::ArrayDescriptor readArray(
             io::BinaryReader& reader)
         {
@@ -275,12 +257,12 @@ namespace wow::formats::m2
         header.textureWeightLookup = readArray(reader);
         header.textureTransformLookup = readArray(reader);
 
-        header.boundingBox = readBoundingBox(reader);
+        header.boundingBox = io::readBoundingBox(reader).value();
 
         header.boundingSphereRadius =
             reader.read<float>().value();
 
-        header.collisionBox = readBoundingBox(reader);
+        header.collisionBox = io::readBoundingBox(reader).value();
 
         header.collisionSphereRadius =
             reader.read<float>().value();

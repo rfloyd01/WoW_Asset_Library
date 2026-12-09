@@ -1,6 +1,5 @@
 #include "wow/exporters/ObjWriter.h"
 
-#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -51,19 +50,6 @@ namespace wow::exporters
             };
         }
 
-        bool isFinite(const math::Vector3& value)
-        {
-            return std::isfinite(value.x) &&
-                std::isfinite(value.y) &&
-                std::isfinite(value.z);
-        }
-
-        bool isFinite(const math::Vector2& value)
-        {
-            return std::isfinite(value.x) &&
-                std::isfinite(value.y);
-        }
-
         core::Result<void> validateExport(
             const assets::StaticMesh& mesh,
             const ObjWriteOptions& options)
@@ -105,9 +91,9 @@ namespace wow::exporters
                         options.uvChannel],
                         options.flipV);
 
-                if (!isFinite(vertex.position) ||
-                    !isFinite(vertex.normal) ||
-                    !isFinite(uv))
+                if (!math::isFinite(vertex.position) ||
+                    !math::isFinite(vertex.normal) ||
+                    !math::isFinite(uv))
                 {
                     return core::Result<void>::failure({
                         core::ErrorCode::InvalidData,

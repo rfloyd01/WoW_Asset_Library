@@ -1,7 +1,5 @@
 #include "wow/assets/StaticMesh.h"
 
-#include <algorithm>
-#include <cmath>
 #include <string>
 #include <utility>
 
@@ -11,13 +9,6 @@ namespace wow::assets
 {
     namespace
     {
-        bool isFinite(const math::Vector3& value)
-        {
-            return std::isfinite(value.x) &&
-                std::isfinite(value.y) &&
-                std::isfinite(value.z);
-        }
-
         math::BoundingBox calculateBoundingBox(
             std::span<const MeshVertex> vertices)
         {
@@ -26,32 +17,14 @@ namespace wow::assets
                 return {};
             }
 
-            math::BoundingBox bounds;
-
-            bounds.min = vertices.front().position;
-            bounds.max = vertices.front().position;
+            math::BoundingBox bounds{
+                vertices.front().position,
+                vertices.front().position
+            };
 
             for (const auto& vertex : vertices)
             {
-                const auto& p = vertex.position;
-
-                bounds.min.x =
-                    std::min(bounds.min.x, p.x);
-
-                bounds.min.y =
-                    std::min(bounds.min.y, p.y);
-
-                bounds.min.z =
-                    std::min(bounds.min.z, p.z);
-
-                bounds.max.x =
-                    std::max(bounds.max.x, p.x);
-
-                bounds.max.y =
-                    std::max(bounds.max.y, p.y);
-
-                bounds.max.z =
-                    std::max(bounds.max.z, p.z);
+                math::expand(bounds, vertex.position);
             }
 
             return bounds;
@@ -85,7 +58,7 @@ namespace wow::assets
             i < vertices.size();
             ++i)
         {
-            if (!isFinite(vertices[i].position))
+            if (!math::isFinite(vertices[i].position))
             {
                 return core::Result<StaticMesh>::failure({
                     core::ErrorCode::InvalidData,

@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Target architecture
 
-Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 committed; W1.2 Result implementation committed; W1.3 diagnostic context validated; W1.4 committed at `dc26cad`; W1.5 validated (commit pending); exhaustive consumer audit remains open. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
+Status: agreed target direction; W0 regression infrastructure validated and M1 established. Production migration has begun; W1.1 committed; W1.2 Result implementation committed; W1.3 diagnostic context validated; W1.4 committed at `dc26cad`; W1.5 committed (hash not supplied); W1.6 validated (commit pending); exhaustive consumer audit remains open. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
 
 ## Purpose and scope
 
@@ -32,7 +32,7 @@ Mirror applicable modules under include/wow/, src/ and tests/. Illustrative name
 
 ```text
 core/                   Error.h, Result.h
-math/                   Vector.h, BoundingBox.h
+math/                   Vector2.h, Vector3.h, BoundingBox.h
 io/                     BinaryFile, BinaryReader, ChunkReader, FourCC,
                         ArrayDescriptor/ArrayReader, BinaryMath, FileSystem
 formats/
@@ -117,10 +117,18 @@ Validation: user reported full Debug and Release suites passing, both reference 
 
 ## W1.5 — Absolute diagnostic offsets (2026-12-08)
 
-Validated; commit pending. `include/wow/core/Error.h` provides `absoluteOffset(optional<size_t>, size_t)` and `rebaseError(Error, size_t)`. Unknown origins and unrepresentable sums produce absent offsets, not wrapped arithmetic. Rebasing preserves code and message; context formatting remains independent.
+Committed (hash not supplied). `include/wow/core/Error.h` provides `absoluteOffset(optional<size_t>, size_t)` and `rebaseError(Error, size_t)`. Unknown origins and unrepresentable sums produce absent offsets, not wrapped arithmetic. Rebasing preserves code and message; context formatting remains independent.
 
 `BinaryReader` and `ChunkReader` accept an optional base offset (default zero). `baseOffset()` and `absolutePosition()` return optional absolute coordinates. Cursor positions, bounds, seek/readAt/subreader arguments and chunk header/payload fields remain relative to the supplied span. Subreaders and chunk payload readers propagate the origin; `ChunkView` exposes absolute header and payload offsets. Valid reads remain possible when the absolute origin is unknown. Temporary owning ranges remain rejected with or without an explicit base.
 
 Six array parsing paths (M2 vertex, material and lookup; SKIN topology, submesh and texture unit) use offset-aware readers instead of manual error adjustment. Native M2 parser diagnostics remain model-relative; `M2ModelLoader` and `WowExportModelLoader` use the existing `M2Container::modelOffset()` to translate native M2 parsing errors once at the loader boundary. SKIN errors remain relative to their own file; container errors are not rebased again. Binary descriptor interpretation is unchanged. This is an intentional diagnostic behavior change, not a change to successful parsing or ownership.
 
-Validation: 17 new runtime tests across six existing test files and six compile-time assertions; expected total 1,762 per configuration (1,745 + 17). The user confirmed Debug and Release suites pass and Git snapshot/whitespace checks pass. Four new BinaryReader tests required TEST_F rather than TEST to match the existing fixture; no production correction was required. No baseline regeneration or new performance benchmark. Evidence is user-reported; local full builds were not executed here. F-016 is addressed for the W1.5 reader/chunk and M2/SKIN parsing and loader scope; other codec and semantic diagnostics have not been exhaustively audited. F-008 and the broader F-015 lifetime audit remain open. Next: W1.6 after commit.
+Validation: 17 new runtime tests across six existing test files and six compile-time assertions; expected total 1,762 per configuration (1,745 + 17). The user confirmed Debug and Release suites pass and Git snapshot/whitespace checks pass. Four new BinaryReader tests required TEST_F rather than TEST to match the existing fixture; no production correction was required. No baseline regeneration or new performance benchmark. Evidence is user-reported; local full builds were not executed here. F-016 is addressed for the W1.5 reader/chunk and M2/SKIN parsing and loader scope; other codec and semantic diagnostics have not been exhaustively audited. F-008 and the broader F-015 lifetime audit remain open. Subsequently validated in W1.6.
+
+## W1.6 — Consolidate math types (2026-12-08)
+
+Validated; commit pending. Existing `wow::math::Vector2`, `Vector3` and `BoundingBox` are already shared canonical types. Retain separate headers, float components, zero defaults, aggregate initialization and exact component-wise equality. No type migration or new math abstractions are required. F-017 is resolved by retaining the existing consolidated types rather than merging headers.
+
+Header-only `math::isFinite` overloads centralize component checks using `std::isfinite`; `math::expand(BoundingBox&, const Vector3&)` performs constexpr component-wise min/max. Expansion assumes initialized bounds and finite inputs. StaticMesh retains mesh traversal, first-point initialization, empty-mesh behavior and validation policy; ObjWriter retains exporter-specific coordinate and UV transformations. F-029 is addressed for W1.6; remaining W3.2 opportunities stay open. Binary math reading remains W1.8 (F-021).
+
+Validation: five production files changed; three new math test files registered in tests/CMakeLists.txt. Fourteen runtime tests and twenty compile-time assertions added; expected total 1,776 tests per configuration (1,762 + 14). User confirmed Debug and Release, regression snapshot and Git checks pass. No new benchmark or baseline regeneration. Next: W1.7 shared array infrastructure after commit.

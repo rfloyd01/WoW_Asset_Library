@@ -1,3 +1,4 @@
+#include "wow/io/ArrayValidation.h"
 #include "wow/formats/m2/M2HeaderParser.h"
 
 #include <array>
@@ -33,43 +34,26 @@ namespace wow::formats::m2
             };
         }
 
-        M2Array readArray(
+        io::ArrayDescriptor readArray(
             io::BinaryReader& reader)
         {
-            return M2Array::read(reader).value();
+            return io::ArrayDescriptor::read(reader).value();
         }
 
         core::Result<void> validateArray(
-            const M2Array& array,
+            const io::ArrayDescriptor& array,
             std::span<const std::byte> modelData,
             std::size_t elementSize,
             std::size_t headerSize,
             const char* name)
         {
-            if (!array.empty() &&
-                array.offset < headerSize)
-            {
-                return core::Result<void>::failure({
-                    core::ErrorCode::InvalidData,
-                    std::string{"M2 array overlaps header: "} +
-                        name + ".",
-                    array.offset
-                    });
-            }
-
-            const auto result =
-                array.resolve(modelData, elementSize);
-
-            if (!result)
-            {
-                return core::Result<void>::failure(core::withContext(result.error(), std::string{ "Invalid M2 array " } + name));
-            }
-
-            return core::Result<void>::success();
+            return io::validateArray(array, modelData, elementSize, headerSize,
+                std::string{"M2 array overlaps header: "} + name + ".",
+                std::string{"Invalid M2 array "} + name);
         }
 
         core::Result<std::string> readModelName(
-            const M2Array& descriptor,
+            const io::ArrayDescriptor& descriptor,
             std::span<const std::byte> modelData)
         {
             const auto result =
@@ -122,7 +106,7 @@ namespace wow::formats::m2
         {
             struct ArrayInfo
             {
-                const M2Array& array;
+                const io::ArrayDescriptor& array;
                 std::size_t elementSize;
                 const char* name;
             };

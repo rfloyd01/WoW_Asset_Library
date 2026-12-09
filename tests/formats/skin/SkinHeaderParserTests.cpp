@@ -141,27 +141,27 @@ namespace wow::formats::skin
 
         EXPECT_EQ(
             header.vertexLookup,
-            (m2::M2Array{ 0, 100 }));
+            (io::ArrayDescriptor{ 0, 100 }));
 
         EXPECT_EQ(
             header.triangleIndices,
-            (m2::M2Array{ 0, 200 }));
+            (io::ArrayDescriptor{ 0, 200 }));
 
         EXPECT_EQ(
             header.boneIndices,
-            (m2::M2Array{ 0, 300 }));
+            (io::ArrayDescriptor{ 0, 300 }));
 
         EXPECT_EQ(
             header.submeshes,
-            (m2::M2Array{ 0, 400 }));
+            (io::ArrayDescriptor{ 0, 400 }));
 
         EXPECT_EQ(
             header.textureUnits,
-            (m2::M2Array{ 0, 500 }));
+            (io::ArrayDescriptor{ 0, 500 }));
 
         EXPECT_EQ(
             header.shadowBatches,
-            (m2::M2Array{ 0, 600 }));
+            (io::ArrayDescriptor{ 0, 600 }));
     }
 
     TEST(SkinHeaderParserTests, ParsesRockSizedSkin)
@@ -177,29 +177,29 @@ namespace wow::formats::skin
 
         EXPECT_EQ(
             header.vertexLookup,
-            (m2::M2Array{ 191, 64 }));
+            (io::ArrayDescriptor{ 191, 64 }));
 
         EXPECT_EQ(
             header.triangleIndices,
-            (m2::M2Array{ 948, 448 }));
+            (io::ArrayDescriptor{ 948, 448 }));
 
         EXPECT_EQ(
             header.boneIndices,
-            (m2::M2Array{ 191, 2352 }));
+            (io::ArrayDescriptor{ 191, 2352 }));
 
         EXPECT_EQ(
             header.submeshes,
-            (m2::M2Array{ 1, 3120 }));
+            (io::ArrayDescriptor{ 1, 3120 }));
 
         EXPECT_EQ(
             header.textureUnits,
-            (m2::M2Array{ 1, 3168 }));
+            (io::ArrayDescriptor{ 1, 3168 }));
 
         EXPECT_EQ(header.boneCount, 0u);
 
         EXPECT_EQ(
             header.shadowBatches,
-            (m2::M2Array{ 1, 3200 }));
+            (io::ArrayDescriptor{ 1, 3200 }));
     }
 
     TEST(SkinHeaderParserTests, AcceptsArrayImmediatelyAfterHeader)
@@ -217,7 +217,7 @@ namespace wow::formats::skin
 
         EXPECT_EQ(
             result.value().vertexLookup,
-            (m2::M2Array{ 1, 56 }));
+            (io::ArrayDescriptor{ 1, 56 }));
     }
 
     TEST(SkinHeaderParserTests, AcceptsPaddingBeforeArray)

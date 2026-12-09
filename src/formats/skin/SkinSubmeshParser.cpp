@@ -1,6 +1,7 @@
 #include "wow/formats/skin/SkinSubmeshParser.h"
 
 #include <utility>
+#include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
 #include "wow/formats/skin/SkinHeader.h"
@@ -81,59 +82,11 @@ namespace wow::formats::skin
     core::Result<std::vector<SkinSubmesh>>
         SkinSubmeshParser::parse(
             std::span<const std::byte> data,
-            const m2::M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
     {
-        const auto arrayResult =
-            descriptor.resolve(
-                data,
-                SkinSubmeshRecordSize);
-
-        if (!arrayResult)
-        {
-            return core::Result<
-                std::vector<SkinSubmesh>>::failure(
-                    arrayResult.error());
-        }
-
-        std::vector<SkinSubmesh> submeshes;
-
-        if (descriptor.count > submeshes.max_size())
-        {
-            return core::Result<
-                std::vector<SkinSubmesh>>::failure({
-                    core::ErrorCode::InvalidData,
-                    "SKIN submesh count exceeds vector capacity.",
-                    descriptor.offset
-                    });
-        }
-
-        submeshes.reserve(descriptor.count);
-
-        io::BinaryReader reader{
-            arrayResult.value(), descriptor.offset
-        };
-
-        for (std::uint32_t i = 0;
-            i < descriptor.count;
-            ++i)
-        {
-            auto submeshResult = read(reader);
-
-            if (!submeshResult)
-            {
-                auto error = std::move(submeshResult).error();
-
-                return core::Result<
-                    std::vector<SkinSubmesh>>::failure(
-                        std::move(error));
-            }
-
-            submeshes.push_back(
-                std::move(submeshResult).value());
-        }
-
-        return core::Result<
-            std::vector<SkinSubmesh>>::success(
-                std::move(submeshes));
+        return io::parseArray<SkinSubmesh>(
+            data, descriptor, SkinSubmeshRecordSize,
+            "SKIN submesh count exceeds vector capacity.",
+            [](io::BinaryReader& reader) { return read(reader); });
     }
 }

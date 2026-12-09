@@ -44,7 +44,7 @@ namespace wow::formats::m2
     {
         const auto result =
             M2LookupParser::parse(
-                {}, M2Array{ 0, 0 });
+                {}, io::ArrayDescriptor{ 0, 0 });
 
         ASSERT_TRUE(result);
 
@@ -55,7 +55,7 @@ namespace wow::formats::m2
     {
         const auto result =
             M2LookupParser::parse(
-                {}, M2Array{ 0, 0xFFFFFFFFu });
+                {}, io::ArrayDescriptor{ 0, 0xFFFFFFFFu });
 
         ASSERT_TRUE(result);
 
@@ -68,7 +68,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -84,7 +84,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 5, 0 });
+                data, io::ArrayDescriptor{ 5, 0 });
 
         ASSERT_TRUE(result);
 
@@ -106,7 +106,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -132,7 +132,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 3, 64 });
+                data, io::ArrayDescriptor{ 3, 64 });
 
         ASSERT_TRUE(result);
 
@@ -151,7 +151,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_TRUE(result);
 
@@ -170,7 +170,7 @@ namespace wow::formats::m2
                     makeLookup({ 5, 10, 15 });
 
                 return M2LookupParser::parse(
-                    data, M2Array{ 3, 0 });
+                    data, io::ArrayDescriptor{ 3, 0 });
             }();
 
         ASSERT_TRUE(result);
@@ -189,7 +189,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 5, 0 });
+                data, io::ArrayDescriptor{ 5, 0 });
 
         ASSERT_TRUE(result);
 
@@ -207,7 +207,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 5, 0 });
+                data, io::ArrayDescriptor{ 5, 0 });
 
         ASSERT_TRUE(result);
 
@@ -225,7 +225,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_TRUE(result);
 
@@ -243,7 +243,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 4, 0 });
+                data, io::ArrayDescriptor{ 4, 0 });
 
         ASSERT_TRUE(result);
 
@@ -267,7 +267,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 5, 0 });
+                data, io::ArrayDescriptor{ 5, 0 });
 
         ASSERT_TRUE(result);
 
@@ -302,7 +302,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ valueCount, 0 });
+                data, io::ArrayDescriptor{ valueCount, 0 });
 
         ASSERT_TRUE(result);
 
@@ -324,7 +324,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_FALSE(result);
 
@@ -341,7 +341,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_FALSE(result);
 
@@ -356,7 +356,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 1, 100 });
+                data, io::ArrayDescriptor{ 1, 100 });
 
         ASSERT_FALSE(result);
 
@@ -371,7 +371,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 1, 4 });
+                data, io::ArrayDescriptor{ 1, 4 });
 
         EXPECT_FALSE(result);
     }
@@ -382,7 +382,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2LookupParser::parse(
-                data, M2Array{ 1, 0xFFFFFFFFu });
+                data, io::ArrayDescriptor{ 1, 0xFFFFFFFFu });
 
         EXPECT_FALSE(result);
     }
@@ -394,7 +394,7 @@ namespace wow::formats::m2
         const auto result =
             M2LookupParser::parse(
                 data,
-                M2Array{
+                io::ArrayDescriptor{
                     std::numeric_limits<
                         std::uint32_t>::max(),
                     0
@@ -437,22 +437,22 @@ namespace wow::formats::m2
         const auto textureResult =
             M2LookupParser::parse(
                 modelData,
-                M2Array{ 1, textureOffset });
+                io::ArrayDescriptor{ 1, textureOffset });
 
         const auto coordinateResult =
             M2LookupParser::parse(
                 modelData,
-                M2Array{ 0, 0 });
+                io::ArrayDescriptor{ 0, 0 });
 
         const auto weightResult =
             M2LookupParser::parse(
                 modelData,
-                M2Array{ 1, weightOffset });
+                io::ArrayDescriptor{ 1, weightOffset });
 
         const auto transformResult =
             M2LookupParser::parse(
                 modelData,
-                M2Array{ 1, transformOffset });
+                io::ArrayDescriptor{ 1, transformOffset });
 
         ASSERT_TRUE(textureResult);
         ASSERT_TRUE(coordinateResult);

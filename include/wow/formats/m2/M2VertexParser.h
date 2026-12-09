@@ -6,7 +6,7 @@
 
 #include "wow/core/Result.h"
 #include "wow/io/BinaryReader.h"
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 #include "wow/formats/m2/M2Vertex.h"
 
 namespace wow::formats::m2
@@ -21,6 +21,6 @@ namespace wow::formats::m2
         [[nodiscard]]
         static core::Result<std::vector<M2Vertex>> parse(
             std::span<const std::byte> modelData,
-            const M2Array& descriptor);
+            const io::ArrayDescriptor& descriptor);
     };
 }

@@ -1,3 +1,4 @@
+#include "wow/io/ArrayParser.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
 
 #include <cstdint>
@@ -15,7 +16,7 @@ namespace wow::formats::skin
         core::Result<std::vector<std::uint16_t>>
             readUint16Array(
                 std::span<const std::byte> data,
-                const m2::M2Array& descriptor,
+                const io::ArrayDescriptor& descriptor,
                 const char* name)
         {
             using Array = std::vector<std::uint16_t>;
@@ -31,54 +32,11 @@ namespace wow::formats::skin
                     });
             }
 
-            const auto bytesResult =
-                descriptor.resolve(
-                    data,
-                    sizeof(std::uint16_t));
-
-            if (!bytesResult)
-            {
-                return core::Result<Array>::failure(core::withContext(bytesResult.error(), std::string{ "Invalid SKIN array " } + name));
-            }
-
-            Array values;
-
-            if (descriptor.count > values.max_size())
-            {
-                return core::Result<Array>::failure({
-                    core::ErrorCode::InvalidData,
-                    std::string{"SKIN array exceeds capacity: "} +
-                        name + ".",
-                    descriptor.offset
-                    });
-            }
-
-            values.reserve(descriptor.count);
-
-            io::BinaryReader reader{
-                bytesResult.value(), descriptor.offset
-            };
-
-            for (std::uint32_t i = 0;
-                i < descriptor.count;
-                ++i)
-            {
-                auto valueResult =
-                    reader.read<std::uint16_t>();
-
-                if (!valueResult)
-                {
-                    auto error = std::move(valueResult).error();
-
-                    return core::Result<Array>::failure(
-                        std::move(error));
-                }
-
-                values.push_back(valueResult.value());
-            }
-
-            return core::Result<Array>::success(
-                std::move(values));
+            return io::parseArray<std::uint16_t>(data, descriptor,
+                sizeof(std::uint16_t),
+                std::string{"SKIN array exceeds capacity: "} + name + ".",
+                [](io::BinaryReader& reader) { return reader.read<std::uint16_t>(); },
+                std::string{"Invalid SKIN array "} + name);
         }
     }
 

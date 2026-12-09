@@ -1,7 +1,6 @@
 #include "SkinInspector.h"
 
 #include <array>
-#include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -11,8 +10,8 @@
 #include <locale>
 #include <optional>
 #include <span>
-#include <vector>
 
+#include "wow/io/ArrayDescriptor.h"
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/formats/skin/SkinHeader.h"
@@ -36,7 +35,7 @@ namespace wow::tools
 {
     namespace
     {
-        using formats::m2::M2Array;
+        using wow::io::ArrayDescriptor;
         using namespace formats::skin;
 
         void printError(const core::Error& error)
@@ -86,7 +85,7 @@ namespace wow::tools
             struct ArrayInfo
             {
                 const char* name;
-                const M2Array& array;
+                const ArrayDescriptor& array;
                 std::size_t recordSize;
             };
 

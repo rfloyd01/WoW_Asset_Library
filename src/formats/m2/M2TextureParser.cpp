@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 #include <utility>
+#include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
 
@@ -12,7 +13,7 @@ namespace wow::formats::m2
     {
         core::Result<std::string> decodeFilename(
             std::span<const std::byte> modelData,
-            const M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
         {
             const auto dataResult =
                 descriptor.resolve(modelData, 1);
@@ -91,7 +92,7 @@ namespace wow::formats::m2
             recordReader.read<std::uint32_t>().value();
 
         auto descriptorResult =
-            M2Array::read(recordReader);
+            io::ArrayDescriptor::read(recordReader);
 
         if (!descriptorResult)
         {
@@ -121,61 +122,11 @@ namespace wow::formats::m2
     core::Result<std::vector<M2Texture>>
         M2TextureParser::parse(
             std::span<const std::byte> modelData,
-            const M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
     {
-        const auto arrayResult =
-            descriptor.resolve(
-                modelData,
-                M2TextureRecordSize);
-
-        if (!arrayResult)
-        {
-            return core::Result<
-                std::vector<M2Texture>>::failure(
-                    arrayResult.error());
-        }
-
-        std::vector<M2Texture> textures;
-
-        if (descriptor.count > textures.max_size())
-        {
-            return core::Result<
-                std::vector<M2Texture>>::failure({
-                    core::ErrorCode::InvalidData,
-                    "M2 texture count exceeds vector capacity.",
-                    descriptor.offset
-                    });
-        }
-
-        textures.reserve(descriptor.count);
-
-        io::BinaryReader reader{ modelData };
-
-        if (!descriptor.empty())
-        {
-            const auto seekResult =
-                reader.seek(descriptor.offset);
-
-            if (!seekResult)
-            {
-                return core::Result<
-                    std::vector<M2Texture>>::failure(
-                        seekResult.error());
-            }
-        }
-
-        for (std::uint32_t i = 0; i < descriptor.count; ++i)
-        {
-            auto textureResult = read(reader, modelData);
-
-            if (!textureResult)
-            {
-                return core::Result<std::vector<M2Texture>>::failure(std::move(textureResult).error());
-            }
-
-            textures.push_back(std::move(textureResult).value());
-        }
-
-        return core::Result<std::vector<M2Texture>>::success(std::move(textures));
+        return io::parseArray<M2Texture>(
+            modelData, descriptor, M2TextureRecordSize,
+            "M2 texture count exceeds vector capacity.",
+            [modelData](io::BinaryReader& reader) { return read(reader, modelData); });
     }
 }

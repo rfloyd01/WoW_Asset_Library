@@ -1,6 +1,7 @@
 #include "wow/formats/skin/SkinTextureUnitParser.h"
 
 #include <utility>
+#include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
 #include "wow/formats/skin/SkinHeader.h"
@@ -68,59 +69,11 @@ namespace wow::formats::skin
     core::Result<std::vector<SkinTextureUnit>>
         SkinTextureUnitParser::parse(
             std::span<const std::byte> data,
-            const m2::M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
     {
-        const auto arrayResult =
-            descriptor.resolve(
-                data,
-                SkinTextureUnitRecordSize);
-
-        if (!arrayResult)
-        {
-            return core::Result<
-                std::vector<SkinTextureUnit>>::failure(
-                    arrayResult.error());
-        }
-
-        std::vector<SkinTextureUnit> units;
-
-        if (descriptor.count > units.max_size())
-        {
-            return core::Result<
-                std::vector<SkinTextureUnit>>::failure({
-                    core::ErrorCode::InvalidData,
-                    "SKIN texture unit count exceeds vector capacity.",
-                    descriptor.offset
-                    });
-        }
-
-        units.reserve(descriptor.count);
-
-        io::BinaryReader reader{
-            arrayResult.value(), descriptor.offset
-        };
-
-        for (std::uint32_t i = 0;
-            i < descriptor.count;
-            ++i)
-        {
-            auto unitResult = read(reader);
-
-            if (!unitResult)
-            {
-                auto error = std::move(unitResult).error();
-
-                return core::Result<
-                    std::vector<SkinTextureUnit>>::failure(
-                        std::move(error));
-            }
-
-            units.push_back(
-                std::move(unitResult).value());
-        }
-
-        return core::Result<
-            std::vector<SkinTextureUnit>>::success(
-                std::move(units));
+        return io::parseArray<SkinTextureUnit>(
+            data, descriptor, SkinTextureUnitRecordSize,
+            "SKIN texture unit count exceeds vector capacity.",
+            [](io::BinaryReader& reader) { return read(reader); });
     }
 }

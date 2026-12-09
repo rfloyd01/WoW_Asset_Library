@@ -401,7 +401,7 @@ namespace wow::formats::skin
     {
         const auto result =
             SkinTextureUnitParser::parse(
-                {}, m2::M2Array{ 0, 0 });
+                {}, io::ArrayDescriptor{ 0, 0 });
 
         ASSERT_TRUE(result);
 
@@ -413,7 +413,7 @@ namespace wow::formats::skin
         const auto result =
             SkinTextureUnitParser::parse(
                 {},
-                m2::M2Array{
+                io::ArrayDescriptor{
                     0,
                     std::numeric_limits<
                         std::uint32_t>::max()
@@ -430,7 +430,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -452,7 +452,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 64 });
+                data, io::ArrayDescriptor{ 1, 64 });
 
         ASSERT_TRUE(result);
 
@@ -481,7 +481,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_TRUE(result);
 
@@ -505,7 +505,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -533,7 +533,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -561,7 +561,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -580,7 +580,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -594,7 +594,7 @@ namespace wow::formats::skin
                 const auto data = makeRecord();
 
                 return SkinTextureUnitParser::parse(
-                    data, m2::M2Array{ 1, 0 });
+                    data, io::ArrayDescriptor{ 1, 0 });
             }();
 
         ASSERT_TRUE(result);
@@ -611,7 +611,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_FALSE(result);
 
@@ -626,7 +626,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 100 });
+                data, io::ArrayDescriptor{ 1, 100 });
 
         ASSERT_FALSE(result);
 
@@ -641,7 +641,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 24 });
+                data, io::ArrayDescriptor{ 1, 24 });
 
         EXPECT_FALSE(result);
     }
@@ -653,7 +653,7 @@ namespace wow::formats::skin
         const auto result =
             SkinTextureUnitParser::parse(
                 data,
-                m2::M2Array{
+                io::ArrayDescriptor{
                     1,
                     std::numeric_limits<
                         std::uint32_t>::max()
@@ -669,7 +669,7 @@ namespace wow::formats::skin
         const auto result =
             SkinTextureUnitParser::parse(
                 data,
-                m2::M2Array{
+                io::ArrayDescriptor{
                     std::numeric_limits<
                         std::uint32_t>::max(),
                     0
@@ -703,7 +703,7 @@ namespace wow::formats::skin
 
         const auto result =
             SkinTextureUnitParser::parse(
-                data, m2::M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 

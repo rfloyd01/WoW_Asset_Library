@@ -475,7 +475,7 @@ namespace wow::formats::m2
 
         appendVertex(data, expected);
 
-        const M2Array descriptor{ 1, 0 };
+        const io::ArrayDescriptor descriptor{ 1, 0 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -502,7 +502,7 @@ namespace wow::formats::m2
         appendVertex(data, second);
         appendVertex(data, third);
 
-        const M2Array descriptor{ 3, 0 };
+        const io::ArrayDescriptor descriptor{ 3, 0 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -523,7 +523,7 @@ namespace wow::formats::m2
 
         appendVertex(data, expected);
 
-        const M2Array descriptor{ 1, 496 };
+        const io::ArrayDescriptor descriptor{ 1, 496 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -538,7 +538,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 304> data{};
 
-        const M2Array descriptor{ 0, 0 };
+        const io::ArrayDescriptor descriptor{ 0, 0 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -550,7 +550,7 @@ namespace wow::formats::m2
 
     TEST(M2VertexParserTests, EmptyArrayIgnoresInvalidOffset)
     {
-        const M2Array descriptor{ 0, 0xFFFFFFFFu };
+        const io::ArrayDescriptor descriptor{ 0, 0xFFFFFFFFu };
 
         const auto result =
             M2VertexParser::parse(
@@ -571,7 +571,7 @@ namespace wow::formats::m2
         appendVertex(data, expected);
         appendVertex(data, expected);
 
-        const M2Array descriptor{ 2, 0 };
+        const io::ArrayDescriptor descriptor{ 2, 0 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -595,7 +595,7 @@ namespace wow::formats::m2
 
                 return M2VertexParser::parse(
                     data,
-                    M2Array{ 1, 0 });
+                    io::ArrayDescriptor{ 1, 0 });
             }();
 
         ASSERT_TRUE(result);
@@ -614,7 +614,7 @@ namespace wow::formats::m2
 
         data.resize(128, std::byte{ 0xFF });
 
-        const M2Array descriptor{ 1, 16 };
+        const io::ArrayDescriptor descriptor{ 1, 16 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -640,7 +640,7 @@ namespace wow::formats::m2
 
         ASSERT_EQ(data.size(), 9664u);
 
-        const M2Array descriptor{ 191, 496 };
+        const io::ArrayDescriptor descriptor{ 191, 496 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -662,7 +662,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 95> data{};
 
-        const M2Array descriptor{ 2, 0 };
+        const io::ArrayDescriptor descriptor{ 2, 0 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -678,7 +678,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 48> data{};
 
-        const M2Array descriptor{ 1, 100 };
+        const io::ArrayDescriptor descriptor{ 1, 100 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -700,7 +700,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 48> data{};
 
-        const M2Array descriptor{ 1, 48 };
+        const io::ArrayDescriptor descriptor{ 1, 48 };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);
@@ -714,7 +714,7 @@ namespace wow::formats::m2
 
     TEST(M2VertexParserTests, RejectsNonemptyArrayAgainstEmptyData)
     {
-        const M2Array descriptor{ 1, 0 };
+        const io::ArrayDescriptor descriptor{ 1, 0 };
 
         const auto result =
             M2VertexParser::parse(
@@ -732,7 +732,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 48> data{};
 
-        const M2Array descriptor{
+        const io::ArrayDescriptor descriptor{
             std::numeric_limits<std::uint32_t>::max(),
             0
         };
@@ -753,7 +753,7 @@ namespace wow::formats::m2
     {
         const std::array<std::byte, 48> data{};
 
-        const M2Array descriptor{ 1, 0xFFFFFFFFu };
+        const io::ArrayDescriptor descriptor{ 1, 0xFFFFFFFFu };
 
         const auto result =
             M2VertexParser::parse(data, descriptor);

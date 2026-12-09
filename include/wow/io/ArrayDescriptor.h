@@ -7,17 +7,17 @@
 #include "wow/core/Result.h"
 #include "wow/io/BinaryReader.h"
 
-namespace wow::formats::m2
+namespace wow::io
 {
-    inline constexpr std::size_t M2ArrayDescriptorSize = 8;
+    inline constexpr std::size_t ArrayDescriptorSize = 8;
 
-    struct M2Array
+    struct ArrayDescriptor
     {
         std::uint32_t count = 0;
         std::uint32_t offset = 0;
 
         [[nodiscard]]
-        static core::Result<M2Array> read(
+        static core::Result<ArrayDescriptor> read(
             io::BinaryReader& reader);
 
         [[nodiscard]]
@@ -36,6 +36,6 @@ namespace wow::formats::m2
             std::size_t elementSize) const;
 
         constexpr bool operator==(
-            const M2Array&) const noexcept = default;
+            const ArrayDescriptor&) const noexcept = default;
     };
 }

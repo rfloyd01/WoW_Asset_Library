@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 
 namespace wow::formats::m2
 {
@@ -17,7 +17,7 @@ namespace wow::formats::m2
 
         std::uint32_t flags = 0;
 
-        M2Array filenameDescriptor;
+        io::ArrayDescriptor filenameDescriptor;
 
         std::string filename;
 

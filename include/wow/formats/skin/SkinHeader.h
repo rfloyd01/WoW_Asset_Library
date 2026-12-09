@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "wow/io/FourCC.h"
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 
 namespace wow::formats::skin
 {
@@ -31,15 +31,15 @@ namespace wow::formats::skin
     {
         io::FourCC magic;
 
-        m2::M2Array vertexLookup;
-        m2::M2Array triangleIndices;
-        m2::M2Array boneIndices;
-        m2::M2Array submeshes;
-        m2::M2Array textureUnits;
+        io::ArrayDescriptor vertexLookup;
+        io::ArrayDescriptor triangleIndices;
+        io::ArrayDescriptor boneIndices;
+        io::ArrayDescriptor submeshes;
+        io::ArrayDescriptor textureUnits;
 
         std::uint32_t boneCount = 0;
 
-        m2::M2Array shadowBatches;
+        io::ArrayDescriptor shadowBatches;
 
         [[nodiscard]]
         constexpr std::size_t headerSize() const noexcept

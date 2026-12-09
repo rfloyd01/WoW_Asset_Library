@@ -1,24 +1,24 @@
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 
 #include <limits>
 
 #include "wow/core/Error.h"
 
-namespace wow::formats::m2
+namespace wow::io
 {
-    core::Result<M2Array> M2Array::read(
+    core::Result<ArrayDescriptor> ArrayDescriptor::read(
         io::BinaryReader& reader)
     {
-        if (reader.remaining() < M2ArrayDescriptorSize)
+        if (reader.remaining() < ArrayDescriptorSize)
         {
-            return core::Result<M2Array>::failure({
+            return core::Result<ArrayDescriptor>::failure({
                 core::ErrorCode::OutOfBounds,
-                "Incomplete M2 array descriptor.",
+                "Incomplete array descriptor.",
                 reader.absolutePosition()
                 });
         }
 
-        M2Array array;
+        ArrayDescriptor array;
 
         array.count =
             reader.read<std::uint32_t>().value();
@@ -26,17 +26,17 @@ namespace wow::formats::m2
         array.offset =
             reader.read<std::uint32_t>().value();
 
-        return core::Result<M2Array>::success(array);
+        return core::Result<ArrayDescriptor>::success(array);
     }
 
-    core::Result<std::size_t> M2Array::byteSize(
+    core::Result<std::size_t> ArrayDescriptor::byteSize(
         std::size_t elementSize) const
     {
         if (elementSize == 0)
         {
             return core::Result<std::size_t>::failure({
                 core::ErrorCode::InvalidArgument,
-                "M2 array element size cannot be zero.",
+                "Array element size cannot be zero.",
                 std::nullopt
                 });
         }
@@ -48,7 +48,7 @@ namespace wow::formats::m2
         {
             return core::Result<std::size_t>::failure({
                 core::ErrorCode::InvalidData,
-                "M2 array byte size exceeds size_t range.",
+                "Array byte size exceeds size_t range.",
                 offset
                 });
         }
@@ -60,7 +60,7 @@ namespace wow::formats::m2
     }
 
     core::Result<std::span<const std::byte>>
-        M2Array::resolve(
+        ArrayDescriptor::resolve(
             std::span<const std::byte> data,
             std::size_t elementSize) const
     {
@@ -88,7 +88,7 @@ namespace wow::formats::m2
             return core::Result<
                 std::span<const std::byte>>::failure({
                     core::ErrorCode::OutOfBounds,
-                    "M2 array exceeds available data.",
+                    "Array exceeds available data.",
                     offset
                     });
         }

@@ -29,7 +29,7 @@
     formats/tga/TgaWriter.cpp
     formats/m2/M2Container.cpp
     formats/m2/M2ContainerParser.cpp
-    formats/m2/M2Array.cpp
+    io/ArrayDescriptor.cpp
     formats/m2/M2HeaderParser.cpp
     formats/m2/M2VertexParser.cpp
     formats/skin/SkinHeaderParser.cpp

@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "wow/core/Result.h"
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 
 namespace wow::formats::m2
 {
@@ -20,6 +20,6 @@ namespace wow::formats::m2
         static core::Result<std::vector<std::uint16_t>>
             parse(
                 std::span<const std::byte> modelData,
-                const M2Array& descriptor);
+                const io::ArrayDescriptor& descriptor);
     };
 }

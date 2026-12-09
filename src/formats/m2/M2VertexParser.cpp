@@ -1,6 +1,7 @@
 #include "wow/formats/m2/M2VertexParser.h"
 
 #include <utility>
+#include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
 
@@ -69,56 +70,11 @@ namespace wow::formats::m2
     core::Result<std::vector<M2Vertex>>
         M2VertexParser::parse(
             std::span<const std::byte> modelData,
-            const M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
     {
-        const auto dataResult = descriptor.resolve(
-            modelData,
-            M2VertexRecordSize);
-
-        if (!dataResult)
-        {
-            return core::Result<
-                std::vector<M2Vertex>>::failure(
-                    dataResult.error());
-        }
-
-        std::vector<M2Vertex> vertices;
-
-        if (descriptor.count > vertices.max_size())
-        {
-            return core::Result<
-                std::vector<M2Vertex>>::failure({
-                    core::ErrorCode::InvalidData,
-                    "M2 vertex count exceeds vector capacity.",
-                    descriptor.offset
-                    });
-        }
-
-        vertices.reserve(descriptor.count);
-
-        io::BinaryReader reader{ dataResult.value(), descriptor.offset };
-
-        for (std::uint32_t i = 0;
-            i < descriptor.count;
-            ++i)
-        {
-            auto vertexResult = read(reader);
-
-            if (!vertexResult)
-            {
-                auto error = std::move(vertexResult).error();
-
-                return core::Result<
-                    std::vector<M2Vertex>>::failure(
-                        std::move(error));
-            }
-
-            vertices.push_back(
-                std::move(vertexResult).value());
-        }
-
-        return core::Result<
-            std::vector<M2Vertex>>::success(
-                std::move(vertices));
+        return io::parseArray<M2Vertex>(
+            modelData, descriptor, M2VertexRecordSize,
+            "M2 vertex count exceeds vector capacity.",
+            [](io::BinaryReader& reader) { return read(reader); });
     }
 }

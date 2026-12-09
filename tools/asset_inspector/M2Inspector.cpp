@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <unordered_set>
 
+#include "wow/io/ArrayDescriptor.h"
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/io/BinaryReader.h"
@@ -40,12 +41,12 @@ namespace wow::tools
         using formats::m2::M2Container;
         using formats::m2::M2ContainerType;
         using formats::m2::M2ContainerParser;
-        using formats::m2::M2Array;
         using formats::m2::M2Header;
         using formats::m2::M2HeaderParser;
         using formats::m2::M2Vertex;
         using formats::m2::M2VertexParser;
         using formats::m2::M2VertexRecordSize;
+        using wow::io::ArrayDescriptor;
 
         void printError(const core::Error& error)
         {
@@ -290,7 +291,7 @@ namespace wow::tools
             struct ArrayInfo
             {
                 const char* name;
-                const M2Array& array;
+                const ArrayDescriptor& array;
             };
 
             const std::array arrays{
@@ -342,7 +343,7 @@ namespace wow::tools
 
             const auto printArray = [](
                 const char* name,
-                const M2Array& array)
+                const ArrayDescriptor& array)
                 {
                     std::cout
                         << std::left
@@ -809,7 +810,7 @@ namespace wow::tools
         bool inspectLookup(
             std::string_view name,
             std::span<const std::byte> modelData,
-            const formats::m2::M2Array& descriptor)
+            const wow::io::ArrayDescriptor& descriptor)
         {
             const auto result =
                 formats::m2::M2LookupParser::parse(
@@ -891,7 +892,7 @@ namespace wow::tools
             {
                 std::string_view name;
 
-                const formats::m2::M2Array& descriptor;
+                const wow::io::ArrayDescriptor& descriptor;
             };
 
             const LookupInfo lookups[] =

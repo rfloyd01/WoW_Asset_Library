@@ -7,7 +7,7 @@
 #include "wow/core/Result.h"
 #include "wow/io/BinaryReader.h"
 
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 #include "wow/formats/m2/M2Texture.h"
 
 namespace wow::formats::m2
@@ -24,6 +24,6 @@ namespace wow::formats::m2
         static core::Result<std::vector<M2Texture>>
             parse(
                 std::span<const std::byte> modelData,
-                const M2Array& descriptor);
+                const io::ArrayDescriptor& descriptor);
     };
 }

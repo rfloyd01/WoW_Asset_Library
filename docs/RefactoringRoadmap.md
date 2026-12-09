@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation committed (hash not supplied); W1.3 validated (commit not independently confirmed); W1.4 committed at `dc26cad`; W1.5 committed (hash not supplied); W1.6 validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation committed (hash not supplied); W1.3 validated (commit not independently confirmed); W1.4 committed at `dc26cad`; W1.5 committed (hash not supplied); W1.6 validated (commit not independently confirmed); W1.7 validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
 
 ## Baseline and milestones
 
@@ -37,8 +37,8 @@ Exit gate: Both models reproducibly validated; Debug and Release suites passed. 
 - [x] W1.3 — Centralize diagnostic context (validated; commit pending)
 - [x] W1.4 — Binary ownership/borrowing (committed at `dc26cad`)
 - [x] W1.5 — Absolute diagnostic offsets (committed; hash not supplied)
-- [x] W1.6 — Consolidate math types (validated; commit pending)
-- [ ] W1.7 — Shared array infrastructure
+- [x] W1.6 — Consolidate math types (validated)
+- [x] W1.7 — Shared array infrastructure (validated; commit pending)
 - [ ] W1.8 — Binary math helpers
 - [ ] W1.9 — Filesystem normalization
 
@@ -65,13 +65,23 @@ Validation: 17 new runtime tests across six existing test files and six compile-
 
 ## W1.6 — Consolidate math types (2026-12-08)
 
-Validated; commit pending. Existing `wow::math::Vector2`, `Vector3` and `BoundingBox` are already shared canonical types. Retain separate headers, float components, zero defaults, aggregate initialization and exact component-wise equality. No type migration or new math abstractions are required. F-017 is resolved by retaining the existing consolidated types rather than merging headers.
+Validated; commit not independently confirmed. Existing `wow::math::Vector2`, `Vector3` and `BoundingBox` are already shared canonical types. Retain separate headers, float components, zero defaults, aggregate initialization and exact component-wise equality. No type migration or new math abstractions are required. F-017 is resolved by retaining the existing consolidated types rather than merging headers.
 
 Header-only `math::isFinite` overloads centralize component checks using `std::isfinite`; `math::expand(BoundingBox&, const Vector3&)` performs constexpr component-wise min/max. Expansion assumes initialized bounds and finite inputs. StaticMesh retains mesh traversal, first-point initialization, empty-mesh behavior and validation policy; ObjWriter retains exporter-specific coordinate and UV transformations. F-029 is addressed for W1.6; remaining W3.2 opportunities stay open. Binary math reading remains W1.8 (F-021).
 
-Validation: five production files changed; three new math test files registered in tests/CMakeLists.txt. Fourteen runtime tests and twenty compile-time assertions added; expected total 1,776 tests per configuration (1,762 + 14). User confirmed Debug and Release, regression snapshot and Git checks pass. No new benchmark or baseline regeneration. Next: W1.7 shared array infrastructure after commit.
+Validation: five production files changed; three new math test files registered in tests/CMakeLists.txt. Fourteen runtime tests and twenty compile-time assertions added; expected total 1,776 tests per configuration (1,762 + 14). User confirmed Debug and Release, regression snapshot and Git checks pass. No new benchmark or baseline regeneration. Subsequently validated in W1.7.
 
 Exit gate: Foundations tested, existing consumers functional.
+
+## W1.7 — Shared array infrastructure (2026-12-08)
+
+Validated; commit pending. F-019, F-020 and F-022 are addressed for the W1.7 scope; their W2 follow-on work remains open. `wow::io::ArrayDescriptor` replaces `wow::formats::m2::M2Array` without a compatibility alias. The eight-byte count/offset representation, zero-size rejection, overflow checks, empty-array semantics and borrowed range resolution are preserved. Four descriptor diagnostics deliberately drop the M2 prefix; format-specific context, error codes and offsets remain preserved.
+
+`io/ArrayParser.h` provides header-only `parseArray<T>`: resolve the range, check vector capacity, reserve storage, construct a bounded offset-aware reader, invoke the record callback and move successful records into the owning vector. Resolution context is optional; element errors propagate unchanged. The callback must consume exactly one record on success; this contract is documented but not enforced at runtime. Texture callbacks retain access to the full model span for filename references. `io/ArrayValidation.h` provides shared header-overlap and range validation, preserving overlap precedence and caller-provided diagnostics. Native parsers retain record layouts, validation order and loader-level rebasing.
+
+Migrated M2/SKIN headers and parsers, existing tests, CMake registrations and both asset inspector consumers. Removed the obsolete M2Array header, implementation and test file; descriptor tests relocated to `tests/io/ArrayDescriptorTests.cpp`. Repository-wide search confirmed no remaining M2Array references. Initial delivery exposed future-dated ZIP timestamps causing Ninja regeneration loops and missed inspector consumers; timestamps were corrected and inspector type references migrated. Future packages should normalize archive timestamps and audit all repository consumers, including tools.
+
+Validation: 13 ArrayParserTests and 9 ArrayValidationTests added, covering traversal, move-only elements, empty and invalid arrays, overflow, context, error propagation, bounded readers, offsets and header validation precedence. User confirmed all 1,798 tests pass in Debug and Release (1,776 + 22), both real-asset regressions pass, committed snapshots remain unchanged and Git whitespace checks pass. No baseline regeneration or new performance benchmark. Vector-capacity rejection is not directly exercised; callback record-size enforcement remains outside this scope. Evidence is user-reported; full MSVC builds were not executed here. Next: W1.8 shared binary math reading helpers (F-021).
 
 ### W2 — Native formats
 

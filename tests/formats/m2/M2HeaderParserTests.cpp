@@ -182,7 +182,7 @@ namespace wow::formats::m2
 
         EXPECT_EQ(
             result.value().nameDescriptor,
-            (M2Array{ 15, 304 }));
+            (io::ArrayDescriptor{ 15, 304 }));
     }
 
     TEST(M2HeaderParserTests, AcceptsEmptyModelName)
@@ -242,7 +242,7 @@ namespace wow::formats::m2
         struct DescriptorInfo
         {
             std::size_t offset;
-            M2Array M2Header::* member;
+            io::ArrayDescriptor M2Header::* member;
         };
 
         const std::array descriptors{
@@ -324,7 +324,7 @@ namespace wow::formats::m2
 
         EXPECT_EQ(
             result.value().vertices,
-            (M2Array{ 2, 304 }));
+            (io::ArrayDescriptor{ 2, 304 }));
     }
 
     TEST(M2HeaderParserTests, ParsesTextureCombinerDescriptor)
@@ -343,7 +343,7 @@ namespace wow::formats::m2
 
         EXPECT_EQ(
             result.value().textureCombinerCombos.value(),
-            (M2Array{ 3, 312 }));
+            (io::ArrayDescriptor{ 3, 312 }));
     }
 
     TEST(M2HeaderParserTests, AcceptsMultipleNonemptyArrays)
@@ -364,19 +364,19 @@ namespace wow::formats::m2
 
         EXPECT_EQ(
             result.value().vertices,
-            (M2Array{ 1, 304 }));
+            (io::ArrayDescriptor{ 1, 304 }));
 
         EXPECT_EQ(
             result.value().textures,
-            (M2Array{ 2, 352 }));
+            (io::ArrayDescriptor{ 2, 352 }));
 
         EXPECT_EQ(
             result.value().materials,
-            (M2Array{ 2, 384 }));
+            (io::ArrayDescriptor{ 2, 384 }));
 
         EXPECT_EQ(
             result.value().textureLookup,
-            (M2Array{ 4, 392 }));
+            (io::ArrayDescriptor{ 4, 392 }));
     }
 
     TEST(M2HeaderParserTests, ParsesBoundingBox)

@@ -268,7 +268,7 @@ namespace wow::formats::m2
     {
         const auto result =
             M2MaterialParser::parse(
-                {}, M2Array{ 0, 0 });
+                {}, io::ArrayDescriptor{ 0, 0 });
 
         ASSERT_TRUE(result);
 
@@ -280,7 +280,7 @@ namespace wow::formats::m2
         const auto result =
             M2MaterialParser::parse(
                 {},
-                M2Array{
+                io::ArrayDescriptor{
                     0,
                     std::numeric_limits<
                         std::uint32_t>::max()
@@ -297,7 +297,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -321,7 +321,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 1, 64 });
+                data, io::ArrayDescriptor{ 1, 64 });
 
         ASSERT_TRUE(result);
 
@@ -349,7 +349,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 3, 0 });
+                data, io::ArrayDescriptor{ 3, 0 });
 
         ASSERT_TRUE(result);
 
@@ -381,7 +381,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -400,7 +400,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -414,7 +414,7 @@ namespace wow::formats::m2
                 const auto data = makeRecord();
 
                 return M2MaterialParser::parse(
-                    data, M2Array{ 1, 0 });
+                    data, io::ArrayDescriptor{ 1, 0 });
             }();
 
         ASSERT_TRUE(result);
@@ -431,7 +431,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_FALSE(result);
 
@@ -446,7 +446,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 1, 100 });
+                data, io::ArrayDescriptor{ 1, 100 });
 
         ASSERT_FALSE(result);
 
@@ -461,7 +461,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2MaterialParser::parse(
-                data, M2Array{ 1, 4 });
+                data, io::ArrayDescriptor{ 1, 4 });
 
         EXPECT_FALSE(result);
     }
@@ -473,7 +473,7 @@ namespace wow::formats::m2
         const auto result =
             M2MaterialParser::parse(
                 data,
-                M2Array{
+                io::ArrayDescriptor{
                     1,
                     std::numeric_limits<
                         std::uint32_t>::max()
@@ -489,7 +489,7 @@ namespace wow::formats::m2
         const auto result =
             M2MaterialParser::parse(
                 data,
-                M2Array{
+                io::ArrayDescriptor{
                     std::numeric_limits<
                         std::uint32_t>::max(),
                     0
@@ -518,7 +518,7 @@ namespace wow::formats::m2
         const auto result =
             M2MaterialParser::parse(
                 modelData,
-                M2Array{ 1, materialOffset });
+                io::ArrayDescriptor{ 1, materialOffset });
 
         ASSERT_TRUE(result);
 

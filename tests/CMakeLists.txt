@@ -52,6 +52,9 @@ add_executable(wow_asset_tests
     math/Vector2Tests.cpp
     math/Vector3Tests.cpp
     math/BoundingBoxTests.cpp
+    io/ArrayDescriptorTests.cpp
+    io/ArrayParserTests.cpp
+    io/ArrayValidationTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp
@@ -65,7 +68,6 @@ add_executable(wow_asset_tests
     formats/blp/BlpDecoderTests.cpp
     formats/tga/TgaWriterTests.cpp
     formats/m2/M2ContainerParserTests.cpp
-    formats/m2/M2ArrayTests.cpp
     formats/m2/M2HeaderParserTests.cpp
     formats/m2/M2VertexParserTests.cpp
     formats/skin/SkinHeaderParserTests.cpp

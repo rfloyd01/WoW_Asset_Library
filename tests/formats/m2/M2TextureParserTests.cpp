@@ -160,7 +160,7 @@ namespace wow::formats::m2
 
         EXPECT_EQ(
             result.value().filenameDescriptor,
-            (M2Array{ 9, 16 }));
+            (io::ArrayDescriptor{ 9, 16 }));
     }
 
     TEST(M2TextureParserTests, PreservesEmptyDescriptorOffset)
@@ -528,7 +528,7 @@ namespace wow::formats::m2
     {
         const auto result =
             M2TextureParser::parse(
-                {}, M2Array{ 0, 0 });
+                {}, io::ArrayDescriptor{ 0, 0 });
 
         ASSERT_TRUE(result);
 
@@ -539,7 +539,7 @@ namespace wow::formats::m2
     {
         const auto result =
             M2TextureParser::parse(
-                {}, M2Array{ 0, 0xFFFFFFFFu });
+                {}, io::ArrayDescriptor{ 0, 0xFFFFFFFFu });
 
         ASSERT_TRUE(result);
 
@@ -552,7 +552,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 0 });
+                data, io::ArrayDescriptor{ 1, 0 });
 
         ASSERT_TRUE(result);
 
@@ -578,7 +578,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 64 });
+                data, io::ArrayDescriptor{ 1, 64 });
 
         ASSERT_TRUE(result);
 
@@ -605,7 +605,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -633,7 +633,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -662,7 +662,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -686,7 +686,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_TRUE(result);
 
@@ -705,7 +705,7 @@ namespace wow::formats::m2
                     makeNamedTexture("rock.blp");
 
                 return M2TextureParser::parse(
-                    data, M2Array{ 1, 0 });
+                    data, io::ArrayDescriptor{ 1, 0 });
             }();
 
         ASSERT_TRUE(result);
@@ -723,7 +723,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_FALSE(result);
 
@@ -738,7 +738,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 100 });
+                data, io::ArrayDescriptor{ 1, 100 });
 
         ASSERT_FALSE(result);
 
@@ -753,7 +753,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 16 });
+                data, io::ArrayDescriptor{ 1, 16 });
 
         EXPECT_FALSE(result);
     }
@@ -764,7 +764,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 0xFFFFFFFFu });
+                data, io::ArrayDescriptor{ 1, 0xFFFFFFFFu });
 
         EXPECT_FALSE(result);
     }
@@ -775,7 +775,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 0xFFFFFFFFu, 0 });
+                data, io::ArrayDescriptor{ 0xFFFFFFFFu, 0 });
 
         EXPECT_FALSE(result);
     }
@@ -794,7 +794,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 2, 0 });
+                data, io::ArrayDescriptor{ 2, 0 });
 
         ASSERT_FALSE(result);
 
@@ -818,7 +818,7 @@ namespace wow::formats::m2
 
         const auto result =
             M2TextureParser::parse(
-                data, M2Array{ 1, 64 });
+                data, io::ArrayDescriptor{ 1, 64 });
 
         ASSERT_FALSE(result);
 
@@ -862,7 +862,7 @@ namespace wow::formats::m2
         const auto result =
             M2TextureParser::parse(
                 modelData,
-                M2Array{ 1, textureOffset });
+                io::ArrayDescriptor{ 1, textureOffset });
 
         ASSERT_TRUE(result);
 

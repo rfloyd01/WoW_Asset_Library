@@ -1,6 +1,7 @@
 #include "wow/formats/m2/M2MaterialParser.h"
 
 #include <utility>
+#include "wow/io/ArrayParser.h"
 
 #include "wow/core/Error.h"
 
@@ -34,59 +35,11 @@ namespace wow::formats::m2
     core::Result<std::vector<M2Material>>
         M2MaterialParser::parse(
             std::span<const std::byte> modelData,
-            const M2Array& descriptor)
+            const io::ArrayDescriptor& descriptor)
     {
-        const auto arrayResult =
-            descriptor.resolve(
-                modelData,
-                M2MaterialRecordSize);
-
-        if (!arrayResult)
-        {
-            return core::Result<
-                std::vector<M2Material>>::failure(
-                    arrayResult.error());
-        }
-
-        std::vector<M2Material> materials;
-
-        if (descriptor.count > materials.max_size())
-        {
-            return core::Result<
-                std::vector<M2Material>>::failure({
-                    core::ErrorCode::InvalidData,
-                    "M2 material count exceeds vector capacity.",
-                    descriptor.offset
-                    });
-        }
-
-        materials.reserve(descriptor.count);
-
-        io::BinaryReader reader{
-            arrayResult.value(), descriptor.offset
-        };
-
-        for (std::uint32_t i = 0;
-            i < descriptor.count;
-            ++i)
-        {
-            auto materialResult = read(reader);
-
-            if (!materialResult)
-            {
-                auto error = std::move(materialResult).error();
-
-                return core::Result<
-                    std::vector<M2Material>>::failure(
-                        std::move(error));
-            }
-
-            materials.push_back(
-                std::move(materialResult).value());
-        }
-
-        return core::Result<
-            std::vector<M2Material>>::success(
-                std::move(materials));
+        return io::parseArray<M2Material>(
+            modelData, descriptor, M2MaterialRecordSize,
+            "M2 material count exceeds vector capacity.",
+            [](io::BinaryReader& reader) { return read(reader); });
     }
 }

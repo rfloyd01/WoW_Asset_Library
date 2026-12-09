@@ -7,7 +7,7 @@
 
 #include "wow/io/FourCC.h"
 #include "wow/math/BoundingBox.h"
-#include "wow/formats/m2/M2Array.h"
+#include "wow/io/ArrayDescriptor.h"
 
 namespace wow::formats::m2
 {
@@ -26,36 +26,36 @@ namespace wow::formats::m2
         io::FourCC magic;
         std::uint32_t version = 0;
 
-        M2Array nameDescriptor;
+        io::ArrayDescriptor nameDescriptor;
         std::string name;
 
         std::uint32_t globalFlags = 0;
 
-        M2Array globalSequences;
-        M2Array animations;
-        M2Array animationLookup;
+        io::ArrayDescriptor globalSequences;
+        io::ArrayDescriptor animations;
+        io::ArrayDescriptor animationLookup;
 
-        M2Array bones;
-        M2Array keyBoneLookup;
+        io::ArrayDescriptor bones;
+        io::ArrayDescriptor keyBoneLookup;
 
-        M2Array vertices;
+        io::ArrayDescriptor vertices;
 
         std::uint32_t skinProfileCount = 0;
 
-        M2Array colors;
-        M2Array textures;
-        M2Array textureWeights;
-        M2Array textureTransforms;
+        io::ArrayDescriptor colors;
+        io::ArrayDescriptor textures;
+        io::ArrayDescriptor textureWeights;
+        io::ArrayDescriptor textureTransforms;
 
-        M2Array replaceableTextureLookup;
+        io::ArrayDescriptor replaceableTextureLookup;
 
-        M2Array materials;
+        io::ArrayDescriptor materials;
 
-        M2Array boneLookup;
-        M2Array textureLookup;
-        M2Array textureCoordinateLookup;
-        M2Array textureWeightLookup;
-        M2Array textureTransformLookup;
+        io::ArrayDescriptor boneLookup;
+        io::ArrayDescriptor textureLookup;
+        io::ArrayDescriptor textureCoordinateLookup;
+        io::ArrayDescriptor textureWeightLookup;
+        io::ArrayDescriptor textureTransformLookup;
 
         math::BoundingBox boundingBox;
         float boundingSphereRadius = 0.0f;
@@ -63,23 +63,23 @@ namespace wow::formats::m2
         math::BoundingBox collisionBox;
         float collisionSphereRadius = 0.0f;
 
-        M2Array collisionIndices;
-        M2Array collisionVertices;
-        M2Array collisionNormals;
+        io::ArrayDescriptor collisionIndices;
+        io::ArrayDescriptor collisionVertices;
+        io::ArrayDescriptor collisionNormals;
 
-        M2Array attachments;
-        M2Array attachmentLookup;
+        io::ArrayDescriptor attachments;
+        io::ArrayDescriptor attachmentLookup;
 
-        M2Array events;
-        M2Array lights;
+        io::ArrayDescriptor events;
+        io::ArrayDescriptor lights;
 
-        M2Array cameras;
-        M2Array cameraLookup;
+        io::ArrayDescriptor cameras;
+        io::ArrayDescriptor cameraLookup;
 
-        M2Array ribbonEmitters;
-        M2Array particleEmitters;
+        io::ArrayDescriptor ribbonEmitters;
+        io::ArrayDescriptor particleEmitters;
 
-        std::optional<M2Array> textureCombinerCombos;
+        std::optional<io::ArrayDescriptor> textureCombinerCombos;
 
         [[nodiscard]]
         constexpr bool hasTextureCombinerCombos()

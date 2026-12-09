@@ -44,8 +44,13 @@ namespace wow::loaders
             return Result::failure(withContext(containerResult.error(), "M2 container parsing"));
         }
 
-        const auto& container =
-            containerResult.value();
+        return load(containerResult.value(), skinData);
+    }
+
+    core::Result<assembly::ResolvedM2Model> M2ModelLoader::load(
+        const formats::m2::M2Container& container,
+        std::span<const std::byte> skinData)
+    {
 
         const auto modelData =
             container.modelData();
@@ -60,7 +65,15 @@ namespace wow::loaders
             return Result::failure(withContext(headerResult.error(), "M2 header parsing"));
         }
 
-        const auto& header = headerResult.value();
+        return loadParsed(container, headerResult.value(), skinData);
+    }
+
+    core::Result<assembly::ResolvedM2Model> M2ModelLoader::loadParsed(
+        const formats::m2::M2Container& container,
+        const formats::m2::M2Header& header,
+        std::span<const std::byte> skinData)
+    {
+        const auto modelData = container.modelData();
 
         // 3. Parse M2 vertices.
         const auto vertexResult =
@@ -183,7 +196,7 @@ namespace wow::loaders
             const std::filesystem::path& m2Path,
             const std::filesystem::path& skinPath)
     {
-        const auto m2FileResult =
+        auto m2FileResult =
             io::BinaryFile::load(m2Path);
 
         if (!m2FileResult)
@@ -199,6 +212,13 @@ namespace wow::loaders
             return Result::failure(withContext(skinFileResult.error(), "SKIN file loading"));
         }
 
-        return load(m2FileResult.value().data(), skinFileResult.value().data());
+        auto container = formats::m2::M2ContainerParser::parseOwned(
+            std::move(m2FileResult).value().releaseData());
+        if (!container)
+        {
+            return Result::failure(core::withContext(
+                std::move(container).error(), "M2 container parsing"));
+        }
+        return load(container.value(), skinFileResult.value().data());
     }
 }

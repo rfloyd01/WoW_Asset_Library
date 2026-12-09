@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation committed (hash not supplied); W1.3 validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+Status: W0 complete; M0 and M1 established. W1 production migration in progress on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation committed (hash not supplied); W1.3 validated (commit not independently confirmed); W1.4 validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
 
 ## Baseline and milestones
 
@@ -35,7 +35,7 @@ Exit gate: Both models reproducibly validated; Debug and Release suites passed. 
 - [x] W1.1 — Consolidate Error/ErrorCode (committed at `b8e0ad9`)
 - [ ] W1.2 — Strengthen Result contracts (implementation validated; F-008 exhaustive audit outstanding)
 - [x] W1.3 — Centralize diagnostic context (validated; commit pending)
-- [ ] W1.4 — Binary ownership/borrowing
+- [x] W1.4 — Binary ownership/borrowing (validated; commit pending)
 - [ ] W1.5 — Absolute diagnostic offsets
 - [ ] W1.6 — Consolidate math types
 - [ ] W1.7 — Shared array infrastructure
@@ -46,8 +46,12 @@ W1.1 evidence: 59 consumers migrated, obsolete header removed, six runtime tests
 
 W1.2 evidence: seven checked accessors, optimized private constructors, unsupported Error specialization restriction, 12 new runtime tests and seven compile-time checks, 29 error propagation moves. Debug and Release each passed 1,725 tests; both real-asset regressions passed and snapshots unchanged (user-reported). F-012 and F-013 resolved; F-008 remains open and must be completed before the W1 exit gate. Implementation committed (hash not supplied).
 
-W1.3 evidence (2026-12-08): shared Error context helper, seven new unit tests, consumer migration reported complete. ADL conflict, incorrect Result access and missing diagnostic prefix corrected; existing tests retained. User confirmed both full suites passing (expected 1,732 tests each), unchanged snapshots and clean Git checks. F-011 resolved; commit pending. Next: W1.4.
+W1.3 evidence (2026-12-08): shared Error context helper, seven new unit tests, consumer migration reported complete. ADL conflict, incorrect Result access and missing diagnostic prefix corrected; existing tests retained. User confirmed both full suites passing (expected 1,732 tests each), unchanged snapshots and clean Git checks. F-011 resolved; commit pending. Next: W1.4 (now validated).
 
+
+W1.4 validated 2026-12-08 (commit pending). BinaryFile and M2Container are move-only; borrowing accessors reject temporary owners. BinaryFile::releaseData() && transfers allocation, empties the buffer and preserves the path. BinaryReader and ChunkReader remain copyable with independent cursors; direct temporary owning ranges are rejected, but explicit dangling spans remain caller responsibility. ChunkView and subreaders borrow storage, not the originating reader. M2Container moves reset storage and metadata to a safe empty state, not a parsed model. parse(span) retains independent ownership; parseOwned(vector by value) transfers allocation when passed an rvalue. Both share metadata validation before attaching storage. M2ModelLoader accepts an existing container; private loadParsed and friendship with WowExportModelLoader permit reuse of the validated header. Manifest-aware loading eliminates two full M2 buffer copies and one container and header parsing pass; filesystem loading eliminates one copy. Offset semantics remain unchanged for W1.5.
+
+Validation: user reported full Debug and Release suites passing, both reference regressions passing, unchanged committed snapshots and clean whitespace checks. Expected 1,745 runtime tests per configuration (1,732 + 15 new - 2 obsolete copy tests); 82 new compile-time assertions. Two obsolete M2Container copy tests were removed after a compiler error exposed the intentional contract change. Ownership, zero-copy allocation transfer, moved-from safety, diagnostic equivalence and selected loader output equivalence are covered. No new CMake test files. F-014 resolved; F-015 W1.4 scope validated, broader W3.10 lifetime audit remains open; F-008 remains open. No new milestone tag. Next: W1.5 after commit.
 
 Exit gate: Foundations tested, existing consumers functional.
 

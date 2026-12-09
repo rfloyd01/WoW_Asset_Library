@@ -17,8 +17,8 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-011 | P2 | Diagnostic context | W1.3 | Resolved |
 | F-012 | P2 | Invalid Result access policy | W1.2 | Resolved |
 | F-013 | P3 | Intermediate Result moves | W1.2 | Resolved |
-| F-014 | P2 | BinaryFile ownership/copies | W1.4 | Open |
-| F-015 | P2 | Borrowed-data lifetime contracts | W1.4/W3.10 | Open |
+| F-014 | P2 | BinaryFile ownership/copies | W1.4 | Resolved |
+| F-015 | P2 | Borrowed-data lifetime contracts | W1.4/W3.10 | W1.4 validated; W3.10 open |
 | F-016 | P2 | Diagnostic offset coordinates | W1.5 | Open |
 | F-017 | P3 | Vector header consolidation | W1.6 | Open |
 | F-018 | P3 | Consistent FourCC usage | W0.1 | Resolved |
@@ -113,3 +113,9 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 - F-011: Shared inline `wow::core::withContext(Error, std::string_view)` in `include/wow/core/Error.h` centralizes message prefixing while preserving code and optional offset. Seven new tests in `tests/core/ErrorTests.cpp` cover formatting, metadata, copying, moving and nested context. Specialized wrappers may delegate to the shared helper.
 - Consumer migration reported complete. An ADL ambiguity required migrating local helpers in the same buildable batch. A wrong Result error access and a missing diagnostic prefix were detected by existing tests and corrected without weakening tests. Updated `WowExportModelLoader.cpp` reviewed directly; other final migrated files not independently inspected.
 - User confirmed full Debug and Release suites pass (expected 1,732 tests each), unchanged regression snapshots and clean Git checks. W1.3 commit pending; W1.2 committed, hash not supplied. F-008 remains open.
+
+## W1.4 — Binary ownership and borrowing (2026-12-08)
+
+W1.4 validated 2026-12-08 (commit pending). BinaryFile and M2Container are move-only; borrowing accessors reject temporary owners. BinaryFile::releaseData() && transfers allocation, empties the buffer and preserves the path. BinaryReader and ChunkReader remain copyable with independent cursors; direct temporary owning ranges are rejected, but explicit dangling spans remain caller responsibility. ChunkView and subreaders borrow storage, not the originating reader. M2Container moves reset storage and metadata to a safe empty state, not a parsed model. parse(span) retains independent ownership; parseOwned(vector by value) transfers allocation when passed an rvalue. Both share metadata validation before attaching storage. M2ModelLoader accepts an existing container; private loadParsed and friendship with WowExportModelLoader permit reuse of the validated header. Manifest-aware loading eliminates two full M2 buffer copies and one container and header parsing pass; filesystem loading eliminates one copy. Offset semantics remain unchanged for W1.5.
+
+Validation: user reported full Debug and Release suites passing, both reference regressions passing, unchanged committed snapshots and clean whitespace checks. Expected 1,745 runtime tests per configuration (1,732 + 15 new - 2 obsolete copy tests); 82 new compile-time assertions. Two obsolete M2Container copy tests were removed after a compiler error exposed the intentional contract change. Ownership, zero-copy allocation transfer, moved-from safety, diagnostic equivalence and selected loader output equivalence are covered. No new CMake test files. F-014 resolved; F-015 W1.4 scope validated, broader W3.10 lifetime audit remains open; F-008 remains open. No new milestone tag. Next: W1.5 after commit.

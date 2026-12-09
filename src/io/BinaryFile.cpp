@@ -137,9 +137,14 @@ namespace wow::io
     }
 
     std::span<const std::byte>
-        BinaryFile::data() const noexcept
+        BinaryFile::data() const & noexcept
     {
         return m_data;
+    }
+
+    std::vector<std::byte> BinaryFile::releaseData() && noexcept
+    {
+        return std::exchange(m_data, {});
     }
 
     std::size_t BinaryFile::size() const noexcept
@@ -153,7 +158,7 @@ namespace wow::io
     }
 
     const std::filesystem::path&
-        BinaryFile::path() const noexcept
+        BinaryFile::path() const & noexcept
     {
         return m_path;
     }

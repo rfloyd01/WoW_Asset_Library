@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+#include <type_traits>
+#include <utility>
 
 #include <algorithm>
 #include <array>
@@ -530,62 +532,6 @@ namespace wow::formats::m2
             result.value().data(), expected));
     }
 
-    TEST(M2ContainerParserTests, CopyPreservesModelData)
-    {
-        const auto data = makeChunkedModel();
-
-        const auto result =
-            M2ContainerParser::parse(data);
-
-        ASSERT_TRUE(result);
-
-        const auto copy = result.value();
-
-        EXPECT_NE(
-            copy.data().data(),
-            result.value().data().data());
-
-        EXPECT_TRUE(std::ranges::equal(
-            copy.modelData(),
-            result.value().modelData()));
-
-        EXPECT_EQ(
-            copy.modelData().data(),
-            copy.data().data() + copy.modelOffset());
-    }
-
-    TEST(M2ContainerParserTests, CopyPreservesChunkPayload)
-    {
-        auto data = makeChunkedModel();
-
-        appendFileIdChunk(
-            data, FourCC{ "TXID" }, { 123u });
-
-        const auto result =
-            M2ContainerParser::parse(data);
-
-        ASSERT_TRUE(result);
-
-        const auto copy = result.value();
-
-        const auto originalPayload =
-            result.value().chunkData(1);
-
-        const auto copiedPayload =
-            copy.chunkData(1);
-
-        ASSERT_TRUE(originalPayload);
-        ASSERT_TRUE(copiedPayload);
-
-        EXPECT_NE(
-            originalPayload.value().data(),
-            copiedPayload.value().data());
-
-        EXPECT_TRUE(std::ranges::equal(
-            originalPayload.value(),
-            copiedPayload.value()));
-    }
-
     TEST(M2ContainerParserTests, RejectsEmptyInput)
     {
         const auto result =
@@ -863,4 +809,254 @@ namespace wow::formats::m2
             result.error().code,
             ErrorCode::OutOfBounds);
     }
+
+    template <typename T>
+    concept CanAccessData = requires(T&& container)
+    {
+        std::forward<T>(container).data();
+    };
+
+    static_assert(CanAccessData<M2Container&>);
+    static_assert(CanAccessData<const M2Container&>);
+    static_assert(!CanAccessData<M2Container>);
+    static_assert(!CanAccessData<const M2Container>);
+
+    template <typename T>
+    concept CanAccessModelData = requires(T&& container)
+    {
+        std::forward<T>(container).modelData();
+    };
+
+    static_assert(CanAccessModelData<M2Container&>);
+    static_assert(CanAccessModelData<const M2Container&>);
+    static_assert(!CanAccessModelData<M2Container>);
+    static_assert(!CanAccessModelData<const M2Container>);
+
+    template <typename T>
+    concept CanAccessChunks = requires(T&& container)
+    {
+        std::forward<T>(container).chunks();
+    };
+
+    static_assert(CanAccessChunks<M2Container&>);
+    static_assert(CanAccessChunks<const M2Container&>);
+    static_assert(!CanAccessChunks<M2Container>);
+    static_assert(!CanAccessChunks<const M2Container>);
+
+    template <typename T>
+    concept CanAccessChunkData = requires(T&& container)
+    {
+        std::forward<T>(container).chunkData(0);
+    };
+
+    static_assert(CanAccessChunkData<M2Container&>);
+    static_assert(CanAccessChunkData<const M2Container&>);
+    static_assert(!CanAccessChunkData<M2Container>);
+    static_assert(!CanAccessChunkData<const M2Container>);
+
+    template <typename T>
+    concept CanAccessSkinFileIds = requires(T&& container)
+    {
+        std::forward<T>(container).skinFileIds();
+    };
+
+    static_assert(CanAccessSkinFileIds<M2Container&>);
+    static_assert(CanAccessSkinFileIds<const M2Container&>);
+    static_assert(!CanAccessSkinFileIds<M2Container>);
+    static_assert(!CanAccessSkinFileIds<const M2Container>);
+
+    template <typename T>
+    concept CanAccessTextureFileIds = requires(T&& container)
+    {
+        std::forward<T>(container).textureFileIds();
+    };
+
+    static_assert(CanAccessTextureFileIds<M2Container&>);
+    static_assert(CanAccessTextureFileIds<const M2Container&>);
+    static_assert(!CanAccessTextureFileIds<M2Container>);
+    static_assert(!CanAccessTextureFileIds<const M2Container>);
+
+    template <typename T>
+    concept CanAccessBoneFileIds = requires(T&& container)
+    {
+        std::forward<T>(container).boneFileIds();
+    };
+
+    static_assert(CanAccessBoneFileIds<M2Container&>);
+    static_assert(CanAccessBoneFileIds<const M2Container&>);
+    static_assert(!CanAccessBoneFileIds<M2Container>);
+    static_assert(!CanAccessBoneFileIds<const M2Container>);
+
+    template <typename T>
+    concept CanAccessAnimationReferences = requires(T&& container)
+    {
+        std::forward<T>(container).animationReferences();
+    };
+
+    static_assert(CanAccessAnimationReferences<M2Container&>);
+    static_assert(CanAccessAnimationReferences<const M2Container&>);
+    static_assert(!CanAccessAnimationReferences<M2Container>);
+    static_assert(!CanAccessAnimationReferences<const M2Container>);
+
+
+    static_assert(!std::is_copy_constructible_v<M2Container>);
+    static_assert(!std::is_copy_assignable_v<M2Container>);
+    static_assert(std::is_nothrow_move_constructible_v<M2Container>);
+    static_assert(std::is_nothrow_move_assignable_v<M2Container>);
+
+    namespace
+    {
+        std::vector<std::byte> makeOwnershipModel()
+        {
+            auto data = makeChunkedModel();
+            appendFileIdChunk(data, FourCC{"SFID"}, {100u});
+            appendFileIdChunk(data, FourCC{"TXID"}, {200u});
+            appendFileIdChunk(data, FourCC{"BFID"}, {300u});
+            appendFileIdChunk(data, FourCC{"SKID"}, {400u});
+            appendFileIdChunk(data, FourCC{"AFID"}, {0x00020001u, 500u});
+            return data;
+        }
+
+        void expectEquivalent(const M2Container& a, const M2Container& b)
+        {
+            EXPECT_EQ(a.type(), b.type());
+            EXPECT_EQ(a.modelOffset(), b.modelOffset());
+            EXPECT_EQ(a.modelSize(), b.modelSize());
+            EXPECT_EQ(a.dataSize(), b.dataSize());
+            EXPECT_TRUE(std::ranges::equal(a.data(), b.data()));
+            EXPECT_TRUE(std::ranges::equal(a.modelData(), b.modelData()));
+            EXPECT_TRUE(std::ranges::equal(a.skinFileIds(), b.skinFileIds()));
+            EXPECT_TRUE(std::ranges::equal(a.textureFileIds(), b.textureFileIds()));
+            EXPECT_TRUE(std::ranges::equal(a.boneFileIds(), b.boneFileIds()));
+            EXPECT_TRUE(std::ranges::equal(a.animationReferences(), b.animationReferences()));
+            EXPECT_EQ(a.skeletonFileId(), b.skeletonFileId());
+            ASSERT_EQ(a.chunks().size(), b.chunks().size());
+            for (std::size_t i = 0; i < a.chunks().size(); ++i)
+            {
+                EXPECT_EQ(a.chunks()[i].id, b.chunks()[i].id);
+                EXPECT_EQ(a.chunks()[i].headerOffset, b.chunks()[i].headerOffset);
+                EXPECT_EQ(a.chunks()[i].payloadOffset, b.chunks()[i].payloadOffset);
+                EXPECT_EQ(a.chunks()[i].payloadSize, b.chunks()[i].payloadSize);
+                const auto ap = a.chunkData(i);
+                const auto bp = b.chunkData(i);
+                ASSERT_TRUE(ap);
+                ASSERT_TRUE(bp);
+                EXPECT_TRUE(std::ranges::equal(ap.value(), bp.value()));
+            }
+        }
+
+        void expectEmpty(const M2Container& container)
+        {
+            EXPECT_TRUE(container.data().empty());
+            EXPECT_EQ(container.dataSize(), 0u);
+            EXPECT_EQ(container.modelOffset(), 0u);
+            EXPECT_EQ(container.modelSize(), 0u);
+            EXPECT_TRUE(container.modelData().empty());
+            EXPECT_TRUE(container.chunks().empty());
+            EXPECT_TRUE(container.skinFileIds().empty());
+            EXPECT_TRUE(container.textureFileIds().empty());
+            EXPECT_TRUE(container.boneFileIds().empty());
+            EXPECT_TRUE(container.animationReferences().empty());
+            EXPECT_FALSE(container.skeletonFileId().has_value());
+            const auto chunk = container.chunkData(0);
+            ASSERT_FALSE(chunk);
+            EXPECT_EQ(chunk.error().code, ErrorCode::OutOfBounds);
+        }
+    }
+
+    TEST(M2ContainerParserTests, BorrowedInputOwnsIndependentStorage)
+    {
+        for (const auto& expected : {makeModelData(), makeOwnershipModel()})
+        {
+            const auto result = [&]()
+            {
+                auto data = expected;
+                auto parsed = M2ContainerParser::parse(data);
+                if (parsed)
+                    EXPECT_NE(parsed.value().data().data(), data.data());
+                std::ranges::fill(data, std::byte{0});
+                return parsed;
+            }();
+            ASSERT_TRUE(result);
+            EXPECT_TRUE(std::ranges::equal(result.value().data(), expected));
+        }
+    }
+
+    TEST(M2ContainerParserTests, OwnedInputTransfersAllocation)
+    {
+        for (const auto& expected : {makeModelData(), makeOwnershipModel()})
+        {
+            auto data = expected;
+            const auto* original = data.data();
+            const auto result = M2ContainerParser::parseOwned(std::move(data));
+            ASSERT_TRUE(result);
+            EXPECT_EQ(result.value().data().data(), original);
+            EXPECT_TRUE(std::ranges::equal(result.value().data(), expected));
+        }
+    }
+
+    TEST(M2ContainerParserTests, OwnedAndBorrowedParsingAreEquivalent)
+    {
+        for (const auto& data : {makeModelData(), makeOwnershipModel()})
+        {
+            const auto borrowed = M2ContainerParser::parse(data);
+            const auto owned = M2ContainerParser::parseOwned(data);
+            ASSERT_TRUE(borrowed);
+            ASSERT_TRUE(owned);
+            expectEquivalent(borrowed.value(), owned.value());
+        }
+    }
+
+    TEST(M2ContainerParserTests, OwnedAndBorrowedErrorsAreEquivalent)
+    {
+        auto truncated = makeChunkedModel();
+        truncated.pop_back();
+        auto invalid = makeModelData();
+        invalid[0] = std::byte{0};
+        for (const auto& data : {std::vector<std::byte>{}, truncated, invalid})
+        {
+            const auto borrowed = M2ContainerParser::parse(data);
+            const auto owned = M2ContainerParser::parseOwned(data);
+            ASSERT_FALSE(borrowed);
+            ASSERT_FALSE(owned);
+            EXPECT_EQ(borrowed.error().code, owned.error().code);
+            EXPECT_EQ(borrowed.error().message, owned.error().message);
+            EXPECT_EQ(borrowed.error().offset, owned.error().offset);
+        }
+    }
+
+    TEST(M2ContainerParserTests, MoveConstructionPreservesOwnershipAndMetadata)
+    {
+        const auto data = makeOwnershipModel();
+        const auto expected = M2ContainerParser::parse(data);
+        auto source = M2ContainerParser::parse(data);
+        ASSERT_TRUE(expected);
+        ASSERT_TRUE(source);
+        const auto* original = source.value().data().data();
+
+        M2Container destination(std::move(source).value());
+
+        EXPECT_EQ(destination.data().data(), original);
+        expectEquivalent(destination, expected.value());
+        expectEmpty(source.value());
+    }
+
+    TEST(M2ContainerParserTests, MoveAssignmentPreservesOwnershipAndMetadata)
+    {
+        const auto data = makeOwnershipModel();
+        const auto expected = M2ContainerParser::parse(data);
+        auto source = M2ContainerParser::parse(data);
+        auto destination = M2ContainerParser::parse(makeModelData());
+        ASSERT_TRUE(expected);
+        ASSERT_TRUE(source);
+        ASSERT_TRUE(destination);
+        const auto* original = source.value().data().data();
+
+        destination.value() = std::move(source).value();
+
+        EXPECT_EQ(destination.value().data().data(), original);
+        expectEquivalent(destination.value(), expected.value());
+        expectEmpty(source.value());
+    }
+
 }

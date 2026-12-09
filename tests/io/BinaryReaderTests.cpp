@@ -7,9 +7,44 @@
 #include <cstdint>
 #include <limits>
 #include <span>
+#include <type_traits>
+#include <vector>
 
 namespace wow::io
 {
+    static_assert(std::is_copy_constructible_v<BinaryReader>);
+    static_assert(std::is_copy_assignable_v<BinaryReader>);
+    static_assert(std::is_move_constructible_v<BinaryReader>);
+    static_assert(std::is_move_assignable_v<BinaryReader>);
+
+    // Vector construction
+    static_assert(std::is_constructible_v<
+        BinaryReader, std::vector<std::byte>&>);
+    static_assert(std::is_constructible_v<
+        BinaryReader, const std::vector<std::byte>&>);
+    static_assert(!std::is_constructible_v<
+        BinaryReader, std::vector<std::byte>>);
+    static_assert(!std::is_constructible_v<
+        BinaryReader, const std::vector<std::byte>>);
+
+    // Array construction
+    static_assert(std::is_constructible_v<
+        BinaryReader, std::array<std::byte, 8>&>);
+    static_assert(std::is_constructible_v<
+        BinaryReader, const std::array<std::byte, 8>&>);
+    static_assert(!std::is_constructible_v<
+        BinaryReader, std::array<std::byte, 8>>);
+    static_assert(!std::is_constructible_v<
+        BinaryReader, const std::array<std::byte, 8>>);
+
+    // Span construction
+    static_assert(std::is_constructible_v<
+        BinaryReader, std::span<const std::byte>&>);
+    static_assert(std::is_constructible_v<
+        BinaryReader, std::span<const std::byte>>);
+    static_assert(std::is_constructible_v<
+        BinaryReader, std::span<std::byte>>);
+
     class BinaryReaderTests : public ::testing::Test
     {
     protected:
@@ -381,5 +416,57 @@ namespace wow::io
         EXPECT_TRUE(reader.readBytes(0));
 
         EXPECT_FALSE(reader.read<std::uint8_t>());
+    }
+
+    TEST_F(BinaryReaderTests, CopyPreservesIndependentCursor)
+    {
+        ASSERT_TRUE(m_reader.seek(2));
+
+        auto copy = m_reader;
+
+        EXPECT_EQ(copy.position(), 2u);
+        EXPECT_EQ(copy.size(), m_reader.size());
+        EXPECT_EQ(copy.remaining(), m_reader.remaining());
+
+        const auto copiedValue = copy.read<std::uint16_t>();
+
+        ASSERT_TRUE(copiedValue);
+
+        EXPECT_EQ(copiedValue.value(), 0x1234u);
+        EXPECT_EQ(copy.position(), 4u);
+        EXPECT_EQ(m_reader.position(), 2u);
+
+        const auto originalValue = m_reader.read<std::uint8_t>();
+
+        ASSERT_TRUE(originalValue);
+
+        EXPECT_EQ(originalValue.value(), 0x34u);
+        EXPECT_EQ(m_reader.position(), 3u);
+        EXPECT_EQ(copy.position(), 4u);
+    }
+
+    TEST_F(BinaryReaderTests, SubReaderOutlivesParentReader)
+    {
+        const auto result =
+            [&]()
+            {
+                BinaryReader parent{ m_data };
+
+                return parent.subReader(4, 4);
+            }();
+
+        ASSERT_TRUE(result);
+
+        auto child = result.value();
+
+        EXPECT_EQ(child.position(), 0u);
+        EXPECT_EQ(child.size(), 4u);
+
+        const auto value = child.read<std::uint32_t>();
+
+        ASSERT_TRUE(value);
+
+        EXPECT_EQ(value.value(), 0x90ABCDEFu);
+        EXPECT_TRUE(child.eof());
     }
 }

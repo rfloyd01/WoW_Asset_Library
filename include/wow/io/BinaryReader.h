@@ -5,9 +5,11 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <ranges>
 #include <span>
 #include <type_traits>
 
@@ -26,13 +28,24 @@ namespace wow::io
         std::is_same_v<T, float> ||
         std::is_same_v<T, double>;
 
+    // Non-owning reader over contiguous binary storage.
+    // The underlying storage must remain valid for the lifetime
+    // of the reader and any borrowed views or subreaders.
+    //
+    // Copies share the underlying storage but maintain
+    // independent cursor positions.
     class BinaryReader
     {
     public:
 
-        explicit BinaryReader(
-            std::span<const std::byte> data
-        ) noexcept;
+        explicit BinaryReader(std::span<const std::byte> data) noexcept;
+
+        template<std::ranges::contiguous_range R>
+            requires (
+        !std::ranges::borrowed_range<R>&&
+            std::constructible_from<std::span<const std::byte>, R>
+            )
+            explicit BinaryReader(R&&) = delete;
 
         template<BinaryPrimitive T>
         [[nodiscard]]
@@ -82,10 +95,7 @@ namespace wow::io
     private:
 
         [[nodiscard]]
-        bool contains(
-            std::size_t offset,
-            std::size_t count
-        ) const noexcept;
+        bool contains(std::size_t offset, std::size_t count) const noexcept;
 
         std::span<const std::byte> m_data;
         std::size_t m_position = 0;

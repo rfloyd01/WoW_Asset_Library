@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+#include <algorithm>
+#include "wow/formats/m2/M2ContainerParser.h"
 #include "../fixtures/M2ModelFixture.h"
 #include "../fixtures/FilesystemFixture.h"
 
@@ -933,4 +935,40 @@ namespace wow::loaders
                 "M2 container parsing"),
             std::string::npos);
     }
+
+    TEST(M2ModelLoaderTests, ParsedContainerMatchesBorrowedInput)
+    {
+        for (const auto& m2 : {makeLegacyM2(), makeChunkedM2()})
+        {
+            const auto skin = makeSkin();
+            const auto container = formats::m2::M2ContainerParser::parse(m2);
+            ASSERT_TRUE(container);
+            const auto direct = M2ModelLoader::load(m2, skin);
+            const auto reused = M2ModelLoader::load(container.value(), skin);
+            ASSERT_TRUE(direct);
+            ASSERT_TRUE(reused);
+            const auto& a = direct.value();
+            const auto& b = reused.value();
+            EXPECT_EQ(a.model.name(), b.model.name());
+            EXPECT_EQ(a.model.vertexCount(), b.model.vertexCount());
+            EXPECT_EQ(a.model.indexCount(), b.model.indexCount());
+            EXPECT_EQ(a.model.sectionCount(), b.model.sectionCount());
+            EXPECT_EQ(a.model.renderBatchCount(), b.model.renderBatchCount());
+            EXPECT_EQ(a.textureCount(), b.textureCount());
+            EXPECT_EQ(a.nativeTextureFileIds, b.nativeTextureFileIds);
+            EXPECT_EQ(a.areAllRenderBatchesResolved(), b.areAllRenderBatchesResolved());
+            EXPECT_TRUE(std::ranges::equal(a.model.mesh().indices(), b.model.mesh().indices()));
+            const auto av = a.model.mesh().vertices();
+            const auto bv = b.model.mesh().vertices();
+            ASSERT_EQ(av.size(), bv.size());
+            for (std::size_t i = 0; i < av.size(); ++i)
+            {
+                EXPECT_EQ(av[i].position, bv[i].position);
+                EXPECT_EQ(av[i].normal, bv[i].normal);
+                EXPECT_EQ(av[i].textureCoordinates[0], bv[i].textureCoordinates[0]);
+                EXPECT_EQ(av[i].textureCoordinates[1], bv[i].textureCoordinates[1]);
+            }
+        }
+    }
+
 }

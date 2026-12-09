@@ -1,7 +1,9 @@
 #pragma once
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <ranges>
 #include <span>
 
 #include "wow/core/Result.h"
@@ -12,6 +14,13 @@ namespace wow::io
 {
     inline constexpr std::size_t ChunkHeaderSize = 8;
 
+    // Non-owning view of a chunk within binary storage.
+    // The view and any readers created from it borrow directly
+    // from the underlying storage, not from the originating
+    // ChunkReader.
+    //
+    // The underlying storage must remain valid while the
+    // payload or any derived reader is being used.
     struct ChunkView
     {
         FourCC id;
@@ -30,11 +39,23 @@ namespace wow::io
         }
     };
 
+    // Non-owning reader over contiguous binary storage.
+    // The underlying storage must remain valid for the lifetime
+    // of the reader and any returned chunk views.
+    //
+    // Copies share the underlying storage but maintain
+    // independent cursor positions.
     class ChunkReader
     {
     public:
-        explicit ChunkReader(
-            std::span<const std::byte> data) noexcept;
+        explicit ChunkReader(std::span<const std::byte> data) noexcept;
+
+        template<std::ranges::contiguous_range R>
+            requires (
+        !std::ranges::borrowed_range<R>&&
+            std::constructible_from<std::span<const std::byte>, R>
+            )
+            explicit ChunkReader(R&&) = delete;
 
         [[nodiscard]]
         core::Result<ChunkView> readNext();

@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <span>
+#include <type_traits>
 #include <vector>
 
 #include "wow/core/Error.h"
@@ -49,6 +52,38 @@ namespace
 
 namespace wow::io
 {
+    static_assert(std::is_copy_constructible_v<ChunkReader>);
+    static_assert(std::is_copy_assignable_v<ChunkReader>);
+    static_assert(std::is_move_constructible_v<ChunkReader>);
+    static_assert(std::is_move_assignable_v<ChunkReader>);
+
+    // Vector construction
+    static_assert(std::is_constructible_v<
+        ChunkReader, std::vector<std::byte>&>);
+    static_assert(std::is_constructible_v<
+        ChunkReader, const std::vector<std::byte>&>);
+    static_assert(!std::is_constructible_v<
+        ChunkReader, std::vector<std::byte>>);
+    static_assert(!std::is_constructible_v<
+        ChunkReader, const std::vector<std::byte>>);
+
+    // Array construction
+    static_assert(std::is_constructible_v<
+        ChunkReader, std::array<std::byte, 8>&>);
+    static_assert(std::is_constructible_v<
+        ChunkReader, const std::array<std::byte, 8>&>);
+    static_assert(!std::is_constructible_v<
+        ChunkReader, std::array<std::byte, 8>>);
+    static_assert(!std::is_constructible_v<
+        ChunkReader, const std::array<std::byte, 8>>);
+
+    // Span construction
+    static_assert(std::is_constructible_v<
+        ChunkReader, std::span<const std::byte>&>);
+    static_assert(std::is_constructible_v<
+        ChunkReader, std::span<const std::byte>>);
+    static_assert(std::is_constructible_v<
+        ChunkReader, std::span<std::byte>>);
 
     TEST(ChunkReaderTests, EmptyInputIsAtEof)
     {
@@ -546,5 +581,113 @@ namespace wow::io
 
         EXPECT_EQ(result.value().id, FourCC{ "ZZZZ" });
         EXPECT_TRUE(reader.eof());
+    }
+
+    TEST(ChunkReaderTests, CopyPreservesIndependentCursor)
+    {
+        std::vector<std::byte> data;
+
+        appendChunk(data, FourCC{ "ONE1" }, { 1, 2 });
+        appendChunk(data, FourCC{ "TWO2" }, { 3, 4 });
+
+        ChunkReader reader{ data };
+
+        ASSERT_TRUE(reader.readNext());
+
+        auto copy = reader;
+
+        EXPECT_EQ(copy.position(), 10u);
+        EXPECT_EQ(copy.size(), reader.size());
+        EXPECT_EQ(copy.remaining(), reader.remaining());
+
+        const auto copiedChunk = copy.readNext();
+
+        ASSERT_TRUE(copiedChunk);
+
+        EXPECT_EQ(copiedChunk.value().id, FourCC{ "TWO2" });
+        EXPECT_EQ(copy.position(), 20u);
+        EXPECT_TRUE(copy.eof());
+
+        EXPECT_EQ(reader.position(), 10u);
+        EXPECT_FALSE(reader.eof());
+
+        const auto originalChunk = reader.readNext();
+
+        ASSERT_TRUE(originalChunk);
+
+        EXPECT_EQ(originalChunk.value().id, FourCC{ "TWO2" });
+        EXPECT_EQ(reader.position(), 20u);
+        EXPECT_TRUE(reader.eof());
+
+        EXPECT_EQ(
+            copiedChunk.value().payload.data(),
+            originalChunk.value().payload.data());
+    }
+
+    TEST(ChunkReaderTests, ChunkViewOutlivesOriginatingReader)
+    {
+        std::vector<std::byte> data;
+
+        appendChunk(data, FourCC{ "TEST" }, { 1, 2, 3, 4 });
+
+        const auto result =
+            [&]()
+            {
+                ChunkReader reader{ data };
+
+                return reader.readNext();
+            }();
+
+        ASSERT_TRUE(result);
+
+        const auto& chunk = result.value();
+
+        EXPECT_EQ(chunk.id, FourCC{ "TEST" });
+        EXPECT_EQ(chunk.size, 4u);
+        EXPECT_EQ(chunk.headerOffset, 0u);
+        EXPECT_EQ(chunk.payloadOffset, 8u);
+
+        ASSERT_EQ(chunk.payload.size(), 4u);
+
+        EXPECT_EQ(chunk.payload.data(), data.data() + 8);
+
+        EXPECT_EQ(chunk.payload[0], std::byte{ 1 });
+        EXPECT_EQ(chunk.payload[1], std::byte{ 2 });
+        EXPECT_EQ(chunk.payload[2], std::byte{ 3 });
+        EXPECT_EQ(chunk.payload[3], std::byte{ 4 });
+    }
+
+    TEST(ChunkReaderTests, PayloadReaderOutlivesChunkView)
+    {
+        std::vector<std::byte> data;
+
+        appendChunk(
+            data,
+            FourCC{ "TEST" },
+            { 0x78, 0x56, 0x34, 0x12 });
+
+        ChunkReader reader{ data };
+
+        auto payloadReader =
+            BinaryReader{ std::span<const std::byte>{} };
+
+        {
+            const auto result = reader.readNext();
+
+            ASSERT_TRUE(result);
+
+            payloadReader = result.value().reader();
+        }
+
+        EXPECT_EQ(payloadReader.position(), 0u);
+        EXPECT_EQ(payloadReader.size(), 4u);
+
+        const auto value =
+            payloadReader.read<std::uint32_t>();
+
+        ASSERT_TRUE(value);
+
+        EXPECT_EQ(value.value(), 0x12345678u);
+        EXPECT_TRUE(payloadReader.eof());
     }
 }

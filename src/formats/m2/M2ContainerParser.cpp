@@ -130,6 +130,28 @@ namespace wow::formats::m2
     core::Result<M2Container> M2ContainerParser::parse(
         std::span<const std::byte> data)
     {
+        auto result = parseMetadata(data);
+        if (result)
+        {
+            result.value().m_data.assign(data.begin(), data.end());
+        }
+        return result;
+    }
+
+    core::Result<M2Container> M2ContainerParser::parseOwned(
+        std::vector<std::byte> data)
+    {
+        auto result = parseMetadata(data);
+        if (result)
+        {
+            result.value().m_data = std::move(data);
+        }
+        return result;
+    }
+
+    core::Result<M2Container> M2ContainerParser::parseMetadata(
+        std::span<const std::byte> data)
+    {
         const io::BinaryReader reader{ data };
 
         const auto magicResult =
@@ -161,9 +183,6 @@ namespace wow::formats::m2
             container.m_modelOffset = 0;
             container.m_modelSize = data.size();
 
-            container.m_data.assign(
-                data.begin(),
-                data.end());
 
             return core::Result<M2Container>::success(
                 std::move(container));
@@ -375,9 +394,6 @@ namespace wow::formats::m2
                 });
         }
 
-        container.m_data.assign(
-            data.begin(),
-            data.end());
 
         return core::Result<M2Container>::success(
             std::move(container));

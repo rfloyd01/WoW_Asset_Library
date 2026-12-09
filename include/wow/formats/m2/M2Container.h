@@ -41,17 +41,27 @@ namespace wow::formats::m2
     class M2Container
     {
     public:
+        M2Container(const M2Container&) = delete;
+        M2Container& operator=(const M2Container&) = delete;
+        M2Container(M2Container&& other) noexcept;
+        M2Container& operator=(M2Container&& other) noexcept;
+
+        // Borrowed views require live, unchanged owned storage.
+        // A moved-from container is empty and is not a parsed model.
+
         [[nodiscard]]
         M2ContainerType type() const noexcept;
 
         [[nodiscard]]
-        std::span<const std::byte> data() const noexcept;
+        std::span<const std::byte> data() const & noexcept;
+        std::span<const std::byte> data() const && = delete;
 
         [[nodiscard]]
         std::size_t dataSize() const noexcept;
 
         [[nodiscard]]
-        std::span<const std::byte> modelData() const noexcept;
+        std::span<const std::byte> modelData() const & noexcept;
+        std::span<const std::byte> modelData() const && = delete;
 
         [[nodiscard]]
         std::size_t modelOffset() const noexcept;
@@ -60,23 +70,32 @@ namespace wow::formats::m2
         std::size_t modelSize() const noexcept;
 
         [[nodiscard]]
-        std::span<const M2Chunk> chunks() const noexcept;
+        std::span<const M2Chunk> chunks() const & noexcept;
+        std::span<const M2Chunk> chunks() const && = delete;
 
         [[nodiscard]]
         core::Result<std::span<const std::byte>>
-            chunkData(std::size_t index) const;
+            chunkData(std::size_t index) const &;
+        core::Result<std::span<const std::byte>>
+            chunkData(std::size_t index) const && = delete;
 
         [[nodiscard]]
         std::span<const std::uint32_t>
-            skinFileIds() const noexcept;
+            skinFileIds() const & noexcept;
+        std::span<const std::uint32_t>
+            skinFileIds() const && = delete;
 
         [[nodiscard]]
         std::span<const std::uint32_t>
-            textureFileIds() const noexcept;
+            textureFileIds() const & noexcept;
+        std::span<const std::uint32_t>
+            textureFileIds() const && = delete;
 
         [[nodiscard]]
         std::span<const std::uint32_t>
-            boneFileIds() const noexcept;
+            boneFileIds() const & noexcept;
+        std::span<const std::uint32_t>
+            boneFileIds() const && = delete;
 
         [[nodiscard]]
         std::optional<std::uint32_t>
@@ -84,7 +103,9 @@ namespace wow::formats::m2
 
         [[nodiscard]]
         std::span<const M2AnimationReference>
-            animationReferences() const noexcept;
+            animationReferences() const & noexcept;
+        std::span<const M2AnimationReference>
+            animationReferences() const && = delete;
 
     private:
         friend class M2ContainerParser;

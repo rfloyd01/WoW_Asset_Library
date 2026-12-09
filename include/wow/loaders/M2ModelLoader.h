@@ -7,8 +7,16 @@
 #include "wow/core/Result.h"
 #include "wow/assembly/ResolvedM2Model.h"
 
+namespace wow::formats::m2
+{
+    class M2Container;
+    struct M2Header;
+}
+
 namespace wow::loaders
 {
+    class WowExportModelLoader;
+
     class M2ModelLoader
     {
     public:
@@ -19,7 +27,20 @@ namespace wow::loaders
 
         [[nodiscard]]
         static core::Result<assembly::ResolvedM2Model> load(
+            const formats::m2::M2Container& container,
+            std::span<const std::byte> skinData);
+
+        [[nodiscard]]
+        static core::Result<assembly::ResolvedM2Model> load(
             const std::filesystem::path& m2Path,
             const std::filesystem::path& skinPath);
+    private:
+        friend class WowExportModelLoader;
+
+        // Header must have been parsed from this container.
+        static core::Result<assembly::ResolvedM2Model> loadParsed(
+            const formats::m2::M2Container& container,
+            const formats::m2::M2Header& header,
+            std::span<const std::byte> skinData);
     };
 }

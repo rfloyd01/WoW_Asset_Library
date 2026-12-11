@@ -185,7 +185,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     std::map<std::pair<std::optional<std::uint32_t>,std::string>,fs::path> textures;
     for(std::size_t i=0;i<r.resolvedRenderBatches.size();++i) {
         const auto& b=r.resolvedRenderBatches[i];
-        if(!(b.batch==r.model.renderBatches()[i])) throw std::runtime_error("Resolved/effective render batch mismatch");
+        if(b.batch.sectionIndex != r.model.renderBatches()[i].sectionIndex || b.batch.material != r.model.materials()[r.model.renderBatches()[i].materialIndex]) throw std::runtime_error("Resolved/effective render batch mismatch");
         s.renderBatches.push_back(renderBatch(b));
         for(const auto& binding:b.batch.material.textureBindings) {
             const auto& ref=binding.reference;

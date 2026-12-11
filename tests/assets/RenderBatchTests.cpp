@@ -1,19 +1,20 @@
 #include <gtest/gtest.h>
 
 #include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 
 namespace wow::assets
 {
     TEST(RenderBatchTests, DefaultSectionIndexIsZero)
     {
-        const RenderBatch batch;
+        const RenderBatchDraft batch;
 
         EXPECT_EQ(batch.sectionIndex, 0u);
     }
 
     TEST(RenderBatchTests, DefaultMaterialIsOpaque)
     {
-        const RenderBatch batch;
+        const RenderBatchDraft batch;
 
         EXPECT_EQ(
             batch.material.state.blendMode,
@@ -22,7 +23,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, DefaultHasNoTextureBindings)
     {
-        const RenderBatch batch;
+        const RenderBatchDraft batch;
 
         EXPECT_FALSE(batch.hasTextureBindings());
         EXPECT_EQ(batch.textureBindingCount(), 0u);
@@ -30,7 +31,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, CountsTextureBindings)
     {
-        RenderBatch batch;
+        RenderBatchDraft batch;
 
         batch.material.textureBindings.resize(3);
 
@@ -40,7 +41,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, RecognizesValidSection)
     {
-        RenderBatch batch;
+        RenderBatchDraft batch;
 
         batch.sectionIndex = 2;
 
@@ -49,7 +50,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, RejectsSectionAtEnd)
     {
-        RenderBatch batch;
+        RenderBatchDraft batch;
 
         batch.sectionIndex = 3;
 
@@ -58,14 +59,14 @@ namespace wow::assets
 
     TEST(RenderBatchTests, RejectsEmptySectionCollection)
     {
-        const RenderBatch batch;
+        const RenderBatchDraft batch;
 
         EXPECT_FALSE(batch.referencesValidSection(0));
     }
 
     TEST(RenderBatchTests, EqualityIncludesSectionIndex)
     {
-        const RenderBatch first;
+        const RenderBatchDraft first;
         auto second = first;
 
         second.sectionIndex = 1;
@@ -75,7 +76,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, EqualityIncludesMaterial)
     {
-        const RenderBatch first;
+        const RenderBatchDraft first;
         auto second = first;
 
         second.material.state.twoSided = true;
@@ -85,7 +86,7 @@ namespace wow::assets
 
     TEST(RenderBatchTests, EqualityIncludesTextureBindings)
     {
-        const RenderBatch first;
+        const RenderBatchDraft first;
         auto second = first;
 
         second.material.textureBindings.emplace_back();
@@ -177,5 +178,18 @@ namespace wow::assets
         EXPECT_NE(a, b);
         EXPECT_FALSE(a.semanticallyEquivalent(a));
         EXPECT_FALSE(a.semanticallyEquivalent(b));
+    }
+}
+
+namespace wow::assets
+{
+    TEST(RenderBatchTests, IndexedBatchValidatesMaterialAndEquality)
+    {
+        const RenderBatch first{0, 0};
+        const RenderBatch second{0, 1};
+        EXPECT_FALSE(first.referencesValidMaterial(0));
+        EXPECT_TRUE(first.referencesValidMaterial(1));
+        EXPECT_FALSE(second.referencesValidMaterial(1));
+        EXPECT_NE(first, second);
     }
 }

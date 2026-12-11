@@ -9,7 +9,7 @@
 #include "wow/assets/MeshVertex.h"
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshSection.h"
-#include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 #include "wow/core/Error.h"
 
 namespace wow::assets
@@ -37,10 +37,10 @@ namespace wow::assets
             return std::move(makeMeshResult(std::move(sections))).value();
         }
 
-        RenderBatch makeBatch(
+        RenderBatchDraft makeBatch(
             std::uint32_t sectionIndex = 0)
         {
-            RenderBatch batch;
+            RenderBatchDraft batch;
 
             batch.sectionIndex = sectionIndex;
 
@@ -49,7 +49,7 @@ namespace wow::assets
 
         core::Result<ModelAsset> makeModel()
         {
-            return ModelAsset::create(
+            return ModelAsset::createFromDrafts(
                 "TestModel",
                 makeMesh({ { 0, 3 }, { 3, 3 } }),
                 { makeBatch(0), makeBatch(1) });
@@ -154,7 +154,7 @@ namespace wow::assets
         first.material.textureBindings.resize(2);
         second.material.textureBindings.resize(3);
 
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 3 }, { 3, 3 } }),
             { first, second });
@@ -201,7 +201,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsInvalidRenderBatchSection)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 3 } }),
             { makeBatch(1) });
@@ -215,7 +215,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsBatchWithoutSections)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({}),
             { makeBatch() });
@@ -236,7 +236,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsInvalidLaterBatch)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 3 } }),
             { makeBatch(0), makeBatch(1) });
@@ -250,7 +250,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, AllowsEmptyName)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "",
             makeMesh({}),
             {});
@@ -267,7 +267,7 @@ namespace wow::assets
 
         ASSERT_TRUE(meshResult);
 
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "EmptyModel",
             std::move(meshResult).value(),
             {});
@@ -281,7 +281,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, AllowsGeometryWithoutSections)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({}),
             {});
@@ -294,7 +294,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, AllowsSectionsWithoutBatches)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 6 } }),
             {});
@@ -313,7 +313,7 @@ namespace wow::assets
         second.material.state.blendMode =
             BlendMode::Additive;
 
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 6 } }),
             { first, second });
@@ -329,7 +329,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, AllowsOverlappingSections)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 6 }, { 3, 3 } }),
             {});
@@ -341,7 +341,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, AllowsEmptySectionAtBufferEnd)
     {
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 6, 0 } }),
             {});
@@ -358,7 +358,7 @@ namespace wow::assets
         batch.material.state.blendMode =
             BlendMode::Unknown;
 
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             "TestModel",
             makeMesh({ { 0, 6 } }),
             { batch });
@@ -366,8 +366,8 @@ namespace wow::assets
         ASSERT_TRUE(result);
 
         EXPECT_EQ(
-            result.value().renderBatches()[0]
-            .material.state.blendMode,
+            result.value().materials()[result.value().renderBatches()[0].materialIndex]
+            .state.blendMode,
             BlendMode::Unknown);
     }
 
@@ -380,12 +380,12 @@ namespace wow::assets
             { 0, 6 }
         };
 
-        std::vector<RenderBatch> batches
+        std::vector<RenderBatchDraft> batches
         {
             makeBatch()
         };
 
-        const auto result = ModelAsset::create(
+        const auto result = ModelAsset::createFromDrafts(
             name,
             makeMesh(sections),
             batches);
@@ -399,5 +399,37 @@ namespace wow::assets
         EXPECT_EQ(result.value().name(), "Original");
         EXPECT_EQ(result.value().sectionCount(), 1u);
         EXPECT_EQ(result.value().renderBatchCount(), 1u);
+    }
+}
+namespace wow::assets
+{
+    TEST(ModelAssetTests, RejectsInvalidMaterialIndex)
+    {
+        const auto result = ModelAsset::create("Invalid", makeMesh({{0, 6}}),
+            {{0, 1}}, {Material{}});
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::OutOfBounds);
+    }
+
+    TEST(ModelAssetTests, AllowsSharedMaterialIndex)
+    {
+        Material material;
+        material.textureBindings.resize(2);
+        const auto result = ModelAsset::create("Shared", makeMesh({{0, 3}, {3, 3}}),
+            {{0, 0}, {1, 0}}, {material});
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().materials().size(), 1u);
+        EXPECT_EQ(result.value().renderBatches()[1].materialIndex, 0u);
+        EXPECT_EQ(result.value().textureBindingCount(), 4u);
+    }
+
+    TEST(ModelAssetTests, DraftConversionPreservesDistinctMaterialEntries)
+    {
+        const auto result = makeModel();
+        ASSERT_TRUE(result);
+        ASSERT_EQ(result.value().materials().size(), 2u);
+        EXPECT_EQ(result.value().materials()[0], result.value().materials()[1]);
+        EXPECT_EQ(result.value().renderBatches()[0].materialIndex, 0u);
+        EXPECT_EQ(result.value().renderBatches()[1].materialIndex, 1u);
     }
 }

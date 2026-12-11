@@ -161,10 +161,9 @@ namespace wow::exporters
         }
 
         core::Result<void> validateBatch(
-            const assets::RenderBatch& batch,
+            const assets::Material& material,
             std::size_t batchIndex)
         {
-            const auto& material = batch.material;
 
             if (material.state.blendMode !=
                 assets::BlendMode::Opaque &&
@@ -186,7 +185,7 @@ namespace wow::exporters
                         "Unsupported depth configuration"));
             }
 
-            if (batch.textureBindingCount() != 1)
+            if (material.textureBindingCount() != 1)
             {
                 return core::Result<void>::failure(
                     makeBatchError(
@@ -196,7 +195,7 @@ namespace wow::exporters
             }
 
             const auto& binding =
-                batch.material.textureBindings.front();
+                material.textureBindings.front();
 
             if (binding.slot != 0)
             {
@@ -398,7 +397,7 @@ namespace wow::exporters
             }
 
             auto batchResult =
-                validateBatch(batch, i);
+                validateBatch(model.materials()[batch.materialIndex], i);
 
             if (!batchResult)
             {
@@ -444,7 +443,7 @@ namespace wow::exporters
 
             const auto& batch = batches[batchIndex];
 
-            const auto& binding = batch.material.textureBindings.front();
+            const auto& binding = model.materials()[batch.materialIndex].textureBindings.front();
 
             const auto textureIndex =
                 findOrAddTexture(
@@ -460,11 +459,11 @@ namespace wow::exporters
                 "material_" +
                 std::to_string(materialIndex);
 
-            material.state = batch.material.state;
+            material.state = model.materials()[batch.materialIndex].state;
 
             material.diffuseTextureIndex = textureIndex;
 
-            material.useTextureAlpha = (batch.material.state.blendMode == assets::BlendMode::Masked);
+            material.useTextureAlpha = (model.materials()[batch.materialIndex].state.blendMode == assets::BlendMode::Masked);
 
             material.sampler =
                 binding.sampler;

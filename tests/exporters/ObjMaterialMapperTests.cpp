@@ -13,7 +13,7 @@
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshVertex.h"
 #include "wow/assets/MeshSection.h"
-#include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 #include "wow/assets/BlendMode.h"
 #include "wow/assets/TextureBinding.h"
 #include "wow/assets/TextureSamplerState.h"
@@ -52,12 +52,12 @@ namespace wow::exporters
             return binding;
         }
 
-        assets::RenderBatch makeBatch(
+        assets::RenderBatchDraft makeBatch(
             std::uint32_t sectionIndex,
             std::uint32_t fileDataId,
             bool masked = false)
         {
-            assets::RenderBatch batch;
+            assets::RenderBatchDraft batch;
 
             batch.sectionIndex = sectionIndex;
 
@@ -77,7 +77,7 @@ namespace wow::exporters
 
         core::Result<assets::ModelAsset> makeModel(
             std::vector<assets::MeshSection> sections,
-            std::vector<assets::RenderBatch> batches)
+            std::vector<assets::RenderBatchDraft> batches)
         {
             std::vector<assets::MeshVertex> vertices(4);
 
@@ -104,7 +104,7 @@ namespace wow::exporters
                         meshResult.error());
             }
 
-            return assets::ModelAsset::create(
+            return assets::ModelAsset::createFromDrafts(
                 "TestModel",
                 std::move(meshResult).value(),
                 std::move(batches));
@@ -112,7 +112,7 @@ namespace wow::exporters
 
         core::Result<assets::ModelAsset>
             makeSingleBatchModel(
-                assets::RenderBatch batch)
+                assets::RenderBatchDraft batch)
         {
             return makeModel(
                 { { 0, 6 } },
@@ -669,7 +669,7 @@ namespace wow::exporters
     namespace
     {
         void expectUnsupportedBatch(
-            assets::RenderBatch batch)
+            assets::RenderBatchDraft batch)
         {
             auto model =
                 makeSingleBatchModel(
@@ -933,7 +933,7 @@ namespace wow::exporters
         ASSERT_TRUE(mesh);
 
         auto model =
-            assets::ModelAsset::create(
+            assets::ModelAsset::createFromDrafts(
                 "Empty",
                 std::move(mesh).value(),
                 {});

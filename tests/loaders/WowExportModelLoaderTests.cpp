@@ -142,6 +142,7 @@ namespace wow::loaders
         EXPECT_TRUE(std::ranges::equal(a.mesh().indices(),b.mesh().indices()));
         EXPECT_TRUE(std::ranges::equal(a.sections(),b.sections()));
         EXPECT_TRUE(std::ranges::equal(a.renderBatches(),b.renderBatches()));
+        EXPECT_TRUE(std::ranges::equal(a.materials(),b.materials()));
     }
     TEST_F(WowExportModelLoaderTests, FindsNativeTextureAfterExtraManifestEntry)
     {

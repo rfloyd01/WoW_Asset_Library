@@ -188,7 +188,8 @@ namespace wow::exporters
                         core::ErrorCode::InvalidData);
                 }
 
-                if (native.batch != batches[i])
+                if (native.batch.sectionIndex != batches[i].sectionIndex ||
+                    native.batch.material != resolved.model.materials()[batches[i].materialIndex])
                 {
                     return batchError(
                         i,

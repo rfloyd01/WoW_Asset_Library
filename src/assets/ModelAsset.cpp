@@ -11,17 +11,20 @@ namespace wow::assets
     ModelAsset::ModelAsset(
         std::string name,
         StaticMesh mesh,
-        std::vector<RenderBatch> renderBatches)
+        std::vector<RenderBatch> renderBatches,
+        std::vector<Material> materials)
         : m_name(std::move(name)),
         m_mesh(std::move(mesh)),
-        m_renderBatches(std::move(renderBatches))
+        m_renderBatches(std::move(renderBatches)),
+        m_materials(std::move(materials))
     {
     }
 
     core::Result<ModelAsset> ModelAsset::create(
         std::string name,
         StaticMesh mesh,
-        std::vector<RenderBatch> renderBatches)
+        std::vector<RenderBatch> renderBatches,
+        std::vector<Material> materials)
     {
         using Result = core::Result<ModelAsset>;
 
@@ -31,6 +34,14 @@ namespace wow::assets
             ++i)
         {
             const auto& batch = renderBatches[i];
+
+            if (!batch.referencesValidMaterial(materials.size()))
+            {
+                return Result::failure({core::ErrorCode::OutOfBounds,
+                    "Model render batch " + std::to_string(i) +
+                    " references invalid material " + std::to_string(batch.materialIndex),
+                    std::nullopt});
+            }
 
             if (!batch.referencesValidSection(
                 mesh.sections().size()))
@@ -53,7 +64,27 @@ namespace wow::assets
             ModelAsset(
                 std::move(name),
                 std::move(mesh),
-                std::move(renderBatches)));
+                std::move(renderBatches), std::move(materials)));
+    }
+
+    core::Result<ModelAsset> ModelAsset::createFromDrafts(
+        std::string name, StaticMesh mesh, std::vector<RenderBatchDraft> drafts)
+    {
+        std::vector<RenderBatch> batches;
+        std::vector<Material> materials;
+        batches.reserve(drafts.size());
+        materials.reserve(drafts.size());
+        for (auto& draft : drafts)
+        {
+            batches.push_back({draft.sectionIndex, materials.size()});
+            materials.push_back(std::move(draft.material));
+        }
+        return create(std::move(name), std::move(mesh), std::move(batches), std::move(materials));
+    }
+
+    std::span<const Material> ModelAsset::materials() const noexcept
+    {
+        return m_materials;
     }
 
     const std::string&
@@ -117,7 +148,7 @@ namespace wow::assets
 
         for (const auto& batch : m_renderBatches)
         {
-            count += batch.textureBindingCount();
+            count += m_materials[batch.materialIndex].textureBindingCount();
         }
 
         return count;

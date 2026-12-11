@@ -269,9 +269,9 @@ namespace wow::loaders
 
         ASSERT_EQ(batches.size(), 1u);
 
-        EXPECT_EQ(batches[0].material.state.blendMode, assets::BlendMode::Masked);
+        EXPECT_EQ(result.value().model.materials()[batches[0].materialIndex].state.blendMode, assets::BlendMode::Masked);
 
-        EXPECT_TRUE(batches[0].material.state.twoSided);
+        EXPECT_TRUE(result.value().model.materials()[batches[0].materialIndex].state.twoSided);
     }
 
     TEST(M2ModelLoaderTests, ResolvesShaderSelection)
@@ -310,10 +310,10 @@ namespace wow::loaders
             result.value().model.renderBatches();
 
         ASSERT_EQ(batches.size(), 1u);
-        ASSERT_EQ(batches[0].textureBindingCount(), 1u);
+        ASSERT_EQ(result.value().model.materials()[batches[0].materialIndex].textureBindingCount(), 1u);
 
         const auto& binding =
-            batches[0].material.textureBindings[0];
+            result.value().model.materials()[batches[0].materialIndex].textureBindings[0];
 
         EXPECT_EQ(
             binding.reference.fileDataId,
@@ -331,8 +331,8 @@ namespace wow::loaders
             binding.sampler.addressV,
             assets::TextureAddressMode::Repeat);
 
-        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[0].material, binding).rgb);
-        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[0].material, binding).alpha);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[0].materialIndex], binding).rgb);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[0].materialIndex], binding).alpha);
     }
 
     TEST(M2ModelLoaderTests, LegacyAndChunkedGeometryMatch)

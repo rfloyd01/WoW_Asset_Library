@@ -188,7 +188,7 @@ namespace wow::assembly
             std::move(batchResult).value();
 
         // 7. Extract generic rendering batches.
-        std::vector<assets::RenderBatch> batches;
+        std::vector<assets::RenderBatchDraft> batches;
 
         batches.reserve(resolvedBatches.size());
 
@@ -199,7 +199,7 @@ namespace wow::assembly
 
         // 8. Construct validated generic model.
         auto modelResult =
-            assets::ModelAsset::create(
+            assets::ModelAsset::createFromDrafts(
                 input.header.name,
                 std::move(mesh),
                 std::move(batches));

@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 #include "wow/assembly/M2MaterialResolver.h"
 #include "wow/assembly/M2ShaderSelection.h"
 #include "wow/assembly/M2VertexCoordinateLayout.h"
@@ -14,7 +14,7 @@ namespace wow::assembly
 {
     struct ResolvedM2RenderBatch
     {
-        assets::RenderBatch batch{};
+        assets::RenderBatchDraft batch{};
 
         std::size_t nativeBatchIndex = 0;
 

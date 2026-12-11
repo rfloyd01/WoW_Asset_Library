@@ -495,16 +495,16 @@ namespace wow::assembly
         ASSERT_EQ(batches.size(), 2u);
 
         EXPECT_EQ(
-            batches[0].material.state.blendMode,
+            result.value().model.materials()[batches[0].materialIndex].state.blendMode,
             assets::BlendMode::Opaque);
 
-        EXPECT_FALSE(batches[0].material.state.twoSided);
+        EXPECT_FALSE(result.value().model.materials()[batches[0].materialIndex].state.twoSided);
 
         EXPECT_EQ(
-            batches[1].material.state.blendMode,
+            result.value().model.materials()[batches[1].materialIndex].state.blendMode,
             assets::BlendMode::Masked);
 
-        EXPECT_TRUE(batches[1].material.state.twoSided);
+        EXPECT_TRUE(result.value().model.materials()[batches[1].materialIndex].state.twoSided);
     }
 
     TEST(M2ModelAssemblerTests, ResolvesSharedTexture)
@@ -527,14 +527,14 @@ namespace wow::assembly
             resolved.model.renderBatches();
 
         ASSERT_EQ(batches.size(), 2u);
-        ASSERT_EQ(batches[0].textureBindingCount(), 1u);
-        ASSERT_EQ(batches[1].textureBindingCount(), 1u);
+        ASSERT_EQ(result.value().model.materials()[batches[0].materialIndex].textureBindingCount(), 1u);
+        ASSERT_EQ(result.value().model.materials()[batches[1].materialIndex].textureBindingCount(), 1u);
 
         const auto& first =
-            batches[0].material.textureBindings[0];
+            result.value().model.materials()[batches[0].materialIndex].textureBindings[0];
 
         const auto& second =
-            batches[1].material.textureBindings[0];
+            result.value().model.materials()[batches[1].materialIndex].textureBindings[0];
 
         EXPECT_EQ(first.reference.fileDataId, 100u);
         EXPECT_EQ(first.reference, second.reference);
@@ -551,10 +551,10 @@ namespace wow::assembly
         for (const auto& batch :
             result.value().model.renderBatches())
         {
-            ASSERT_EQ(batch.textureBindingCount(), 1u);
+            ASSERT_EQ(result.value().model.materials()[batch.materialIndex].textureBindingCount(), 1u);
 
             const auto& sampler =
-                batch.material.textureBindings[0].sampler;
+                result.value().model.materials()[batch.materialIndex].textureBindings[0].sampler;
 
             EXPECT_EQ(
                 sampler.addressU,
@@ -625,20 +625,20 @@ namespace wow::assembly
             result.value().model.renderBatches();
 
         ASSERT_EQ(batches.size(), 2u);
-        ASSERT_EQ(batches[0].textureBindingCount(), 1u);
-        ASSERT_EQ(batches[1].textureBindingCount(), 1u);
+        ASSERT_EQ(result.value().model.materials()[batches[0].materialIndex].textureBindingCount(), 1u);
+        ASSERT_EQ(result.value().model.materials()[batches[1].materialIndex].textureBindingCount(), 1u);
 
         const auto& opaque =
-            batches[0].material.textureBindings[0];
+            result.value().model.materials()[batches[0].materialIndex].textureBindings[0];
 
         const auto& masked =
-            batches[1].material.textureBindings[0];
+            result.value().model.materials()[batches[1].materialIndex].textureBindings[0];
 
-        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[0].material, opaque).rgb);
-        EXPECT_FALSE(assets::PreviewPolicy::effectiveUsage(batches[0].material, opaque).alpha);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[0].materialIndex], opaque).rgb);
+        EXPECT_FALSE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[0].materialIndex], opaque).alpha);
 
-        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[1].material, masked).rgb);
-        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[1].material, masked).alpha);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[1].materialIndex], masked).rgb);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(result.value().model.materials()[batches[1].materialIndex], masked).alpha);
     }
 
     TEST(M2ModelAssemblerTests, KeepsGenericAndResolvedBatchesConsistent)
@@ -661,8 +661,10 @@ namespace wow::assembly
         for (std::size_t i = 0; i < batches.size(); ++i)
         {
             EXPECT_EQ(
-                batches[i],
-                resolved.resolvedRenderBatches[i].batch);
+                batches[i].sectionIndex,
+                resolved.resolvedRenderBatches[i].batch.sectionIndex);
+            EXPECT_EQ(resolved.model.materials()[batches[i].materialIndex],
+                resolved.resolvedRenderBatches[i].batch.material);
         }
     }
 
@@ -1164,8 +1166,8 @@ namespace wow::assembly
             1u);
 
         EXPECT_EQ(
-            result.value().model.renderBatches()[1]
-            .material.state.blendMode,
+            result.value().model.materials()[result.value().model.renderBatches()[1].materialIndex]
+            .state.blendMode,
             assets::BlendMode::Unknown);
     }
 
@@ -1271,8 +1273,8 @@ namespace wow::assembly
         EXPECT_EQ(batches[1].sectionIndex, 0u);
 
         EXPECT_NE(
-            batches[0].material,
-            batches[1].material);
+            result.value().model.materials()[batches[0].materialIndex],
+            result.value().model.materials()[batches[1].materialIndex]);
     }
 
     TEST(M2ModelAssemblerTests, PreservesNativeBatchOrder)

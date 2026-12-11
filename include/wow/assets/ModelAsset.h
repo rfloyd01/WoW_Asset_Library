@@ -9,6 +9,7 @@
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshSection.h"
 #include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 
 namespace wow::assets
 {
@@ -19,7 +20,16 @@ namespace wow::assets
         static core::Result<ModelAsset> create(
             std::string name,
             StaticMesh mesh,
-            std::vector<RenderBatch> renderBatches);
+            std::vector<RenderBatch> renderBatches,
+            std::vector<Material> materials);
+
+        [[nodiscard]]
+        static core::Result<ModelAsset> createFromDrafts(
+            std::string name, StaticMesh mesh,
+            std::vector<RenderBatchDraft> drafts);
+
+        [[nodiscard]]
+        std::span<const Material> materials() const noexcept;
 
         [[nodiscard]]
         const std::string& name() const noexcept;
@@ -61,11 +71,13 @@ namespace wow::assets
         ModelAsset(
             std::string name,
             StaticMesh mesh,
-            std::vector<RenderBatch> renderBatches);
+            std::vector<RenderBatch> renderBatches,
+            std::vector<Material> materials);
 
         std::string m_name;
         StaticMesh m_mesh;
 
         std::vector<RenderBatch> m_renderBatches;
+        std::vector<Material> m_materials;
     };
 }

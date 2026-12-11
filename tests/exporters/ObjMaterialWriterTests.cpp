@@ -19,7 +19,7 @@
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/MeshVertex.h"
 #include "wow/assets/MeshSection.h"
-#include "wow/assets/RenderBatch.h"
+#include "wow/assets/RenderBatchDraft.h"
 #include "wow/assets/TextureBinding.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 
@@ -30,11 +30,11 @@ namespace wow::exporters
 {
     namespace
     {
-        assets::RenderBatch makeBatch(
+        assets::RenderBatchDraft makeBatch(
             std::uint32_t sectionIndex,
             std::uint32_t fileDataId)
         {
-            assets::RenderBatch batch;
+            assets::RenderBatchDraft batch;
 
             batch.sectionIndex = sectionIndex;
 
@@ -100,7 +100,7 @@ namespace wow::exporters
                         meshResult.error());
             }
 
-            std::vector<assets::RenderBatch> batches;
+            std::vector<assets::RenderBatchDraft> batches;
 
             for (std::size_t i = 0;
                 i < sections.size();
@@ -113,7 +113,7 @@ namespace wow::exporters
                             100 + i)));
             }
 
-            return assets::ModelAsset::create(
+            return assets::ModelAsset::createFromDrafts(
                 "TestModel",
                 std::move(meshResult).value(),
                 std::move(batches));
@@ -1093,7 +1093,7 @@ namespace wow::exporters
         ASSERT_TRUE(mesh);
 
         auto model =
-            assets::ModelAsset::create(
+            assets::ModelAsset::createFromDrafts(
                 "Empty",
                 std::move(mesh).value(),
                 {});

@@ -3,26 +3,18 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assets/Material.h"
-
 namespace wow::assets
 {
     struct RenderBatch
     {
         std::uint32_t sectionIndex = 0;
 
-        Material material{};
+        std::size_t materialIndex = 0;
 
         [[nodiscard]]
-        std::size_t textureBindingCount() const noexcept
+        bool referencesValidMaterial(std::size_t count) const noexcept
         {
-            return material.textureBindingCount();
-        }
-
-        [[nodiscard]]
-        bool hasTextureBindings() const noexcept
-        {
-            return material.hasTextureBindings();
+            return materialIndex < count;
         }
 
         [[nodiscard]]

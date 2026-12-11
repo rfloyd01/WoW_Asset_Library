@@ -108,3 +108,22 @@ namespace wow::assets
         EXPECT_NE(first, second);
     }
 }
+namespace wow::assets
+{
+    TEST(TextureReferenceTests, ScopedIdentityUsesNumericIdBeforeFilename)
+    {
+        TextureReference a{42, "a.blp"}, b{42, "b.blp"};
+        EXPECT_TRUE(a.identity("dataset").sameResource(b.identity("dataset")));
+        EXPECT_FALSE(a.identity("dataset").sameResource(b.identity("other")));
+        EXPECT_NE(a.identity("dataset"), b.identity("dataset"));
+    }
+    TEST(TextureReferenceTests, ScopedIdentityFallsBackForZeroId)
+    {
+        TextureReference a{0, "a.blp"}, b{std::nullopt, "a.blp"};
+        EXPECT_TRUE(a.identity("dataset").sameResource(b.identity("dataset")));
+        EXPECT_FALSE(a.identity("").valid());
+        EXPECT_FALSE(TextureReference{}.identity("dataset").valid());
+        b.fileDataId = 42;
+        EXPECT_FALSE(a.identity("dataset").sameResource(b.identity("dataset")));
+    }
+}

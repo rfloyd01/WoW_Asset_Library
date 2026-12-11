@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include "wow/assets/ResourceIdentity.h"
 
 namespace wow::assets
 {
@@ -28,6 +29,11 @@ namespace wow::assets
         bool hasIdentity() const noexcept
         {
             return hasFileDataId() || hasFilename();
+        }
+
+        [[nodiscard]] ResourceIdentity identity(const std::string& dataset) const
+        {
+            return {dataset, hasFileDataId() ? fileDataId : std::nullopt, filename};
         }
 
         bool operator==(

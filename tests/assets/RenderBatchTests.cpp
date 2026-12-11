@@ -93,3 +93,17 @@ namespace wow::assets
         EXPECT_NE(first, second);
     }
 }
+namespace wow::assets
+{
+    TEST(RenderBatchTests, PartialShaderDoesNotAssertSemanticEquivalence)
+    {
+        Shader a, b;
+        a.knowledge = b.knowledge = ShaderKnowledge::RecognizedPartial;
+        a.provenance = ShaderProvenance{};
+        b.provenance = a.provenance;
+        b.provenance->pixelVariant = 3;
+        EXPECT_NE(a, b);
+        EXPECT_FALSE(a.semanticallyEquivalent(a));
+        EXPECT_FALSE(a.semanticallyEquivalent(b));
+    }
+}

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "wow/assets/MaterialState.h"
+#include "wow/assets/Shader.h"
 #include "wow/assets/TextureBinding.h"
 
 namespace wow::assets
@@ -16,6 +17,8 @@ namespace wow::assets
         MaterialState material{};
 
         std::vector<TextureBinding> textureBindings;
+
+        Shader shader{};
 
         [[nodiscard]]
         std::size_t textureBindingCount() const noexcept

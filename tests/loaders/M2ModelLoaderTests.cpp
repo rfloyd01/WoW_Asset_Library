@@ -21,8 +21,8 @@
 
 #include "wow/core/Error.h"
 #include "wow/assets/BlendMode.h"
-#include "wow/assets/TextureAddressMode.h"
-#include "wow/assets/TextureCoordinateSource.h"
+#include "wow/assets/TextureSamplerState.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 #include "wow/formats/m2/skin/SkinHeader.h"
 

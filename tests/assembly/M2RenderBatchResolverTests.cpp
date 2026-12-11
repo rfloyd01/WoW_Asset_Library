@@ -9,8 +9,8 @@
 
 #include "wow/assets/MeshSection.h"
 #include "wow/assets/BlendMode.h"
-#include "wow/assets/TextureAddressMode.h"
-#include "wow/assets/TextureCoordinateSource.h"
+#include "wow/assets/TextureSamplerState.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"

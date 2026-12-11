@@ -1,9 +1,15 @@
 #pragma once
 
-#include "wow/assets/TextureAddressMode.h"
+#include <cstdint>
 
 namespace wow::assets
 {
+    enum class TextureAddressMode : std::uint8_t
+    {
+        Clamp,
+        Repeat
+    };
+
     struct TextureSamplerState
     {
         TextureAddressMode addressU = TextureAddressMode::Clamp;

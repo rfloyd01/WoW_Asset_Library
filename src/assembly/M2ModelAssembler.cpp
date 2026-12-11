@@ -138,6 +138,13 @@ namespace wow::assembly
         auto sections =
             std::move(sectionResult).value();
 
+        auto sectionedMesh = std::move(mesh).withSections(std::move(sections));
+        if (!sectionedMesh)
+        {
+            return Result::failure(withContext(std::move(sectionedMesh).error(), "M2 section assembly"));
+        }
+        mesh = std::move(sectionedMesh).value();
+
         // 4. Resolve model-level materials.
         std::vector<ResolvedM2Material> materials;
 
@@ -167,7 +174,7 @@ namespace wow::assembly
         auto batchResult =
             M2RenderBatchResolver::resolveAll(
                 input.textureUnits,
-                sections,
+                mesh.sections(),
                 materials,
                 input.textureLookup,
                 textures);
@@ -195,7 +202,6 @@ namespace wow::assembly
             assets::ModelAsset::create(
                 input.header.name,
                 std::move(mesh),
-                std::move(sections),
                 std::move(batches));
 
         if (!modelResult)

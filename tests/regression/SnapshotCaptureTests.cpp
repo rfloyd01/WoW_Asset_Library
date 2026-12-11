@@ -9,9 +9,9 @@ TEST(SnapshotCaptureTests, GeometryCapturesOrderedAttributes) {
     std::vector<assets::MeshVertex> vertices(3);
     vertices[1].position.x=1; vertices[2].position.y=2;
     vertices[0].textureCoordinates[1].x=0.5f;
-    auto mesh=assets::StaticMesh::create(vertices,{0,1,2});
+    auto mesh=assets::StaticMesh::create(vertices,{0,1,2},{{0,3}});
     ASSERT_TRUE(mesh.hasValue());
-    auto model=assets::ModelAsset::create("triangle",std::move(mesh).value(),{{0,3}},{});
+    auto model=assets::ModelAsset::create("triangle",std::move(mesh).value(),{});
     ASSERT_TRUE(model.hasValue());
     auto s=SnapshotCapture::geometry(model.value());
     EXPECT_EQ(s.vertexCount,3u); EXPECT_EQ(s.indexCount,3u); EXPECT_EQ(s.triangleCount,1u);

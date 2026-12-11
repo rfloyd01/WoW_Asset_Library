@@ -1,10 +1,25 @@
 #pragma once
 
-#include "wow/assets/TextureCoordinateSource.h"
-#include "wow/assets/TextureTransformSlot.h"
+#include <cstdint>
 
 namespace wow::assets
 {
+    enum class TextureCoordinateSource : std::uint8_t
+    {
+        Unknown = 0,
+        ConstantZero,
+        UV0,
+        UV1,
+        Environment
+    };
+
+    enum class TextureTransformSlot : std::uint8_t
+    {
+        None = 0,
+        First,
+        Second
+    };
+
     struct TextureCoordinateBinding
     {
         TextureCoordinateSource source =

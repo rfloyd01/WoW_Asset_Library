@@ -30,17 +30,17 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-024 | P2 | Native parser file cohesion | W2.4–10 | Resolved for M2 and SKIN (W2) |
 | F-025 | P2 | Shared BC size calculations | W2.1–2 | Resolved by W2.2 |
 | F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | BLP and M2 container addressed; W5.8 open |
-| F-027 | P2 | Vertex attribute validation | W3.2 | Open |
-| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Open |
-| F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 validated; W3.2 open |
+| F-027 | P2 | Vertex attribute validation | W3.2 | Implemented; validation pending |
+| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | W3.3 implemented; W5.1 open |
+| F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 validated; W3.2 validation pending |
 | F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | Open |
 | F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | Open |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | Open |
 | F-033 | P2 | Separate preview policy | W3.8/W4.9 | Open |
 | F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Open |
 | F-035 | P2 | Common asset ownership contracts | W3.10 | Open |
-| F-036 | P2 | Canonical coordinates | W3.4 | Open |
-| F-037 | P3 | Common asset header consolidation | W3.1 | Open |
+| F-036 | P2 | Canonical coordinates | W3.4 | Partially addressed; source convention evidence pending |
+| F-037 | P3 | Common asset header consolidation | W3.1 | Implemented; validation pending |
 | F-038 | P1 | Rendering semantics in assembly | W4.1–6 | Open |
 | F-039 | P2 | Shader definition/trait consolidation | W4.2–3 | Open |
 | F-040 | P3 | Known shader range checks | W4.4 | Open |
@@ -248,3 +248,11 @@ Mandatory milestone sequence: validate, review and preserve benchmark evidence, 
 W2.1–W2.12 accepted for milestone closure. Independent static review of the condensed working-tree archive (base commit fc8d0b5133bb7f7c7f5642a9ebc25835dbb41614) confirmed the native format layout, shared BC sizing, BLP classification/ownership, consolidated M2/SKIN parsers, owning native representations and loader delegation. No obsolete native parser paths or direct native-format dependencies on assembly/loaders/exporters/resources were found. Archive integrity and all 295 listed file hashes verified. Local final direct GoogleTest validation: 1,838 unit + 2 integration tests per configuration, 42 successful checks, one expected Waterfall rejection, zero failures or missing prerequisites, one intentional benchmark skip, 5.575 s. Earlier full validation included benchmarks. Statue and Waterfall reference hashes matched; committed snapshots unchanged; all three LOD inspections passed. Final Blender screenshot reviewed for four models (Waterfall geometry only). Performance accepted with previously documented variability; no new timing claims or reruns.
 
 Housekeeping completed locally. Three five-run benchmark sets preserved. Seven legacy OBJ files listed in the evidence manifest were excluded by the original archive filter; present evidence hashes match. The separate archive-script fix addresses this for future archives; local evidence should remain intact. The condensed archive is not a complete standalone build/evidence bundle. No independent MSVC build or Windows PowerShell execution performed. Existing filename-case mismatches remain F-002/W9.10; empty unregistered RegressionSnapshot.cpp remains CMake hygiene F-071/W9.8. The public parseM2NativeData(container, header) overload requires a header parsed from that same container; document/enforce this contract during subsequent ownership/API work. Unsupported native records, Waterfall rendering and LOD assembly semantics remain deferred. Supplementary reference hashes establish preservation since W2.8, not before W2.6. M2 commit/tag pending user execution; W3 is next, with M3 reserved for W5 completion.
+
+## W3.1–W3.4 — Common geometry and asset organization
+
+Conditional acceptance: apply/commit after local validation. Consolidate TextureAddressMode into TextureSamplerState.h and TextureCoordinateSource/TextureTransformSlot into TextureCoordinateBinding.h; retain type names and values. StaticMesh validates finite positions, normals and both UV channels (including unused channels), triangle indices and section ranges. Zero normals, non-unit normals, unrestricted finite UVs, degenerate triangles, overlapping and empty aligned sections remain supported. StaticMesh owns sections; ModelAsset::create accepts name, mesh and batches, validates batch references and retains forwarding section accessors. The rvalue-only withSections operation validates before replacing sections and transfers geometry buffers without copying; failed validation leaves the original unchanged. M2 assembly retains native section validation and error ordering, attaches sections before resolving batches. Exporter defensive checks remain. W5.1 assembly cleanup remains deferred.
+
+Coordinate contract: common M2 geometry preserves parsed XYZ position/normal components, both UV pairs and resolved SKIN triangle order without scaling, normalization, axis swaps or UV flipping. OBJ Native preserves XYZ; YUp maps (x,y,z) to (x,z,-y) for positions and normals; flipV maps (u,v) to (u,1-v). This is a proper rotation (determinant +1), with no winding reversal. The source physical unit, semantic axis directions, handedness, front-face winding convention and UV origin are not independently established by the condensed archive; do not infer them or WMO/ADT conventions. F-036 remains partially addressed pending source/reference evidence.
+
+Expected validation: 1,846 tests per configuration (1,840 + 6); four existing exporter tests migrated to the common validation boundary, existing section rejection tests retained. Seven changed production/tool translation units passed GCC C++20 syntax checks and a standalone common geometry smoke executable passed. Full GoogleTest/MSVC builds, snapshots and real-asset CLI validation pending. No benchmark or snapshot regeneration requested. F-027, F-029 and F-037 addressed conditionally; F-028 W3.3 addressed, W5.1 pending. No new milestone tag.

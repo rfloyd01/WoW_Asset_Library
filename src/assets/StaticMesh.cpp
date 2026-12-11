@@ -43,7 +43,8 @@ namespace wow::assets
 
     core::Result<StaticMesh> StaticMesh::create(
         std::vector<MeshVertex> vertices,
-        std::vector<std::uint32_t> indices)
+        std::vector<std::uint32_t> indices,
+        std::vector<MeshSection> sections)
     {
         if (indices.size() % 3 != 0)
         {
@@ -68,6 +69,23 @@ namespace wow::assets
                     std::nullopt
                     });
             }
+            if (!math::isFinite(vertices[i].normal))
+            {
+                return core::Result<StaticMesh>::failure({
+                    core::ErrorCode::InvalidData,
+                    "Mesh vertex " + std::to_string(i) + " contains a non-finite normal.",
+                    std::nullopt});
+            }
+            for (std::size_t uv = 0; uv < MeshTextureCoordinateCount; ++uv)
+            {
+                if (!math::isFinite(vertices[i].textureCoordinates[uv]))
+                {
+                    return core::Result<StaticMesh>::failure({
+                        core::ErrorCode::InvalidData,
+                        "Mesh vertex " + std::to_string(i) + " contains a non-finite UV channel " + std::to_string(uv) + ".",
+                        std::nullopt});
+                }
+            }
         }
 
         for (std::size_t i = 0;
@@ -89,12 +107,59 @@ namespace wow::assets
         const auto bounds =
             calculateBoundingBox(vertices);
 
-        return core::Result<StaticMesh>::success(
-            StaticMesh{
+        return StaticMesh{
                 std::move(vertices),
                 std::move(indices),
                 bounds
-            });
+            }.withSections(std::move(sections));
+    }
+
+    core::Result<StaticMesh> StaticMesh::withSections(std::vector<MeshSection> sections) &&
+    {
+        using Result = core::Result<StaticMesh>;
+        // Validate geometry section ranges.
+        for (std::size_t i = 0;
+            i < sections.size();
+            ++i)
+        {
+            const auto& section = sections[i];
+
+            if (!section.isTriangleAligned())
+            {
+                return Result::failure(
+                    {
+                        core::ErrorCode::InvalidData,
+
+                        "Mesh section " +
+                            std::to_string(i) +
+                            " is not triangle aligned",
+
+                        std::nullopt
+                    });
+            }
+
+            if (!section.isWithin(indexCount()))
+            {
+                return Result::failure(
+                    {
+                        core::ErrorCode::OutOfBounds,
+
+                        "Mesh section " +
+                            std::to_string(i) +
+                            " exceeds mesh index buffer",
+
+                        std::nullopt
+                    });
+            }
+        }
+
+        m_sections = std::move(sections);
+        return Result::success(std::move(*this));
+    }
+
+    std::span<const MeshSection> StaticMesh::sections() const noexcept
+    {
+        return m_sections;
     }
 
     std::span<const MeshVertex>

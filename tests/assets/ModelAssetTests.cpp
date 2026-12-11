@@ -16,7 +16,7 @@ namespace wow::assets
 {
     namespace
     {
-        StaticMesh makeMesh()
+        core::Result<StaticMesh> makeMeshResult(std::vector<MeshSection> sections)
         {
             std::vector<MeshVertex> vertices(4);
 
@@ -27,9 +27,14 @@ namespace wow::assets
 
             auto result = StaticMesh::create(
                 std::move(vertices),
-                { 0, 1, 2, 0, 2, 3 });
+                { 0, 1, 2, 0, 2, 3 }, std::move(sections));
 
-            return std::move(result).value();
+            return result;
+        }
+
+        StaticMesh makeMesh(std::vector<MeshSection> sections)
+        {
+            return std::move(makeMeshResult(std::move(sections))).value();
         }
 
         RenderBatch makeBatch(
@@ -46,8 +51,7 @@ namespace wow::assets
         {
             return ModelAsset::create(
                 "TestModel",
-                makeMesh(),
-                { { 0, 3 }, { 3, 3 } },
+                makeMesh({ { 0, 3 }, { 3, 3 } }),
                 { makeBatch(0), makeBatch(1) });
         }
     }
@@ -152,8 +156,7 @@ namespace wow::assets
 
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 3 }, { 3, 3 } },
+            makeMesh({ { 0, 3 }, { 3, 3 } }),
             { first, second });
 
         ASSERT_TRUE(result);
@@ -165,11 +168,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsMisalignedSectionStart)
     {
-        const auto result = ModelAsset::create(
-            "TestModel",
-            makeMesh(),
-            { { 1, 3 } },
-            {});
+        const auto result = makeMeshResult({ { 1, 3 } });
 
         ASSERT_FALSE(result);
 
@@ -180,11 +179,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsMisalignedSectionCount)
     {
-        const auto result = ModelAsset::create(
-            "TestModel",
-            makeMesh(),
-            { { 0, 4 } },
-            {});
+        const auto result = makeMeshResult({ { 0, 4 } });
 
         ASSERT_FALSE(result);
 
@@ -195,11 +190,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsSectionOutsideIndexBuffer)
     {
-        const auto result = ModelAsset::create(
-            "TestModel",
-            makeMesh(),
-            { { 6, 3 } },
-            {});
+        const auto result = makeMeshResult({ { 6, 3 } });
 
         ASSERT_FALSE(result);
 
@@ -212,8 +203,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 3 } },
+            makeMesh({ { 0, 3 } }),
             { makeBatch(1) });
 
         ASSERT_FALSE(result);
@@ -227,8 +217,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            {},
+            makeMesh({}),
             { makeBatch() });
 
         EXPECT_FALSE(result);
@@ -236,11 +225,7 @@ namespace wow::assets
 
     TEST(ModelAssetTests, RejectsInvalidLaterSection)
     {
-        const auto result = ModelAsset::create(
-            "TestModel",
-            makeMesh(),
-            { { 0, 3 }, { 6, 3 } },
-            {});
+        const auto result = makeMeshResult({ { 0, 3 }, { 6, 3 } });
 
         ASSERT_FALSE(result);
 
@@ -253,8 +238,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 3 } },
+            makeMesh({ { 0, 3 } }),
             { makeBatch(0), makeBatch(1) });
 
         ASSERT_FALSE(result);
@@ -268,8 +252,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "",
-            makeMesh(),
-            {},
+            makeMesh({}),
             {});
 
         ASSERT_TRUE(result);
@@ -287,7 +270,6 @@ namespace wow::assets
         const auto result = ModelAsset::create(
             "EmptyModel",
             std::move(meshResult).value(),
-            {},
             {});
 
         ASSERT_TRUE(result);
@@ -301,8 +283,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            {},
+            makeMesh({}),
             {});
 
         ASSERT_TRUE(result);
@@ -315,8 +296,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 6 } },
+            makeMesh({ { 0, 6 } }),
             {});
 
         ASSERT_TRUE(result);
@@ -335,8 +315,7 @@ namespace wow::assets
 
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 6 } },
+            makeMesh({ { 0, 6 } }),
             { first, second });
 
         ASSERT_TRUE(result);
@@ -352,8 +331,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 6 }, { 3, 3 } },
+            makeMesh({ { 0, 6 }, { 3, 3 } }),
             {});
 
         ASSERT_TRUE(result);
@@ -365,8 +343,7 @@ namespace wow::assets
     {
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 6, 0 } },
+            makeMesh({ { 6, 0 } }),
             {});
 
         ASSERT_TRUE(result);
@@ -383,8 +360,7 @@ namespace wow::assets
 
         const auto result = ModelAsset::create(
             "TestModel",
-            makeMesh(),
-            { { 0, 6 } },
+            makeMesh({ { 0, 6 } }),
             { batch });
 
         ASSERT_TRUE(result);
@@ -411,8 +387,7 @@ namespace wow::assets
 
         const auto result = ModelAsset::create(
             name,
-            makeMesh(),
-            sections,
+            makeMesh(sections),
             batches);
 
         ASSERT_TRUE(result);

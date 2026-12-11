@@ -19,7 +19,6 @@ namespace wow::assets
         static core::Result<ModelAsset> create(
             std::string name,
             StaticMesh mesh,
-            std::vector<MeshSection> sections,
             std::vector<RenderBatch> renderBatches);
 
         [[nodiscard]]
@@ -62,13 +61,11 @@ namespace wow::assets
         ModelAsset(
             std::string name,
             StaticMesh mesh,
-            std::vector<MeshSection> sections,
             std::vector<RenderBatch> renderBatches);
 
         std::string m_name;
         StaticMesh m_mesh;
 
-        std::vector<MeshSection> m_sections;
         std::vector<RenderBatch> m_renderBatches;
     };
 }

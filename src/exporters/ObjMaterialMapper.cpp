@@ -15,8 +15,8 @@
 #include "wow/assets/RenderBatch.h"
 #include "wow/assets/TextureBinding.h"
 #include "wow/assets/TextureReference.h"
-#include "wow/assets/TextureCoordinateSource.h"
-#include "wow/assets/TextureAddressMode.h"
+#include "wow/assets/TextureCoordinateBinding.h"
+#include "wow/assets/TextureSamplerState.h"
 
 namespace wow::exporters
 {

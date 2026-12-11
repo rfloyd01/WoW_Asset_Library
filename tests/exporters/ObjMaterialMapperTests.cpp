@@ -16,9 +16,8 @@
 #include "wow/assets/RenderBatch.h"
 #include "wow/assets/BlendMode.h"
 #include "wow/assets/TextureBinding.h"
-#include "wow/assets/TextureAddressMode.h"
-#include "wow/assets/TextureCoordinateSource.h"
-#include "wow/assets/TextureTransformSlot.h"
+#include "wow/assets/TextureSamplerState.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 #include "wow/exporters/ObjMaterialMapper.h"
 
@@ -99,7 +98,7 @@ namespace wow::exporters
             auto meshResult =
                 assets::StaticMesh::create(
                     std::move(vertices),
-                    std::move(indices));
+                    std::move(indices), sections);
 
             if (!meshResult)
             {
@@ -111,7 +110,6 @@ namespace wow::exporters
             return assets::ModelAsset::create(
                 "TestModel",
                 std::move(meshResult).value(),
-                std::move(sections),
                 std::move(batches));
         }
 
@@ -947,7 +945,6 @@ namespace wow::exporters
             assets::ModelAsset::create(
                 "Empty",
                 std::move(mesh).value(),
-                {},
                 {});
 
         ASSERT_TRUE(model);

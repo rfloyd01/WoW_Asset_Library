@@ -10,9 +10,8 @@
 #include "wow/assets/BlendMode.h"
 #include "wow/assets/MaterialState.h"
 #include "wow/assets/TextureReference.h"
-#include "wow/assets/TextureAddressMode.h"
-#include "wow/assets/TextureCoordinateSource.h"
-#include "wow/assets/TextureTransformSlot.h"
+#include "wow/assets/TextureSamplerState.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 #include "wow/assets/TextureChannelUsage.h"
 #include "wow/assets/TextureBinding.h"
 

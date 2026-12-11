@@ -7,6 +7,7 @@
 
 #include "wow/core/Result.h"
 #include "wow/assets/MeshVertex.h"
+#include "wow/assets/MeshSection.h"
 #include "wow/math/BoundingBox.h"
 
 namespace wow::assets
@@ -17,7 +18,15 @@ namespace wow::assets
         [[nodiscard]]
         static core::Result<StaticMesh> create(
             std::vector<MeshVertex> vertices,
-            std::vector<std::uint32_t> indices);
+            std::vector<std::uint32_t> indices,
+            std::vector<MeshSection> sections = {});
+
+        // Consume validated geometry without copying its buffers.
+        [[nodiscard]]
+        core::Result<StaticMesh> withSections(std::vector<MeshSection> sections) &&;
+
+        [[nodiscard]]
+        std::span<const MeshSection> sections() const noexcept;
 
         [[nodiscard]]
         std::span<const MeshVertex>
@@ -54,5 +63,6 @@ namespace wow::assets
         std::vector<std::uint32_t> m_indices;
 
         math::BoundingBox m_boundingBox;
+        std::vector<MeshSection> m_sections;
     };
 }

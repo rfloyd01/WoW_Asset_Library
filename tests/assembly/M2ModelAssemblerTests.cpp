@@ -13,8 +13,8 @@
 
 #include "wow/assets/ModelAsset.h"
 #include "wow/assets/BlendMode.h"
-#include "wow/assets/TextureAddressMode.h"
-#include "wow/assets/TextureCoordinateSource.h"
+#include "wow/assets/TextureSamplerState.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 #include "wow/formats/m2/M2Header.h"
 #include "wow/formats/m2/M2Vertex.h"

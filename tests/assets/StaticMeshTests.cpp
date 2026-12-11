@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <limits>
 #include <vector>
+#include <utility>
 
 #include "wow/core/Error.h"
 #include "wow/assets/StaticMesh.h"
@@ -375,4 +376,59 @@ namespace wow::assets
         EXPECT_EQ(result.value().vertexCount(), 3u);
         EXPECT_EQ(result.value().indexCount(), 3u);
     }
+    TEST(StaticMeshTests, RejectsNonFiniteNormal)
+    {
+        MeshVertex vertex{};
+        vertex.normal.y = std::numeric_limits<float>::infinity();
+        EXPECT_FALSE(StaticMesh::create({vertex}, {}));
+    }
+
+    TEST(StaticMeshTests, RejectsNonFiniteUV0)
+    {
+        MeshVertex vertex{};
+        vertex.textureCoordinates[0].x = std::numeric_limits<float>::quiet_NaN();
+        EXPECT_FALSE(StaticMesh::create({vertex}, {}));
+    }
+
+    TEST(StaticMeshTests, RejectsNonFiniteUV1)
+    {
+        MeshVertex vertex{};
+        vertex.textureCoordinates[1].y = std::numeric_limits<float>::infinity();
+        EXPECT_FALSE(StaticMesh::create({vertex}, {}));
+    }
+
+    TEST(StaticMeshTests, PreservesFiniteUnnormalizedAttributes)
+    {
+        MeshVertex vertex{};
+        vertex.normal = {0, 0, 2};
+        vertex.textureCoordinates[1] = {-2, 3};
+        auto mesh = StaticMesh::create({vertex}, {0, 0, 0}, {{0, 3}});
+        ASSERT_TRUE(mesh);
+        EXPECT_EQ(mesh.value().vertices()[0], vertex);
+    }
+
+    TEST(StaticMeshTests, AttachesSectionsWithoutCopyingGeometry)
+    {
+        auto mesh = StaticMesh::create(std::vector<MeshVertex>(3), {0, 1, 2});
+        ASSERT_TRUE(mesh);
+        const auto* vertices = mesh.value().vertices().data();
+        const auto* indices = mesh.value().indices().data();
+        auto result = std::move(mesh).value().withSections({{0, 3}, {3, 0}});
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().vertices().data(), vertices);
+        EXPECT_EQ(result.value().indices().data(), indices);
+        EXPECT_EQ(result.value().sections().size(), 2u);
+    }
+
+    TEST(StaticMeshTests, InvalidSectionAttachmentPreservesOriginal)
+    {
+        auto mesh = StaticMesh::create(std::vector<MeshVertex>(3), {0, 1, 2}, {{0, 3}});
+        ASSERT_TRUE(mesh);
+        auto result = std::move(mesh).value().withSections({{3, 3}});
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::OutOfBounds);
+        EXPECT_EQ(mesh.value().sections().size(), 1u);
+        EXPECT_EQ(mesh.value().indexCount(), 3u);
+    }
+
 }

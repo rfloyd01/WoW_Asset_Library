@@ -433,20 +433,8 @@ namespace wow::exporters
             assets::StaticMesh::create(
                 vertices, { 0, 1, 2 });
 
-        ASSERT_TRUE(mesh);
-
-        std::ostringstream output;
-
-        const auto result =
-            ObjWriter::write(output, mesh.value());
-
-        ASSERT_FALSE(result);
-
-        EXPECT_EQ(
-            result.error().code,
-            core::ErrorCode::InvalidData);
-
-        EXPECT_TRUE(output.str().empty());
+        ASSERT_FALSE(mesh);
+        EXPECT_EQ(mesh.error().code, core::ErrorCode::InvalidData);
     }
 
     TEST(ObjWriterTests, RejectsNonFiniteUV)
@@ -460,15 +448,11 @@ namespace wow::exporters
             assets::StaticMesh::create(
                 vertices, { 0, 1, 2 });
 
-        ASSERT_TRUE(mesh);
-
-        std::ostringstream output;
-
-        EXPECT_FALSE(
-            ObjWriter::write(output, mesh.value()));
+        ASSERT_FALSE(mesh);
+        EXPECT_EQ(mesh.error().code, core::ErrorCode::InvalidData);
     }
 
-    TEST(ObjWriterTests, IgnoresUnusedUVChannel)
+    TEST(ObjWriterTests, RejectsNonFiniteUnusedUVChannel)
     {
         auto vertices = makeVertices();
 
@@ -479,12 +463,8 @@ namespace wow::exporters
             assets::StaticMesh::create(
                 vertices, { 0, 1, 2 });
 
-        ASSERT_TRUE(mesh);
-
-        std::ostringstream output;
-
-        EXPECT_TRUE(
-            ObjWriter::write(output, mesh.value()));
+        ASSERT_FALSE(mesh);
+        EXPECT_EQ(mesh.error().code, core::ErrorCode::InvalidData);
     }
 
     TEST(ObjWriterTests, ReportsStreamFailure)

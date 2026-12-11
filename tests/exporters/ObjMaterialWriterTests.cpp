@@ -21,7 +21,7 @@
 #include "wow/assets/MeshSection.h"
 #include "wow/assets/RenderBatch.h"
 #include "wow/assets/TextureBinding.h"
-#include "wow/assets/TextureCoordinateSource.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 #include "wow/exporters/ObjWriter.h"
 #include "wow/exporters/ObjMaterialMapper.h"
@@ -93,7 +93,7 @@ namespace wow::exporters
             auto meshResult =
                 assets::StaticMesh::create(
                     std::move(vertices),
-                    { 0, 1, 2, 0, 2, 3 });
+                    { 0, 1, 2, 0, 2, 3 }, sections);
 
             if (!meshResult)
             {
@@ -118,7 +118,6 @@ namespace wow::exporters
             return assets::ModelAsset::create(
                 "TestModel",
                 std::move(meshResult).value(),
-                std::move(sections),
                 std::move(batches));
         }
 
@@ -1099,7 +1098,6 @@ namespace wow::exporters
             assets::ModelAsset::create(
                 "Empty",
                 std::move(mesh).value(),
-                {},
                 {});
 
         ASSERT_TRUE(model);
@@ -1173,38 +1171,8 @@ namespace wow::exporters
                 std::move(vertices),
                 { 0, 1, 2 });
 
-        ASSERT_TRUE(mesh);
-
-        auto model =
-            assets::ModelAsset::create(
-                "InvalidNormal",
-                std::move(mesh).value(),
-                { { 0, 3 } },
-                { makeBatch(0, 100) });
-
-        ASSERT_TRUE(model);
-
-        auto mapping =
-            ObjMaterialMapper::map(model.value());
-
-        ASSERT_TRUE(mapping);
-
-        std::ostringstream output;
-
-        const auto result =
-            ObjWriter::write(
-                output,
-                model.value(),
-                mapping.value(),
-                "test.mtl");
-
-        ASSERT_FALSE(result);
-
-        EXPECT_EQ(
-            result.error().code,
-            core::ErrorCode::InvalidData);
-
-        EXPECT_TRUE(output.str().empty());
+        ASSERT_FALSE(mesh);
+        EXPECT_EQ(mesh.error().code, core::ErrorCode::InvalidData);
     }
 
     namespace

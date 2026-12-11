@@ -11,11 +11,9 @@ namespace wow::assets
     ModelAsset::ModelAsset(
         std::string name,
         StaticMesh mesh,
-        std::vector<MeshSection> sections,
         std::vector<RenderBatch> renderBatches)
         : m_name(std::move(name)),
         m_mesh(std::move(mesh)),
-        m_sections(std::move(sections)),
         m_renderBatches(std::move(renderBatches))
     {
     }
@@ -23,46 +21,9 @@ namespace wow::assets
     core::Result<ModelAsset> ModelAsset::create(
         std::string name,
         StaticMesh mesh,
-        std::vector<MeshSection> sections,
         std::vector<RenderBatch> renderBatches)
     {
         using Result = core::Result<ModelAsset>;
-
-        // Validate geometry section ranges.
-        for (std::size_t i = 0;
-            i < sections.size();
-            ++i)
-        {
-            const auto& section = sections[i];
-
-            if (!section.isTriangleAligned())
-            {
-                return Result::failure(
-                    {
-                        core::ErrorCode::InvalidData,
-
-                        "Model mesh section " +
-                            std::to_string(i) +
-                            " is not triangle aligned",
-
-                        std::nullopt
-                    });
-            }
-
-            if (!section.isWithin(mesh.indexCount()))
-            {
-                return Result::failure(
-                    {
-                        core::ErrorCode::OutOfBounds,
-
-                        "Model mesh section " +
-                            std::to_string(i) +
-                            " exceeds mesh index buffer",
-
-                        std::nullopt
-                    });
-            }
-        }
 
         // Validate rendering batch references.
         for (std::size_t i = 0;
@@ -72,7 +33,7 @@ namespace wow::assets
             const auto& batch = renderBatches[i];
 
             if (!batch.referencesValidSection(
-                sections.size()))
+                mesh.sections().size()))
             {
                 return Result::failure(
                     {
@@ -92,7 +53,6 @@ namespace wow::assets
             ModelAsset(
                 std::move(name),
                 std::move(mesh),
-                std::move(sections),
                 std::move(renderBatches)));
     }
 
@@ -111,7 +71,7 @@ namespace wow::assets
     std::span<const MeshSection>
         ModelAsset::sections() const noexcept
     {
-        return m_sections;
+        return m_mesh.sections();
     }
 
     std::span<const RenderBatch>
@@ -141,7 +101,7 @@ namespace wow::assets
     std::size_t
         ModelAsset::sectionCount() const noexcept
     {
-        return m_sections.size();
+        return m_mesh.sections().size();
     }
 
     std::size_t

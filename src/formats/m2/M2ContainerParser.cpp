@@ -154,13 +154,13 @@ namespace wow::formats::m2
     {
         const io::BinaryReader reader{ data };
 
-        const auto magicResult =
+        auto magicResult =
             reader.readAt<std::uint32_t>(0);
 
         if (!magicResult)
         {
             return core::Result<M2Container>::failure(
-                magicResult.error());
+                std::move(magicResult).error());
         }
 
         const io::FourCC magic{ magicResult.value() };
@@ -169,13 +169,13 @@ namespace wow::formats::m2
 
         if (magic == Md20Magic)
         {
-            const auto validation =
+            auto validation =
                 validateModelData(data, 0);
 
             if (!validation)
             {
                 return core::Result<M2Container>::failure(
-                    validation.error());
+                    std::move(validation).error());
             }
 
             container.m_type = M2ContainerType::Legacy;
@@ -210,13 +210,13 @@ namespace wow::formats::m2
 
         while (!chunkReader.eof())
         {
-            const auto chunkResult =
+            auto chunkResult =
                 chunkReader.readNext();
 
             if (!chunkResult)
             {
                 return core::Result<M2Container>::failure(
-                    chunkResult.error());
+                    std::move(chunkResult).error());
             }
 
             const auto& chunk = chunkResult.value();
@@ -247,7 +247,7 @@ namespace wow::formats::m2
                     return duplicateError();
                 }
 
-                const auto validation =
+                auto validation =
                     validateModelData(
                         chunk.payload,
                         chunk.payloadOffset);
@@ -255,7 +255,7 @@ namespace wow::formats::m2
                 if (!validation)
                 {
                     return core::Result<M2Container>::failure(
-                        validation.error());
+                        std::move(validation).error());
                 }
 
                 container.m_modelOffset =
@@ -275,14 +275,14 @@ namespace wow::formats::m2
                     return duplicateError();
                 }
 
-                const auto result = readFileIds(
+                auto result = readFileIds(
                     chunk,
                     container.m_skinFileIds);
 
                 if (!result)
                 {
                     return core::Result<M2Container>::failure(
-                        result.error());
+                        std::move(result).error());
                 }
 
                 foundSkinIds = true;
@@ -296,14 +296,14 @@ namespace wow::formats::m2
                     return duplicateError();
                 }
 
-                const auto result = readFileIds(
+                auto result = readFileIds(
                     chunk,
                     container.m_textureFileIds);
 
                 if (!result)
                 {
                     return core::Result<M2Container>::failure(
-                        result.error());
+                        std::move(result).error());
                 }
 
                 foundTextureIds = true;
@@ -317,14 +317,14 @@ namespace wow::formats::m2
                     return duplicateError();
                 }
 
-                const auto result = readFileIds(
+                auto result = readFileIds(
                     chunk,
                     container.m_boneFileIds);
 
                 if (!result)
                 {
                     return core::Result<M2Container>::failure(
-                        result.error());
+                        std::move(result).error());
                 }
 
                 foundBoneIds = true;
@@ -363,7 +363,7 @@ namespace wow::formats::m2
                     return duplicateError();
                 }
 
-                const auto result =
+                auto result =
                     readAnimationReferences(
                         chunk,
                         container.m_animationReferences);
@@ -371,7 +371,7 @@ namespace wow::formats::m2
                 if (!result)
                 {
                     return core::Result<M2Container>::failure(
-                        result.error());
+                        std::move(result).error());
                 }
 
                 foundAnimationIds = true;

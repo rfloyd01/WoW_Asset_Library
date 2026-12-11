@@ -101,13 +101,13 @@ namespace wow::assembly
             const M2ModelAssemblyInput& input)
     {
         // 1. Validate parsed input.
-        const auto validationResult =
+        auto validationResult =
             validateInput(input);
 
         if (!validationResult)
         {
             return Result::failure(
-                validationResult.error());
+                std::move(validationResult).error());
         }
 
         // 2. Assemble static mesh.
@@ -118,7 +118,7 @@ namespace wow::assembly
 
         if (!meshResult)
         {
-            return Result::failure(withContext(meshResult.error(), "M2 mesh assembly"));
+            return Result::failure(withContext(std::move(meshResult).error(), "M2 mesh assembly"));
         }
 
         auto mesh =
@@ -132,7 +132,7 @@ namespace wow::assembly
 
         if (!sectionResult)
         {
-            return Result::failure(withContext(sectionResult.error(), "M2 section assembly"));
+            return Result::failure(withContext(std::move(sectionResult).error(), "M2 section assembly"));
         }
 
         auto sections =
@@ -157,7 +157,7 @@ namespace wow::assembly
 
         if (!textureResult)
         {
-            return Result::failure(withContext(textureResult.error(), "M2 texture resolution"));
+            return Result::failure(withContext(std::move(textureResult).error(), "M2 texture resolution"));
         }
 
         auto textures =
@@ -174,7 +174,7 @@ namespace wow::assembly
 
         if (!batchResult)
         {
-            return Result::failure(withContext(batchResult.error(), "M2 render batch resolution"));
+            return Result::failure(withContext(std::move(batchResult).error(), "M2 render batch resolution"));
         }
 
         auto resolvedBatches =
@@ -200,7 +200,7 @@ namespace wow::assembly
 
         if (!modelResult)
         {
-            return Result::failure(withContext(modelResult.error(), "Model asset creation"));
+            return Result::failure(withContext(std::move(modelResult).error(), "Model asset creation"));
         }
 
         // 9. Construct independently owned output.

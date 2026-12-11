@@ -38,13 +38,13 @@ namespace wow::formats::m2
             const io::ArrayDescriptor& descriptor,
             std::span<const std::byte> modelData)
         {
-            const auto result =
+            auto result =
                 descriptor.resolve(modelData, 1);
 
             if (!result)
             {
                 return core::Result<std::string>::failure(
-                    result.error());
+                    std::move(result).error());
             }
 
             const auto bytes = result.value();
@@ -298,13 +298,13 @@ namespace wow::formats::m2
                 });
         }
 
-        const auto arrayValidation =
+        auto arrayValidation =
             validateHeaderArrays(header, modelData);
 
         if (!arrayValidation)
         {
             return core::Result<M2Header>::failure(
-                arrayValidation.error());
+                std::move(arrayValidation).error());
         }
 
         auto nameResult = readModelName(

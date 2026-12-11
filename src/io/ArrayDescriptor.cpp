@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "wow/io/ArrayDescriptor.h"
 
 #include <limits>
@@ -64,13 +66,13 @@ namespace wow::io
             std::span<const std::byte> data,
             std::size_t elementSize) const
     {
-        const auto sizeResult = byteSize(elementSize);
+        auto sizeResult = byteSize(elementSize);
 
         if (!sizeResult)
         {
             return core::Result<
                 std::span<const std::byte>>::failure(
-                    sizeResult.error());
+                    std::move(sizeResult).error());
         }
 
         if (empty())

@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 planned implementation validated; exit gate pending on `feature/refactor`. W1.1 committed at `b8e0ad9`; W1.2 implementation committed (hash not supplied); W1.3 validated (commit not independently confirmed); W1.4 committed at `dc26cad`; W1.5 committed (hash not supplied); W1.6 validated (commit not independently confirmed); W1.7 validated (commit not independently confirmed); W1.8 validated (commit not independently confirmed); W1.9 validated, commit pending; F-008 exhaustive audit remains open. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+Status: W0 complete; M0 and M1 established. W1 technical exit gates accepted; E4 checkpoint commit/push pending on `feature/refactor`. Historical package evidence below records status at each checkpoint. W2 not started.
 
 ## Baseline and milestones
 
@@ -33,7 +33,7 @@ Exit gate: Both models reproducibly validated; Debug and Release suites passed. 
 ### W1 — Core, math and I/O
 
 - [x] W1.1 — Consolidate Error/ErrorCode (committed at `b8e0ad9`)
-- [ ] W1.2 — Strengthen Result contracts (implementation validated; F-008 exhaustive audit outstanding)
+- [x] W1.2 — Strengthen Result contracts (F-008 closed in E1)
 - [x] W1.3 — Centralize diagnostic context (validated; commit pending)
 - [x] W1.4 — Binary ownership/borrowing (committed at `dc26cad`)
 - [x] W1.5 — Absolute diagnostic offsets (committed; hash not supplied)
@@ -71,7 +71,7 @@ Header-only `math::isFinite` overloads centralize component checks using `std::i
 
 Validation: five production files changed; three new math test files registered in tests/CMakeLists.txt. Fourteen runtime tests and twenty compile-time assertions added; expected total 1,776 tests per configuration (1,762 + 14). User confirmed Debug and Release, regression snapshot and Git checks pass. No new benchmark or baseline regeneration. Subsequently validated in W1.7.
 
-Exit gate: Foundations tested, existing consumers functional.
+Exit gate: Foundations tested, existing consumers functional; E1–E3 accepted, E4 commit/push pending.
 
 ## W1.7 — Shared array infrastructure (2026-12-08)
 
@@ -101,7 +101,18 @@ Six normalization sites migrated across AssetResourceIndex, WoWExportManifestLoa
 
 Validation: 15 new PathUtilsTests registered in tests/CMakeLists.txt cover relative and absolute normalization, parent components, preferred separators, empty lexical paths, nonexistent paths, successful error-code clearing, root preservation, trailing separators and idempotence. User confirmed all validation checks, including 1,826 tests in each of Debug and Release (1,811 + 15), both real-asset regressions, unchanged committed snapshots and Git whitespace checks. This is 177 tests above M0 and 119 above M1. Forced absolute-conversion failure is not directly tested because portable failure induction was not established. GCC syntax checks covered PathUtils and three consumers; manifest loader could not be independently compiled due to missing nlohmann/json.hpp. Full MSVC and runtime validation is user-reported. No new benchmark or snapshot regeneration.
 
-All nine planned W1 implementation packages are validated. W1 remains open pending F-008 exhaustive Result consumer audit, final performance comparison against W0, final regression and architectural review, and completion documentation/checkpoint. No new milestone tag; M2 remains gated on W2 completion.
+All nine W1 implementation packages and technical exit gates are accepted. E4 documentation is prepared; local checkpoint commit and push remain pending. No new milestone tag; M2 remains gated on W2 completion.
+
+
+## W1 exit gate — 2026-12-10
+
+E1: F-008 closed for the current production library and inspector scope, not as a proof of every possible runtime path. The initial inventory contained 400 textual value/error candidates across 41 files, including non-Result accesses. The E1 patch changes 19 source files, removes 67 lvalue error extraction sites and adds three owned-buffer parsing calls. Final archive-overlay inspection confirmed these counts, no obsolete M2Array or ErrorCode.h references, no direct SKIN-to-M2 header includes, centralized filesystem normalization, and no arrow-based consumer accesses (only internal Result delegation). No public API or test count changes in E1. User confirmed both full builds, real-asset regressions, unchanged snapshots and Git checks; all six CLI smoke tests returned zero with corrected inputs. Expected 1,826 tests per configuration, +119 versus M1 and +177 versus M0. CLI logs confirm 191/195 vertices, 316/175 triangles, 1/4 sections and exact native bounding boxes for rock/tree. This is not a fresh local MSVC build or a formal control-flow proof.
+
+E2: Final single-run Release benchmark accepted by user; manifest-aware load within 0.5% of W0, end-to-end +3.37%/+4.65%, in-memory parse +6.35/+5.05 microseconds. Causality and repeatability are unestablished. No optimization changes required. Historical results retained; future checkpoints use five independent runs, three warmups and twenty measured iterations each, mean of run medians and sample standard deviation, retaining individual results. See RegressionBaseline.md.
+
+E3: W1 foundation objectives met. F-015 broader lifetime audit (W3.10), F-016 diagnostics outside W1 scope, F-019/F-020 native format follow-on (W2.4–10), F-022 header validation follow-on (W2.7–10), and F-029 common math follow-on (W3.2) remain open. Other findings retain their existing dispositions. W2 starts with BC relocation, compressed size and BLP classification/ownership, then M2 and SKIN native organization. No new format features or engine integration in this checkpoint.
+
+E4: Complete replacement documentation prepared; user must commit and push on feature/refactor. Exact checkpoint hash and clean synchronized status are not yet established. M2 tag remains reserved for W2 completion.
 
 ### W2 — Native formats
 

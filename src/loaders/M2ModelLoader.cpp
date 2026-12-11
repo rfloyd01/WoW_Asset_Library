@@ -35,13 +35,13 @@ namespace wow::loaders
             std::span<const std::byte> skinData)
     {
         // 1. Parse the M2 container.
-        const auto containerResult =
+        auto containerResult =
             formats::m2::M2ContainerParser::parse(
                 m2Data);
 
         if (!containerResult)
         {
-            return Result::failure(withContext(containerResult.error(), "M2 container parsing"));
+            return Result::failure(withContext(std::move(containerResult).error(), "M2 container parsing"));
         }
 
         return load(containerResult.value(), skinData);
@@ -56,13 +56,13 @@ namespace wow::loaders
             container.modelData();
 
         // 2. Parse the native MD20 header.
-        const auto headerResult =
+        auto headerResult =
             formats::m2::M2HeaderParser::parse(
                 modelData);
 
         if (!headerResult)
         {
-            return Result::failure(withContext(core::rebaseError(headerResult.error(), container.modelOffset()), "M2 header parsing"));
+            return Result::failure(withContext(core::rebaseError(std::move(headerResult).error(), container.modelOffset()), "M2 header parsing"));
         }
 
         return loadParsed(container, headerResult.value(), skinData);
@@ -76,92 +76,92 @@ namespace wow::loaders
         const auto modelData = container.modelData();
 
         // 3. Parse M2 vertices.
-        const auto vertexResult =
+        auto vertexResult =
             formats::m2::M2VertexParser::parse(
                 modelData,
                 header.vertices);
 
         if (!vertexResult)
         {
-            return Result::failure(withContext(core::rebaseError(vertexResult.error(), container.modelOffset()), "M2 vertex parsing"));
+            return Result::failure(withContext(core::rebaseError(std::move(vertexResult).error(), container.modelOffset()), "M2 vertex parsing"));
         }
 
         // 4. Parse native materials.
-        const auto materialResult =
+        auto materialResult =
             formats::m2::M2MaterialParser::parse(
                 modelData,
                 header.materials);
 
         if (!materialResult)
         {
-            return Result::failure(withContext(core::rebaseError(materialResult.error(), container.modelOffset()), "M2 material parsing"));
+            return Result::failure(withContext(core::rebaseError(std::move(materialResult).error(), container.modelOffset()), "M2 material parsing"));
         }
 
         // 5. Parse native textures.
-        const auto textureResult =
+        auto textureResult =
             formats::m2::M2TextureParser::parse(
                 modelData,
                 header.textures);
 
         if (!textureResult)
         {
-            return Result::failure(withContext(core::rebaseError(textureResult.error(), container.modelOffset()), "M2 texture parsing"));
+            return Result::failure(withContext(core::rebaseError(std::move(textureResult).error(), container.modelOffset()), "M2 texture parsing"));
         }
 
         // 6. Parse the texture lookup table.
-        const auto textureLookupResult =
+        auto textureLookupResult =
             formats::m2::M2LookupParser::parse(
                 modelData,
                 header.textureLookup);
 
         if (!textureLookupResult)
         {
-            return Result::failure(withContext(core::rebaseError(textureLookupResult.error(), container.modelOffset()), "M2 texture lookup parsing"));
+            return Result::failure(withContext(core::rebaseError(std::move(textureLookupResult).error(), container.modelOffset()), "M2 texture lookup parsing"));
         }
 
         // 7. Parse the SKIN header.
-        const auto skinHeaderResult =
+        auto skinHeaderResult =
             formats::skin::SkinHeaderParser::parse(
                 skinData);
 
         if (!skinHeaderResult)
         {
-            return Result::failure(withContext(skinHeaderResult.error(), "M2 SKIN header parsing"));
+            return Result::failure(withContext(std::move(skinHeaderResult).error(), "M2 SKIN header parsing"));
         }
 
         const auto& skinHeader = skinHeaderResult.value();
 
         // 8. Parse SKIN topology.
-        const auto topologyResult =
+        auto topologyResult =
             formats::skin::SkinTopologyParser::parse(
                 skinData,
                 skinHeader);
 
         if (!topologyResult)
         {
-            return Result::failure(withContext(topologyResult.error(), "M2 SKIN topology parsing"));
+            return Result::failure(withContext(std::move(topologyResult).error(), "M2 SKIN topology parsing"));
         }
 
         // 9. Parse SKIN submeshes.
-        const auto submeshResult =
+        auto submeshResult =
             formats::skin::SkinSubmeshParser::parse(
                 skinData,
                 skinHeader.submeshes);
 
         if (!submeshResult)
         {
-            return Result::failure(withContext(submeshResult.error(), "M2 SKIN submesh parsing"));
+            return Result::failure(withContext(std::move(submeshResult).error(), "M2 SKIN submesh parsing"));
         }
 
         // 10. Parse SKIN texture units.
-        const auto textureUnitResult =
+        auto textureUnitResult =
             formats::skin::SkinTextureUnitParser::parse(
                 skinData,
                 skinHeader.textureUnits);
 
         if (!textureUnitResult)
         {
-            return Result::failure(withContext(textureUnitResult.error(), "M2 SKIN texture unit parsing"));
+            return Result::failure(withContext(std::move(textureUnitResult).error(), "M2 SKIN texture unit parsing"));
         }
 
         // 11. Construct the assembly input.
@@ -185,7 +185,7 @@ namespace wow::loaders
 
         if (!assemblyResult)
         {
-            return Result::failure(withContext(assemblyResult.error(), "M2 model assembly"));
+            return Result::failure(withContext(std::move(assemblyResult).error(), "M2 model assembly"));
         }
 
         return assemblyResult;
@@ -201,15 +201,15 @@ namespace wow::loaders
 
         if (!m2FileResult)
         {
-            return Result::failure(withContext(m2FileResult.error(), "M2 file loading"));
+            return Result::failure(withContext(std::move(m2FileResult).error(), "M2 file loading"));
         }
 
-        const auto skinFileResult =
+        auto skinFileResult =
             io::BinaryFile::load(skinPath);
 
         if (!skinFileResult)
         {
-            return Result::failure(withContext(skinFileResult.error(), "SKIN file loading"));
+            return Result::failure(withContext(std::move(skinFileResult).error(), "SKIN file loading"));
         }
 
         auto container = formats::m2::M2ContainerParser::parseOwned(

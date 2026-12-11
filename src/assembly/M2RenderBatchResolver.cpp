@@ -95,7 +95,7 @@ namespace wow::assembly
 
         if (!textureResult)
         {
-            return Result::failure(withContext(textureResult.error(), std::string{ "M2 rendering batch " } + std::to_string(nativeBatchIndex)));
+            return Result::failure(withContext(std::move(textureResult).error(), std::string{ "M2 rendering batch " } + std::to_string(nativeBatchIndex)));
         }
 
         resolved.textureResolution = std::move(textureResult).value();

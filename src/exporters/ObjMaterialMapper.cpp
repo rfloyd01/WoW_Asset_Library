@@ -351,14 +351,14 @@ namespace wow::exporters
         ObjMaterialMapper::map(
             const assets::ModelAsset& model)
     {
-        const auto coverageResult =
+        auto coverageResult =
             validateSectionCoverage(model);
 
         if (!coverageResult)
         {
             return core::Result<
                 ObjMaterialMapping>::failure(
-                    coverageResult.error());
+                    std::move(coverageResult).error());
         }
 
         const auto sections = model.sections();
@@ -397,14 +397,14 @@ namespace wow::exporters
                             "are not supported"));
             }
 
-            const auto batchResult =
+            auto batchResult =
                 validateBatch(batch, i);
 
             if (!batchResult)
             {
                 return core::Result<
                     ObjMaterialMapping>::failure(
-                        batchResult.error());
+                        std::move(batchResult).error());
             }
 
             sectionBatches[sectionIndex] = i;

@@ -173,7 +173,7 @@ namespace wow::exporters
             using ValidationResult =
                 core::Result<std::vector<ObjFaceGroup>>;
 
-            const auto geometryValidation =
+            auto geometryValidation =
                 validateExport(
                     model.mesh(),
                     options);
@@ -181,7 +181,7 @@ namespace wow::exporters
             if (!geometryValidation)
             {
                 return ValidationResult::failure(
-                    geometryValidation.error());
+                    std::move(geometryValidation).error());
             }
 
             if (options.uvChannel != 0)
@@ -667,7 +667,7 @@ namespace wow::exporters
         const std::string& materialLibrary,
         const ObjWriteOptions& options)
     {
-        const auto validation =
+        auto validation =
             validateModelExport(
                 model,
                 mapping,
@@ -677,7 +677,7 @@ namespace wow::exporters
         if (!validation)
         {
             return core::Result<void>::failure(
-                validation.error());
+                std::move(validation).error());
         }
 
         return writeValidated(
@@ -696,7 +696,7 @@ namespace wow::exporters
         const std::string& materialLibrary,
         const ObjWriteOptions& options)
     {
-        const auto validation =
+        auto validation =
             validateModelExport(
                 model,
                 mapping,
@@ -706,7 +706,7 @@ namespace wow::exporters
         if (!validation)
         {
             return core::Result<void>::failure(
-                validation.error());
+                std::move(validation).error());
         }
 
         std::ofstream output{

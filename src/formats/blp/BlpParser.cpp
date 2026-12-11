@@ -484,7 +484,7 @@ namespace wow::formats::blp
 
             if (!expectedSize)
             {
-                auto error = expectedSize.error();
+                auto error = std::move(expectedSize).error();
                 error.offset = sizeField;
 
                 return Result<BlpTexture>::failure(

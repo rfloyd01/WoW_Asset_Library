@@ -153,13 +153,13 @@ Temporary directory setup/cleanup excluded; operations overlap and are not addit
 
 Tree end-to-end maximum (93.745700 ms) is retained; cause unknown. Texture processing and export dominate these workloads; no isolated attribution to codec, I/O or allocations is established. These small models do not represent regional import performance. F-070 remains open for memory profiling and final comparison.
 
-## M1 — Regression ready (validation complete; tag pending)
+## M1 — Regression ready (established at d3b67ee)
 
 All seven W0 implementation batches validated; no production changes reported. Both models reproducibly validated; both full suites pass. Reference snapshots committed by user. Benchmark commit and final documentation commit/tag require local confirmation. Before W1, verify clean working tree, confirm production files unchanged relative to M0, commit documentation and establish annotated `refactor-regression-ready` tag. Record exact W0 commit identities in Git; no unknown hashes invented. See roadmap for subsequent gates.
 
 ## W1.4 — Performance checkpoint (2026-12-08)
 
-Original W0 measurements above remain unchanged. M1 was subsequently established at `d3b67ee` with tag `refactor-regression-ready`. W1.4 validated 2026-12-08 (commit pending). BinaryFile and M2Container are move-only; borrowing accessors reject temporary owners. BinaryFile::releaseData() && transfers allocation, empties the buffer and preserves the path. BinaryReader and ChunkReader remain copyable with independent cursors; direct temporary owning ranges are rejected, but explicit dangling spans remain caller responsibility. ChunkView and subreaders borrow storage, not the originating reader. M2Container moves reset storage and metadata to a safe empty state, not a parsed model. parse(span) retains independent ownership; parseOwned(vector by value) transfers allocation when passed an rvalue. Both share metadata validation before attaching storage. M2ModelLoader accepts an existing container; private loadParsed and friendship with WowExportModelLoader permit reuse of the validated header. Manifest-aware loading eliminates two full M2 buffer copies and one container and header parsing pass; filesystem loading eliminates one copy. Offset semantics remain unchanged for W1.5.
+Original W0 measurements above remain unchanged. M1 was subsequently established at `d3b67ee` with tag `refactor-regression-ready`. W1.4 validated 2026-12-08 and committed at dc26cad. BinaryFile and M2Container are move-only; borrowing accessors reject temporary owners. BinaryFile::releaseData() && transfers allocation, empties the buffer and preserves the path. BinaryReader and ChunkReader remain copyable with independent cursors; direct temporary owning ranges are rejected, but explicit dangling spans remain caller responsibility. ChunkView and subreaders borrow storage, not the originating reader. M2Container moves reset storage and metadata to a safe empty state, not a parsed model. parse(span) retains independent ownership; parseOwned(vector by value) transfers allocation when passed an rvalue. Both share metadata validation before attaching storage. M2ModelLoader accepts an existing container; private loadParsed and friendship with WowExportModelLoader permit reuse of the validated header. Manifest-aware loading eliminates two full M2 buffer copies and one container and header parsing pass; filesystem loading eliminates one copy. Offset semantics remain unchanged for W1.5.
 
 Validation: user reported full Debug and Release suites passing, both reference regressions passing, unchanged committed snapshots and clean whitespace checks. Expected 1,745 runtime tests per configuration (1,732 + 15 new - 2 obsolete copy tests); 82 new compile-time assertions. Two obsolete M2Container copy tests were removed after a compiler error exposed the intentional contract change. Ownership, zero-copy allocation transfer, moved-from safety, diagnostic equivalence and selected loader output equivalence are covered. No new CMake test files. F-014 resolved; F-015 W1.4 scope validated, broader W3.10 lifetime audit remains open; F-008 remains open. No new milestone tag. Next: W1.5 after commit.
 
@@ -188,3 +188,45 @@ Release benchmark output supplied by user; same benchmark methodology assumed (t
 | load_and_export | 36.049900 | 36.754950 | 38.164410 | 53.881200 | 38.298600 | 4.03% |
 
 Manifest-aware median savings: 0.03145 ms (rock), 0.02005 ms (tree). End-to-end savings: 0.41385 ms and 1.54365 ms. Tree in-memory parsing increased 0.00740 ms (27.72%); monitor rather than infer causality. Rock export maximum 43.8923 ms is retained. Unchanged BLP code also shows timing variation; one before/after run cannot isolate causality. No memory profiling or regional throughput measurements; F-070 remains open. At 5,000 serial unique models with equal asset mix, illustrative end-to-end savings are 4.89375 seconds, not a measured regional result. Operations overlap and savings must not be added.
+
+## Final W1 performance checkpoint (2026-12-10)
+
+User-supplied Release warm-cache benchmark, three warmups and twenty measured iterations per operation. All times in milliseconds. Positive delta means slower than W0.
+
+### DesolaceRock01
+
+| Operation | Min | Median | Mean | Max | W0 median | W1.4 median | Delta vs W0 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M2_SKIN_read | 0.166600 | 0.170400 | 0.189035 | 0.422000 | 0.168350 | 0.167350 | +1.22% |
+| M2_SKIN_parse_and_assemble_memory | 0.040200 | 0.040700 | 0.040765 | 0.041800 | 0.034350 | 0.034500 | +18.49% |
+| manifest_aware_load | 0.413400 | 0.426200 | 0.440950 | 0.535100 | 0.427950 | 0.396500 | -0.41% |
+| BLP_read_parse_decode_all_mips | 4.677600 | 5.022950 | 5.159920 | 6.261500 | 5.035250 | 4.536150 | -0.24% |
+| OBJ_MTL_TGA_export | 13.002400 | 13.624050 | 15.206835 | 41.381800 | 13.222800 | 12.903100 | +3.03% |
+| load_and_export | 13.432900 | 14.542100 | 14.460665 | 15.781600 | 14.068050 | 13.654200 | +3.37% |
+
+### SwampSorrowCanopyTree02
+
+| Operation | Min | Median | Mean | Max | W0 median | W1.4 median | Delta vs W0 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M2_SKIN_read | 0.175100 | 0.181600 | 0.196405 | 0.338900 | 0.169000 | 0.170250 | +7.46% |
+| M2_SKIN_parse_and_assemble_memory | 0.031600 | 0.031750 | 0.032415 | 0.042700 | 0.026700 | 0.034100 | +18.91% |
+| manifest_aware_load | 0.409500 | 0.440800 | 0.444120 | 0.525900 | 0.441800 | 0.421750 | -0.23% |
+| BLP_read_parse_decode_all_mips | 26.243000 | 27.290600 | 27.400380 | 29.548300 | 26.224450 | 26.010650 | +4.07% |
+| OBJ_MTL_TGA_export | 37.462700 | 38.891650 | 38.937235 | 40.614500 | 37.479500 | 36.780850 | +3.77% |
+| load_and_export | 38.605700 | 40.078000 | 40.784650 | 45.123500 | 38.298600 | 36.754950 | +4.65% |
+
+Performance accepted for W1 by user. Single-run historical measurements cannot isolate code effects from environmental variation; no historical checkout or repeat required. Rock export maximum 41.3818 ms demonstrates variability. In-memory parsing increased 6.35 and 5.05 microseconds relative to W0; monitor rather than infer causality. No memory or regional throughput measurements added.
+
+### Future benchmark protocol
+
+Use Release, same reference assets and options, warm filesystem cache and minimal competing activity. Execute five independent runs, each with three warmups and twenty measured iterations per operation (100 measured total). Preserve each run's min, median, mean and max; compare arithmetic mean of five run medians and report sample standard deviation of those medians. Record commit, build configuration and environment. Keep historical single-run results labeled as such; the next five-run checkpoint establishes a new repeatability reference.
+
+## W1 exit gate — 2026-12-10
+
+E1: F-008 closed for the current production library and inspector scope, not as a proof of every possible runtime path. The initial inventory contained 400 textual value/error candidates across 41 files, including non-Result accesses. The E1 patch changes 19 source files, removes 67 lvalue error extraction sites and adds three owned-buffer parsing calls. Final archive-overlay inspection confirmed these counts, no obsolete M2Array or ErrorCode.h references, no direct SKIN-to-M2 header includes, centralized filesystem normalization, and no arrow-based consumer accesses (only internal Result delegation). No public API or test count changes in E1. User confirmed both full builds, real-asset regressions, unchanged snapshots and Git checks; all six CLI smoke tests returned zero with corrected inputs. Expected 1,826 tests per configuration, +119 versus M1 and +177 versus M0. CLI logs confirm 191/195 vertices, 316/175 triangles, 1/4 sections and exact native bounding boxes for rock/tree. This is not a fresh local MSVC build or a formal control-flow proof.
+
+E2: Final single-run Release benchmark accepted by user; manifest-aware load within 0.5% of W0, end-to-end +3.37%/+4.65%, in-memory parse +6.35/+5.05 microseconds. Causality and repeatability are unestablished. No optimization changes required. Historical results retained; future checkpoints use five independent runs, three warmups and twenty measured iterations each, mean of run medians and sample standard deviation, retaining individual results. See RegressionBaseline.md.
+
+E3: W1 foundation objectives met. F-015 broader lifetime audit (W3.10), F-016 diagnostics outside W1 scope, F-019/F-020 native format follow-on (W2.4–10), F-022 header validation follow-on (W2.7–10), and F-029 common math follow-on (W3.2) remain open. Other findings retain their existing dispositions. W2 starts with BC relocation, compressed size and BLP classification/ownership, then M2 and SKIN native organization. No new format features or engine integration in this checkpoint.
+
+E4: Complete replacement documentation prepared; user must commit and push on feature/refactor. Exact checkpoint hash and clean synchronized status are not yet established. M2 tag remains reserved for W2 completion.

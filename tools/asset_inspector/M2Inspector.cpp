@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "M2Inspector.h"
 
 #include <array>
@@ -1435,7 +1437,7 @@ namespace wow::tools
             << path.string()
             << "\n\n";
 
-        const auto fileResult =
+        auto fileResult =
             io::BinaryFile::load(path);
 
         if (!fileResult)
@@ -1448,10 +1450,9 @@ namespace wow::tools
             return 1;
         }
 
-        const auto& file = fileResult.value();
-
         const auto containerResult =
-            M2ContainerParser::parse(file.data());
+            M2ContainerParser::parseOwned(
+                std::move(fileResult).value().releaseData());
 
         if (!containerResult)
         {

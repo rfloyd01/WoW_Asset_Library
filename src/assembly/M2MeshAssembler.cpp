@@ -14,7 +14,7 @@ namespace wow::assembly
             const formats::skin::SkinTopology&
             topology)
     {
-        const auto validation =
+        auto validation =
             topology.validateM2VertexReferences(
                 vertices.size());
 
@@ -22,7 +22,7 @@ namespace wow::assembly
         {
             return core::Result<
                 assets::StaticMesh>::failure(
-                    validation.error());
+                    std::move(validation).error());
         }
 
         std::vector<assets::MeshVertex> meshVertices;

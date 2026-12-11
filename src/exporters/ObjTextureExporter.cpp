@@ -408,7 +408,7 @@ namespace wow::exporters
         TextureResult exportTexture(
             const PlannedTexture& texture)
         {
-            const auto file =
+            auto file =
                 io::BinaryFile::load(
                     texture.sourcePath);
 
@@ -416,12 +416,12 @@ namespace wow::exporters
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        file.error(),
+                        std::move(file).error(),
                         texture.fileDataId,
                         "file loading"));
             }
 
-            const auto blp =
+            auto blp =
                 formats::blp::BlpParser::parse(
                     file.value().data());
 
@@ -429,12 +429,12 @@ namespace wow::exporters
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        blp.error(),
+                        std::move(blp).error(),
                         texture.fileDataId,
                         "BLP parsing"));
             }
 
-            const auto image =
+            auto image =
                 formats::blp::BlpDecoder::decodeMipmap(
                     blp.value(),
                     0);
@@ -443,7 +443,7 @@ namespace wow::exporters
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        image.error(),
+                        std::move(image).error(),
                         texture.fileDataId,
                         "BLP decoding"));
             }
@@ -467,7 +467,7 @@ namespace wow::exporters
                     });
             }
 
-            const auto written =
+            auto written =
                 formats::tga::TgaWriter::write(
                     image.value(),
                     texture.outputPath);
@@ -476,7 +476,7 @@ namespace wow::exporters
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        written.error(),
+                        std::move(written).error(),
                         texture.fileDataId,
                         "TGA writing"));
             }
@@ -499,7 +499,7 @@ namespace wow::exporters
             const resources::AssetResourceIndex& index,
             const std::filesystem::path& outputDirectory)
     {
-        const auto plan =
+        auto plan =
             buildExportPlan(
                 mapping,
                 index,
@@ -508,17 +508,17 @@ namespace wow::exporters
         if (!plan)
         {
             return ExportResult::failure(
-                plan.error());
+                std::move(plan).error());
         }
 
-        const auto validation =
+        auto validation =
             validateOutputPaths(
                 plan.value());
 
         if (!validation)
         {
             return ExportResult::failure(
-                validation.error());
+                std::move(validation).error());
         }
 
         ObjTextureExportReport report;

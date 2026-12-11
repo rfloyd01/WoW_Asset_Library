@@ -127,7 +127,7 @@ namespace wow::formats::skin
 
         for (const auto& info : arrays)
         {
-            const auto result = validateArray(
+            auto result = validateArray(
                 info.array,
                 data,
                 info.elementSize,
@@ -136,7 +136,7 @@ namespace wow::formats::skin
             if (!result)
             {
                 return core::Result<SkinHeader>::failure(
-                    result.error());
+                    std::move(result).error());
             }
         }
 

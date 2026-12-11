@@ -15,13 +15,13 @@ namespace wow::formats::m2
             std::span<const std::byte> modelData,
             const io::ArrayDescriptor& descriptor)
         {
-            const auto dataResult =
+            auto dataResult =
                 descriptor.resolve(modelData, 1);
 
             if (!dataResult)
             {
                 return core::Result<std::string>::failure(
-                    dataResult.error());
+                    std::move(dataResult).error());
             }
 
             const auto data = dataResult.value();

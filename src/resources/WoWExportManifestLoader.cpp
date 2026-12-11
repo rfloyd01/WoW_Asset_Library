@@ -255,12 +255,12 @@ namespace wow::resources
                     });
             }
 
-            const auto id = readFileDataId(object);
+            auto id = readFileDataId(object);
 
             if (!id)
             {
                 return ReferenceResult::failure(
-                    id.error());
+                    std::move(id).error());
             }
 
             const auto file = object.find("file");
@@ -404,13 +404,13 @@ namespace wow::resources
                     });
             }
 
-            const auto id =
+            auto id =
                 readFileDataId(document);
 
             if (!id)
             {
                 return ManifestResult::failure(
-                    id.error());
+                    std::move(id).error());
             }
 
             const auto directory =
@@ -498,13 +498,13 @@ namespace wow::resources
             const std::filesystem::path& manifestPath,
             const std::filesystem::path& exportRoot)
     {
-        const auto file =
+        auto file =
             io::BinaryFile::load(manifestPath);
 
         if (!file)
         {
             return ManifestResult::failure(
-                file.error());
+                std::move(file).error());
         }
 
         const auto bytes = file.value().data();

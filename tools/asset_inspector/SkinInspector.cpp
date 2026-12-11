@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "SkinInspector.h"
 
 #include <array>
@@ -542,33 +544,33 @@ namespace wow::tools
                 << m2Path.string()
                 << '\n';
 
-            const auto fileResult =
+            auto fileResult =
                 io::BinaryFile::load(m2Path);
 
             if (!fileResult)
             {
                 return core::Result<void>::failure(
-                    fileResult.error());
+                    std::move(fileResult).error());
             }
 
-            const auto containerResult =
-                formats::m2::M2ContainerParser::parse(
-                    fileResult.value().data());
+            auto containerResult =
+                formats::m2::M2ContainerParser::parseOwned(
+                    std::move(fileResult).value().releaseData());
 
             if (!containerResult)
             {
                 return core::Result<void>::failure(
-                    containerResult.error());
+                    std::move(containerResult).error());
             }
 
-            const auto headerResult =
+            auto headerResult =
                 formats::m2::M2HeaderParser::parse(
                     containerResult.value().modelData());
 
             if (!headerResult)
             {
                 return core::Result<void>::failure(
-                    headerResult.error());
+                    std::move(headerResult).error());
             }
 
             const auto& header = headerResult.value();

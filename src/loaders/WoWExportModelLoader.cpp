@@ -179,7 +179,7 @@ namespace wow::loaders
 
         resources::AssetResourceIndex resourceIndex;
 
-        const auto registration =
+        auto registration =
             resources::WowExportManifestLoader::
             registerResources(
                 manifest.value(),
@@ -187,14 +187,14 @@ namespace wow::loaders
 
         if (!registration)
         {
-            return LoadResult::failure(core::withContext(registration.error(), "Model loading [resource registration]"));
+            return LoadResult::failure(core::withContext(std::move(registration).error(), "Model loading [resource registration]"));
         }
 
         auto m2File = io::BinaryFile::load(m2Path);
 
         if (!m2File)
         {
-            return LoadResult::failure(core::withContext(m2File.error(), "Model loading [M2 file loading]"));
+            return LoadResult::failure(core::withContext(std::move(m2File).error(), "Model loading [M2 file loading]"));
         }
 
         auto container = formats::m2::M2ContainerParser::parseOwned(
@@ -206,13 +206,13 @@ namespace wow::loaders
                 std::move(container).error(), "Model loading [M2 container parsing]"));
         }
 
-        const auto header = formats::m2::M2HeaderParser::parse(
+        auto header = formats::m2::M2HeaderParser::parse(
             container.value().modelData());
 
         if (!header)
         {
             return LoadResult::failure(core::withContext(
-                core::rebaseError(header.error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
+                core::rebaseError(std::move(header).error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
         }
 
         auto primarySkin = selectPrimarySkin(
@@ -224,13 +224,13 @@ namespace wow::loaders
                 std::move(primarySkin).error(), "Model loading [primary SKIN selection]"));
         }
 
-        const auto textures = validateTextureDependencies(
+        auto textures = validateTextureDependencies(
             container.value(), manifest.value());
 
         if (!textures)
         {
             return LoadResult::failure(core::withContext(
-                textures.error(), "Model loading [texture dependency validation]"));
+                std::move(textures).error(), "Model loading [texture dependency validation]"));
         }
 
         auto skinPath = resourceIndex.resolve(primarySkin.value());
@@ -240,11 +240,11 @@ namespace wow::loaders
             return LoadResult::failure(core::withContext(std::move(skinPath).error(), "Model loading [primary SKIN resolution]"));
         }
 
-        const auto skinFile = io::BinaryFile::load(skinPath.value());
+        auto skinFile = io::BinaryFile::load(skinPath.value());
 
         if (!skinFile)
         {
-            return LoadResult::failure(core::withContext(skinFile.error(), "Model loading [SKIN file loading]"));
+            return LoadResult::failure(core::withContext(std::move(skinFile).error(), "Model loading [SKIN file loading]"));
         }
 
         auto resolvedModel =

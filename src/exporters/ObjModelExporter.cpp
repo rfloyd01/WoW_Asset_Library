@@ -401,7 +401,7 @@ namespace wow::exporters
             {
                 std::ostringstream output;
 
-                const auto result =
+                auto result =
                     ObjWriter::write(
                         output,
                         model,
@@ -413,7 +413,7 @@ namespace wow::exporters
                 {
                     return ValidationResult::failure(
                         withContext(
-                            result.error(),
+                            std::move(result).error(),
                             "OBJ serialization preflight"));
                 }
             }
@@ -421,7 +421,7 @@ namespace wow::exporters
             {
                 std::ostringstream output;
 
-                const auto result =
+                auto result =
                     MtlWriter::write(
                         output,
                         mapping);
@@ -430,7 +430,7 @@ namespace wow::exporters
                 {
                     return ValidationResult::failure(
                         withContext(
-                            result.error(),
+                            std::move(result).error(),
                             "MTL serialization preflight"));
                 }
             }
@@ -446,29 +446,29 @@ namespace wow::exporters
             const std::filesystem::path& outputDirectory,
             const ObjModelExportOptions& options)
     {
-        const auto optionValidation =
+        auto optionValidation =
             validateOptions(options);
 
         if (!optionValidation)
         {
             return ExportResult::failure(
                 withContext(
-                    optionValidation.error(),
+                    std::move(optionValidation).error(),
                     "option validation"));
         }
 
-        const auto nativeValidation =
+        auto nativeValidation =
             validateNativeRendering(model);
 
         if (!nativeValidation)
         {
             return ExportResult::failure(
                 withContext(
-                    nativeValidation.error(),
+                    std::move(nativeValidation).error(),
                     "native rendering validation"));
         }
 
-        const auto paths =
+        auto paths =
             preparePackagePaths(
                 outputDirectory,
                 options);
@@ -477,11 +477,11 @@ namespace wow::exporters
         {
             return ExportResult::failure(
                 withContext(
-                    paths.error(),
+                    std::move(paths).error(),
                     "package path preparation"));
         }
 
-        const auto mapping =
+        auto mapping =
             ObjMaterialMapper::map(
                 model.model);
 
@@ -489,11 +489,11 @@ namespace wow::exporters
         {
             return ExportResult::failure(
                 withContext(
-                    mapping.error(),
+                    std::move(mapping).error(),
                     "material mapping"));
         }
 
-        const auto serialization =
+        auto serialization =
             validateSerialization(
                 model.model,
                 mapping.value(),
@@ -503,7 +503,7 @@ namespace wow::exporters
         if (!serialization)
         {
             return ExportResult::failure(
-                serialization.error());
+                std::move(serialization).error());
         }
 
         // Export textures first.
@@ -518,7 +518,7 @@ namespace wow::exporters
         {
             return ExportResult::failure(
                 withContext(
-                    textures.error(),
+                    std::move(textures).error(),
                     "texture export"));
         }
 
@@ -543,7 +543,7 @@ namespace wow::exporters
 
         // Export the material library.
 
-        const auto mtl =
+        auto mtl =
             MtlWriter::write(
                 paths.value().mtlPath,
                 mapping.value());
@@ -552,13 +552,13 @@ namespace wow::exporters
         {
             return ExportResult::failure(
                 withContext(
-                    mtl.error(),
+                    std::move(mtl).error(),
                     "MTL writing"));
         }
 
         // Export the OBJ entry point last.
 
-        const auto obj =
+        auto obj =
             ObjWriter::write(
                 paths.value().objPath,
                 model.model,
@@ -570,7 +570,7 @@ namespace wow::exporters
         {
             return ExportResult::failure(
                 withContext(
-                    obj.error(),
+                    std::move(obj).error(),
                     "OBJ writing"));
         }
 

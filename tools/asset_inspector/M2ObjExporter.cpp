@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "M2ObjExporter.h"
 
 #include <iomanip>
@@ -214,7 +216,7 @@ namespace wow::tools
 
         std::cout << "\nLoading M2...\n";
 
-        const auto m2FileResult =
+        auto m2FileResult =
             io::BinaryFile::load(m2Path);
 
         if (!m2FileResult)
@@ -225,8 +227,8 @@ namespace wow::tools
         }
 
         const auto containerResult =
-            formats::m2::M2ContainerParser::parse(
-                m2FileResult.value().data());
+            formats::m2::M2ContainerParser::parseOwned(
+                std::move(m2FileResult).value().releaseData());
 
         if (!containerResult)
         {

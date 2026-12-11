@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
 
-#include <wow/codecs/bc/BcDecoder.h>
+#include <wow/formats/codecs/BcDecoder.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
 
-namespace wow::codecs::bc
+namespace wow::formats::codecs
 {
     using assets::Rgba8;
 

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <wow/codecs/bc/BcDecoder.h>
+#include <wow/formats/codecs/BcDecoder.h>
 
 #include <array>
 #include <cstddef>
@@ -8,7 +8,7 @@
 #include <limits>
 #include <vector>
 
-namespace wow::codecs::bc
+namespace wow::formats::codecs
 {
     using assets::Image;
     using assets::Rgba8;

@@ -1,11 +1,11 @@
-#include <wow/codecs/bc/BcDecoder.h>
+#include <wow/formats/codecs/BcDecoder.h>
 #include <wow/io/BinaryReader.h>
 
 #include <algorithm>
 #include <limits>
 #include <utility>
 
-namespace wow::codecs::bc
+namespace wow::formats::codecs
 {
     using assets::Image;
     using assets::Rgba8;

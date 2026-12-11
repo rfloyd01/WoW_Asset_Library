@@ -1,5 +1,5 @@
 #include <wow/formats/blp/BlpDecoder.h>
-#include <wow/codecs/bc/BcDecoder.h>
+#include <wow/formats/codecs/BcDecoder.h>
 
 #include <cassert>
 #include <cstdint>
@@ -16,8 +16,8 @@ namespace wow::formats::blp
     using core::ErrorCode;
     using core::Result;
 
-    using codecs::bc::BcDecoder;
-    using codecs::bc::Bc1AlphaMode;
+    using codecs::BcDecoder;
+    using codecs::Bc1AlphaMode;
 
     namespace
     {

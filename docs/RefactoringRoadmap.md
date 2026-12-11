@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 technical exit gates accepted; E4 checkpoint commit/push pending on `feature/refactor`. Historical package evidence below records status at each checkpoint. W2 not started.
+Status: W0 complete; M0 and M1 established. W1 complete at `da8ae09` (user-reported committed and pushed). W2.1 acceptance record prepared; apply after successful local validation. Historical package evidence below records status at each checkpoint.
 
 ## Baseline and milestones
 
@@ -116,7 +116,7 @@ E4: Complete replacement documentation prepared; user must commit and push on fe
 
 ### W2 — Native formats
 
-- [ ] W2.1 — Relocate BC
+- [x] W2.1 — Relocate BC (conditional on local acceptance)
 - [ ] W2.2 — Shared compressed size
 - [ ] W2.3 — BLP classification/ownership
 - [ ] W2.4 — M2 materials
@@ -240,8 +240,15 @@ Exit gate: All gates passed; no obsolete compatibility or prohibited dependencie
 
 ## Implementation protocol
 
-Inspect current source, agree on contract, implement a small change, compile, test, review, commit. Do not proceed with a known regression. Use descriptive commits such as `refactor(core): consolidate error definitions`. Preserve explicit binary validation and native diagnostic information. Update this roadmap and findings register at each checkpoint.
+From W2 onward, deliver each numbered package as one ZIP with analysis, implementation, consumer/CMake migration, tests and conditional replacement documentation. Discuss only significant architectural decisions or intentional behavior changes before implementation. Apply documentation after successful local validation, then commit and proceed. Do not proceed with a known regression. Use descriptive commits such as `refactor(core): consolidate error definitions`. Preserve explicit binary validation and native diagnostic information. Update this roadmap and findings register at each checkpoint.
 
 ## Scope exclusions
 
 No new advanced shader calculations, collision parsing, WMO/ADT, animation, glTF export, Unreal integration or package/install infrastructure in this refactor. Cache eviction and concurrency deferred.
+
+
+## W2.1 — Relocate BC
+
+Acceptance record prepared for application only after successful local validation. BC headers, implementation and two test files move to `formats/codecs/` (under `include/wow/`, `src/` and `tests/` respectively). Namespace becomes `wow::formats::codecs`; no compatibility alias. BLP decoder imports and both CMake source lists migrate. The existing `wow::assets` target, codec algorithms, signatures apart from qualification, diagnostics and test assertions remain unchanged. The supplied source inventory contains no other old-path or old-namespace consumers, including inspector and regression sources. F-025 remains open for W2.2 shared compressed-size calculations.
+
+Expected acceptance: 1,826 tests per configuration, including both real-asset regressions; unchanged committed snapshots and clean Git whitespace checks. No new tests or benchmark required for this relocation. GCC C++20 syntax checks of both affected production translation units passed; full MSVC/runtime validation is the local acceptance gate, not independently executed here. No commit hash assigned.

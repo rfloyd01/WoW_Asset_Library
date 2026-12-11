@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <span>
 
-namespace wow::codecs::bc
+namespace wow::formats::codecs
 {
     inline constexpr std::size_t BcBlockWidth = 4;
     inline constexpr std::size_t BcBlockHeight = 4;

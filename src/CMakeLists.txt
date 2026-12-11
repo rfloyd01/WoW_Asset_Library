@@ -24,7 +24,7 @@
     io/ChunkReader.cpp
     loaders/M2ModelLoader.cpp
     loaders/WowExportModelLoader.cpp
-    codecs/bc/BcDecoder.cpp
+    formats/codecs/BcDecoder.cpp
     formats/blp/BlpParser.cpp
     formats/blp/BlpTexture.cpp
     formats/blp/BlpDecoder.cpp

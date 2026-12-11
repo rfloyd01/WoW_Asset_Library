@@ -1,4 +1,4 @@
-#include "wow/formats/m2/M2LookupParser.h"
+#include "wow/formats/m2/M2Lookup.h"
 
 #include <utility>
 #include "wow/io/ArrayParser.h"

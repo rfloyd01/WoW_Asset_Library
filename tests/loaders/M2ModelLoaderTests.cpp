@@ -1,7 +1,7 @@
-#include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/m2/M2Header.h"
 #include <gtest/gtest.h>
 #include <algorithm>
-#include "wow/formats/m2/M2ContainerParser.h"
+#include "wow/formats/m2/M2Container.h"
 #include "../fixtures/M2ModelFixture.h"
 #include "../fixtures/FilesystemFixture.h"
 

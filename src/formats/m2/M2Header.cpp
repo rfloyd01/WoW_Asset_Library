@@ -1,5 +1,5 @@
 #include "wow/io/ArrayValidation.h"
-#include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/m2/M2Header.h"
 
 #include <array>
 #include <string>
@@ -10,7 +10,8 @@
 #include "wow/io/BinaryReader.h"
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
-#include "wow/formats/m2/M2LookupParser.h"
+#include "wow/formats/m2/M2Lookup.h"
+#include "wow/formats/m2/M2Vertex.h"
 
 namespace wow::formats::m2
 {
@@ -100,7 +101,7 @@ namespace wow::formats::m2
                 ArrayInfo{header.animationLookup, M2LookupRecordSize, "animationLookup"},
                 ArrayInfo{header.bones, 88, "bones"},
                 ArrayInfo{header.keyBoneLookup, M2LookupRecordSize, "keyBoneLookup"},
-                ArrayInfo{header.vertices, 48, "vertices"},
+                ArrayInfo{header.vertices, M2VertexRecordSize, "vertices"},
                 ArrayInfo{header.colors, 40, "colors"},
                 ArrayInfo{header.textures, M2TextureRecordSize, "textures"},
                 ArrayInfo{header.textureWeights, 20, "textureWeights"},

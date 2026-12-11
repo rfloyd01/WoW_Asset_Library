@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/m2/M2Header.h"
 
 namespace wow::formats::m2
 {

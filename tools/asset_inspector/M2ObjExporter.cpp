@@ -10,9 +10,9 @@
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
-#include "wow/formats/m2/M2ContainerParser.h"
-#include "wow/formats/m2/M2HeaderParser.h"
-#include "wow/formats/m2/M2VertexParser.h"
+#include "wow/formats/m2/M2Container.h"
+#include "wow/formats/m2/M2Header.h"
+#include "wow/formats/m2/M2Vertex.h"
 #include "wow/formats/skin/SkinHeaderParser.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
 #include "wow/assembly/M2MeshAssembler.h"

@@ -13,9 +13,9 @@
 #include "wow/io/BinaryFile.h"
 
 #include "wow/formats/m2/M2Container.h"
-#include "wow/formats/m2/M2ContainerParser.h"
+#include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
-#include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/m2/M2Header.h"
 
 #include "wow/loaders/M2ModelLoader.h"
 

@@ -30,10 +30,10 @@
     formats/blp/BlpDecoder.cpp
     formats/tga/TgaWriter.cpp
     formats/m2/M2Container.cpp
-    formats/m2/M2ContainerParser.cpp
+
     io/ArrayDescriptor.cpp
-    formats/m2/M2HeaderParser.cpp
-    formats/m2/M2VertexParser.cpp
+    formats/m2/M2Header.cpp
+    formats/m2/M2Vertex.cpp
     formats/skin/SkinHeaderParser.cpp
     formats/skin/SkinTopology.cpp
     formats/skin/SkinTopologyParser.cpp
@@ -41,7 +41,7 @@
     formats/skin/SkinTextureUnitParser.cpp
     formats/m2/M2Material.cpp
     formats/m2/M2Texture.cpp
-    formats/m2/M2LookupParser.cpp
+    formats/m2/M2Lookup.cpp
     resources/AssetResourceIndex.cpp
     resources/WowExportManifestLoader.cpp
 )

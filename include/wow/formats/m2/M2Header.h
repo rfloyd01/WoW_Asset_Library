@@ -9,6 +9,9 @@
 #include "wow/math/BoundingBox.h"
 #include "wow/io/ArrayDescriptor.h"
 
+#include <span>
+#include "wow/core/Result.h"
+
 namespace wow::formats::m2
 {
     inline constexpr io::FourCC M2HeaderMagic{ "MD20" };
@@ -98,5 +101,13 @@ namespace wow::formats::m2
                 ? M2ExtendedHeaderSize
                 : M2BaseHeaderSize;
         }
+    };
+
+    class M2HeaderParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<M2Header> parse(
+            std::span<const std::byte> modelData);
     };
 }

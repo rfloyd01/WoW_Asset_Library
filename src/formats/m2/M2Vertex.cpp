@@ -1,4 +1,4 @@
-#include "wow/formats/m2/M2VertexParser.h"
+#include "wow/formats/m2/M2Vertex.h"
 
 #include <utility>
 #include "wow/io/ArrayParser.h"

@@ -1,0 +1,227 @@
+﻿{
+    "Runs":  [
+                 {
+                     "Run":  "20261210-231826-d77843be",
+                     "Status":  "LegacyUnverified"
+                 },
+                 {
+                     "Run":  "20261210-234507-5d6394d6",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261210-235747-314858c1",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-000101-360cf508",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-000329-dc6f2a5c",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-002257-7c406e57",
+                     "Status":  "Passed"
+                 }
+             ],
+    "Files":  [
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/rock/textured/textures/201609.tga",
+                      "SHA256":  "CC7D7C567BE47C175E74A130315A2A950BD41E1606579E20C1796A10033603B1"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/rock/textured/desolacerock01.mtl",
+                      "SHA256":  "2710113AB5446D41D330D019D4A08A8A6BC9274B03829192655DF814D2270CC5"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/rock/textured/desolacerock01.obj",
+                      "SHA256":  "B0AD1776DA06ADFDBFD041EA84EB692CA305BEE08FF187A13E4E77FAA3017BFC"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/rock/geometry.obj",
+                      "SHA256":  "3625627E871A292D1C657D6DA830DC71F7A55473CA5AC1F8399B34B210CE5D42"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199042.tga",
+                      "SHA256":  "2D702F22BA392E4BFFF0B97AAF4D9E8C2046FFEA44E5FE84371A1B65ACCCF19B"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199043.tga",
+                      "SHA256":  "25E354F8E388A728CDA59EE9E72A003D3E46DA34585B9BF9589696D8BD58E74C"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199044.tga",
+                      "SHA256":  "CD2C5011D0CECAE995C90F4CF55FDA665BB9BC1087CF5C7E5032993FEE68EEED"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199046.tga",
+                      "SHA256":  "8F1B452C139A60F69F975DAFED7BE74165BB89798811B15308E0FED9976C1273"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199047.tga",
+                      "SHA256":  "C0B1B553A98BA8554195E7A9816807A7E0A124B78C5E89795D68756F776DDBBE"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/textures/199048.tga",
+                      "SHA256":  "98D2AC4F8DB4AE90DE60F098B08C9E21D97123FB15160CEC2E941159B414D296"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/altarofstormsstatue.mtl",
+                      "SHA256":  "E26B7AD88067BF6D61E0F39F4CE9E0E025BB9EA69ABE96A3E77D95E6C1956EB6"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/textured/altarofstormsstatue.obj",
+                      "SHA256":  "F9CE4416E6641908EBEBFAB6F357F4F0C6D2A6E462249C8C7780BA77B8BAAF91"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/statue/geometry.obj",
+                      "SHA256":  "C6B61E4FC385B406F4DF2C939A94FAF9F961E46D24489BB80F7B103334952673"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/textured/textures/190374.tga",
+                      "SHA256":  "49D6D3B2698B99CD90BA3E9588CE445031DB727CE485F13432FC96A80FBE369B"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/textured/textures/190416.tga",
+                      "SHA256":  "3ED409394D89E0F36CD5A8C919784D53BC518A17CA644EB3C2B65992D292F7DE"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/textured/textures/191272.tga",
+                      "SHA256":  "AE7DD7D78B0A8A886508AB6D8EEE1AB07CE768E2ED537378401199D2BD6A5507"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/textured/swampsorrowcanopytree02.mtl",
+                      "SHA256":  "90D5C88221C1E5863EA10B6FF8C09B735B52366DE60DED563766EB2CF1C3A17F"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/textured/swampsorrowcanopytree02.obj",
+                      "SHA256":  "571FE00DAAC3CE5145E6278CF0AA2BDF14FAAA1583D2B8AE32364D66ED003FA8"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/tree/geometry.obj",
+                      "SHA256":  "B6D918D5E755810E14329134A1E4CD49D8DAC429435C595EA781B24E01F1B9DD"
+                  },
+                  {
+                      "Path":  "runs/20261210-231826-d77843be/waterfall/geometry.obj",
+                      "SHA256":  "4834E966ED566EADCECDECCE1F04A0A91241D0CD3949E15EA466AEF8871A1B2F"
+                  },
+                  {
+                      "Path":  "runs/20261210-234507-5d6394d6/Summary.txt",
+                      "SHA256":  "76D6F194AB419967568545A3BD79A868277079FFACE50F9DF313AE035157B3F0"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "D5D41FEBD8D16C610DE25E75BDE8EAFEC4A72E23F2B6F998B72498EF06335A53"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "A6D9DC5575F5753FF1F617F096A38B5574BD385620F237D3B0D4FDDA44218B4A"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "2220A63E40BDCAC82126BE6FE74C34CCF3FFB3D4E065A529497647ADB44AFFA4"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "2E8178EB9B994519EFA45B2F749B42C9944DCD569C3278F9DBF8D4423B0483E6"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "80D2E04BB94AF2F27FF53411ED202D6C6DF10E00BD8A0126CC7F323044B87378"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/BenchmarkSummary.csv",
+                      "SHA256":  "13614F26C6BD5F2AAB1BBEB3F027A9A86782C4008AF1FDF0032586C076D53141"
+                  },
+                  {
+                      "Path":  "runs/20261210-235747-314858c1/Summary.txt",
+                      "SHA256":  "92A69C453B39959A9C43C18D5DB224F2D12DAA54F16E5473CBAA4A650CADA0A0"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "1CA16EF70715DDCDFB3267A1450CBD898680A3AA6C68DEEFAC73C36D9089306D"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "6A3A263BF735C459DDE218ED230225B7AADF2534C95037B2D4ACBE7F6A4B59A2"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "1F8D22C314711BF45E4FD59722CD7AE9EE2168EF955468775A53100A2394B6BC"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "D63D814C1DA9997668CABDB859607F90DB26ACDAAEED993688ACBFA0F1CA5B3F"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "991EC63DDD1836990084230F881F7E9530C1229FEA24F32761F78FCC5CBA978C"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/BenchmarkSummary.csv",
+                      "SHA256":  "16D7DA0FD349DB64A133B13ADFF282C6429F9D6F47B0D5DADFDFC3CCF1682D67"
+                  },
+                  {
+                      "Path":  "runs/20261211-000101-360cf508/Summary.txt",
+                      "SHA256":  "62FF419CE7A37FB486F72D336E974AB0AB7F7C5F0B928F9251B9A9E14D1C658F"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "452DF67A59A0013278E3DA5E81F891D33585BF5CAD7A2A6774F89563DE2B45F4"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "03DC70855FF763B6DFD63786D0537DB92DEF238FCB5F185C52E1BC2CC879318A"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "EFD36D07A49C5C66AB482B50C0144299F67FD6167A4DD658D301283C72FC5DDD"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "2F1499C001E7980C10B4F8CC9FB19061F82EC1128E14C38A853A37E9B07AC88E"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "DD3E3B28DDC6B2526352F121F0CB9A35E20DDBCEDCC137BECB6104D7713C1AB2"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/BenchmarkSummary.csv",
+                      "SHA256":  "343BF28E833D34EB40E479FF2FDD2205E5AA54F623E1A6B82275B6F248128FC6"
+                  },
+                  {
+                      "Path":  "runs/20261211-000329-dc6f2a5c/Summary.txt",
+                      "SHA256":  "6EAF6EE8B88ADB0F078D75FBD7F9AB43C88C41A6D7B79DA392001E7E1B4D6AB5"
+                  },
+                  {
+                      "Path":  "runs/20261211-002257-7c406e57/Summary.txt",
+                      "SHA256":  "688240C2AE0C2DCAE52BC5885BB32F1B37E4458634CC2631456845A761A38A55"
+                  },
+                  {
+                      "Path":  "LatestValidation.txt",
+                      "SHA256":  "CADB8C85E26BDA9BC8C7B5C78F35D76DA3151E8728AB5227F6D7ACD31475F82A"
+                  }
+              ],
+    "CleanupHead":  "fc8d0b5133bb7f7c7f5642a9ebc25835dbb41614",
+    "Note":  "Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.",
+    "CleanupGitStatus":  [
+                             " M docs/ArchitecturalFindings.md",
+                             " M docs/Architecture.md",
+                             " M docs/RefactoringRoadmap.md",
+                             " M docs/RegressionBaseline.md",
+                             " M src/CMakeLists.txt",
+                             " M src/loaders/M2ModelLoader.cpp",
+                             " M tests/loaders/M2ModelLoaderTests.cpp",
+                             " M validation/README.md",
+                             " M validation/RunValidation.ps1",
+                             "?? include/wow/formats/m2/M2NativeData.h",
+                             "?? include/wow/formats/m2/skin/SkinNativeData.h",
+                             "?? src/formats/m2/M2NativeData.cpp",
+                             "?? src/formats/m2/skin/SkinNativeData.cpp",
+                             "?? validation/ClearValidationArtifacts.ps1",
+                             "?? validation/CreateRepositoryArchive.ps1"
+                         ],
+    "Milestone":  "M2",
+    "PreservedAt":  "2026-12-11T00:40:12.9405517-05:00"
+}

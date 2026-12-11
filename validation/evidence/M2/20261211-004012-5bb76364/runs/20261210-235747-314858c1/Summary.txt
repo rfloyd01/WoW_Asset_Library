@@ -1,0 +1,12 @@
+﻿[PASS] Final Git status
+
+=== SUMMARY ===
+Passed: 13
+Expected failures: 0
+Failed: 0
+Intentional skips: 5
+Missing prerequisites: 0
+Duration: 00:00:17.7615844
+Overall automated result: PASS (executed checks only; review skipped and manual checks)
+Log: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\ValidationResults.log
+Artifacts: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\generated\20261210-235747-314858c1

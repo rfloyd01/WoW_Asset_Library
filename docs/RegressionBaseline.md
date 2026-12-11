@@ -249,6 +249,197 @@ W2.2: user reported 1,833 passing tests after refreshing extracted source timest
 
 ## W2.4–W2.5 — M2 materials and textures
 
-Conditional acceptance record: apply after local validation. W1 already migrated both parsers to io::ArrayDescriptor and io::parseArray; retain those implementations. Consolidate each native record and its parser declaration in M2Material.h and M2Texture.h, with corresponding M2Material.cpp and M2Texture.cpp. Retain parser class names, signatures, serialized layouts, validation, diagnostic offsets and filename handling. Migrate loader, inspector, tests and production CMake; remove obsolete parser headers and sources. F-019/F-020 are satisfied for these two parsers; F-024 partially addressed, remaining native families pending. Existing tests retained; expected 1,837 tests per configuration assuming W2.3 accepted. W2.3 acceptance was not explicitly reported at preparation time. No benchmark measurements added.
+Conditional acceptance record: apply after local validation. W1 already migrated both parsers to io::ArrayDescriptor and io::parseArray; retain those implementations. Consolidate each native record and its parser declaration in M2Material.h and M2Texture.h, with corresponding M2Material.cpp and M2Texture.cpp. Retain parser class names, signatures, serialized layouts, validation, diagnostic offsets and filename handling. Migrate loader, inspector, tests and production CMake; remove obsolete parser headers and sources. F-019/F-020 are satisfied for these two parsers; F-024 partially addressed, remaining native families pending. Existing tests retained; expected 1,837 tests per configuration assuming W2.3 accepted. User subsequently confirmed W2.3 and W2.4–5 tests passed. No benchmark measurements added.
 
 Remaining delivery groups: W2.6–8, W2.9–10, W2.11–12. Enhanced regression for W2.6–8 and W2.11–12: all six CLI smoke tests, additional representative assets compared against pre-package outputs, Blender visual checks, and five-run before/after Release benchmarks. Keep committed snapshots unchanged.
+
+
+## W2.6–W2.8 — M2 parsing infrastructure
+
+Conditional acceptance: apply after enhanced local validation. W1 already implemented shared array parsing, header validation, binary math and move-only container ownership with parseOwned; retain those contracts. Consolidate vertex, header and container parser declarations with their native records; combine container implementation and parser in M2Container.cpp. Rename lookup family files to M2Lookup.h/.cpp, retaining parser class names. Header vertex range validation now uses M2VertexRecordSize instead of literal 48. Migrate all supplied consumers and CMake. F-019/F-020/F-022 satisfied for M2 scope; F-024 M2 scope addressed, SKIN remains; F-026 container scope already satisfied by W1, W5.8 remains. F-023 remains open: minimum-range-only checks for unsupported records are not full validation. Existing tests retained; expected 1,837 per configuration. Enhanced gate requires unchanged snapshots, six CLI smoke tests, expanded asset exports and visual comparisons, five before/after benchmark runs. No new measurements or local MSVC results claimed.
+
+
+## W2.6–8 — Actual acceptance evidence
+User confirmed compilation and full unit suites passing (expected 1,837 per configuration). Functional runner: 34 passed, one expected Waterfall textured-export rejection, zero unexpected failures, seven skips (five intentional and two missing reference comparisons), 17.43 seconds. Committed snapshots unchanged. Four models: rock, tree, statue and Waterfall; all primary parsing, assembly and geometry exports passed; first three textured exports passed. Three Waterfall LOD SKIN inspections passed. Waterfall native rendering remains unresolved and native bounds differ; no new feature work. LOD header offset 44 values 240, 448, 671 suggest cumulative vertex bases, not yet verified semantically. Supplementary references established after W2.8, not proof of before/after byte equality. Visual post-package comparison not independently confirmed. Performance accepted for progression, no rerun. Five independent Release runs, 3 warmups and 20 measurements each; mean of run medians and sample SD in ms. All runs retained.
+
+| Asset / operation | Before mean ± SD | After mean ± SD | Change |
+|---|---:|---:|---:|
+| Rock read | 0.168560 ± 0.001917 | 0.170540 ± 0.004898 | +1.17% |
+| Rock parse/assemble | 0.042560 ± 0.001366 | 0.043280 ± 0.001449 | +1.69% |
+| Rock manifest load | 0.410630 ± 0.003598 | 0.415420 ± 0.018145 | +1.17% |
+| Rock BLP | 4.744460 ± 0.163021 | 4.729680 ± 0.184834 | -0.31% |
+| Rock export | 16.338200 ± 5.341473 | 13.537800 ± 0.487457 | -17.14% |
+| Rock load/export | 14.145330 ± 0.585284 | 13.983150 ± 0.339736 | -1.15% |
+| Tree read | 0.171870 ± 0.005259 | 0.168670 ± 0.001875 | -1.86% |
+| Tree parse/assemble | 0.040260 ± 0.004465 | 0.036370 ± 0.005133 | -9.66% |
+| Tree manifest load | 0.429350 ± 0.006125 | 0.430910 ± 0.008005 | +0.36% |
+| Tree BLP | 26.451050 ± 0.608230 | 26.101610 ± 0.537020 | -1.32% |
+| Tree export | 38.445930 ± 1.566663 | 38.138920 ± 1.367215 | -0.80% |
+| Tree load/export | 38.583970 ± 1.231280 | 41.265470 ± 4.035834 | +6.95% |
+
+Rock export baseline run 5 median 25.8477 ms inflated the mean; tree combined operation increased 6.95% with increased variability, without matching isolated load/export slowdown. Cause unverified. No exclusions.
+
+## W2.9–10 — SKIN consolidation
+Conditional acceptance: apply after local validation. Move native SKIN headers, implementations and tests under formats/m2/skin; namespace wow::formats::m2::skin. Consolidate four parser declarations into native record headers and merge topology implementation with parser; retain existing shared array and binary math readers, record sizes, diagnostics, signatures apart from qualification, and all test assertions. No compatibility aliases. F-024 and SKIN scope of F-019/F-020/F-022 addressed upon acceptance. Expected 1,837 tests per configuration. GCC syntax checks passed for changed production and inspector translation units; MSVC and PowerShell runtime validation pending. Validation runner defaults to ignored repository-local references, distinguishes missing prerequisites, logs provenance when supplied, provides optional generated cleanup, raw benchmark runs and summary statistics. Existing CLI topology CSVs remain beside ignored input assets. No new benchmark required for this low-risk package; W2.11–12 enhanced gate remains.
+
+
+## W2.9–10 validation and W2.11–12 implementation
+
+W2.9–10 local validation confirmed 1,837 tests in Debug and Release, 42 passed checks, one expected rejection, zero failures and missing prerequisites, one intentional benchmark skip. W2.11–12 introduces owning M2NativeData and SkinNativeData records and native parsing orchestration used by M2ModelLoader; retains existing partial inspector/export parsing, assembly contract, error context and offsets. Header reuse for manifest-aware loading is preserved. These are supported-record representations, not full native validation. F-006/F-048/F-052 addressed for loader orchestration; W5.3/W7.1 remain; F-062 CLI orchestration remains for W8.10 and F-023 unsupported records remain open. Three additional tests expected, total 1,840 per configuration. GCC syntax checks passed for new parsers and loader; MSVC and runtime validation pending. Apply after acceptance; final W2 review and measured performance documentation still required. Mandatory milestone housekeeping: record validation and individual benchmark evidence, remove validation/generated and latest log using explicit cleanup script, retain references/provenance and committed snapshots, verify Git status before tag.
+
+
+## M2 closeout — 2026-12-11
+
+W2.1–12 implementation and automated correctness accepted: 1,840 tests in each configuration, both real-asset regressions, 47 successful checks, one expected Waterfall textured rejection, no unexpected failures, skips or missing prerequisites. Statue textured and Waterfall geometry hashes match W2.8 references; committed snapshots unchanged. Final CTest run took 99.88 s Debug and 62.45 s Release (267.18 s overall). User reported direct GoogleTest execution in milliseconds for all four binaries. Direct execution is now the default, with optional CTest isolation; final runner verification remains pending. Historical conditional statements describe package delivery, not current acceptance. Final Blender review, housekeeping, consolidated repository audit and milestone commit/tag remain pending.
+
+Mandatory milestone sequence: validate, review and preserve benchmark evidence, clean generated validation outputs and latest log, retain local reference exports/provenance, create verified condensed working-tree archive, independently audit archive, resolve blockers, commit/push/tag. Do not regenerate snapshots or replace references automatically.
+
+### W2.10 to W2.12 performance
+
+Five independent Release runs per phase, three warmups and twenty measured iterations per operation per run. Mean of run medians and sample standard deviation.
+
+| Asset | Operation | Before mean ± SD (ms) | After mean ± SD (ms) | Change |
+|---|---|---:|---:|---:|
+| DesolaceRock01 | M2_SKIN_read | 0.166960 ± 0.004553 | 0.170150 ± 0.003839 | +1.91% |
+| DesolaceRock01 | M2_SKIN_parse_and_assemble_memory | 0.042270 ± 0.000964 | 0.045780 ± 0.001550 | +8.30% |
+| DesolaceRock01 | manifest_aware_load | 0.406060 ± 0.008293 | 0.415870 ± 0.005290 | +2.42% |
+| DesolaceRock01 | BLP_read_parse_decode_all_mips | 4.696630 ± 0.126343 | 4.963170 ± 0.313538 | +5.68% |
+| DesolaceRock01 | OBJ_MTL_TGA_export | 13.080260 ± 0.291934 | 22.375400 ± 12.836275 | +71.06% |
+| DesolaceRock01 | load_and_export | 13.410310 ± 0.327207 | 13.846710 ± 0.214920 | +3.25% |
+| SwampSorrowCanopyTree02 | M2_SKIN_read | 0.167870 ± 0.002817 | 0.172360 ± 0.002007 | +2.67% |
+| SwampSorrowCanopyTree02 | M2_SKIN_parse_and_assemble_memory | 0.032060 ± 0.000311 | 0.036820 ± 0.004914 | +14.85% |
+| SwampSorrowCanopyTree02 | manifest_aware_load | 0.419120 ± 0.013575 | 0.429240 ± 0.004373 | +2.41% |
+| SwampSorrowCanopyTree02 | BLP_read_parse_decode_all_mips | 25.401820 ± 0.336477 | 26.655380 ± 0.320508 | +4.93% |
+| SwampSorrowCanopyTree02 | OBJ_MTL_TGA_export | 36.323860 ± 0.463854 | 38.323980 ± 0.520520 | +5.51% |
+| SwampSorrowCanopyTree02 | load_and_export | 36.869560 ± 0.549584 | 38.659540 ± 0.468699 | +4.85% |
+
+All means increased; rock export +71.06% has high variability (57.37% CV), while combined load/export +3.25%; tree combined +4.85%. Cause not established. Accepted with limitations, no exclusions. Baseline CSV contains summaries only; individual before runs must be preserved locally before cleanup. After raw runs are retained below.
+
+```text
+=== Benchmark run 1 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.171200,0.176050,0.183195,0.231600
+M2_SKIN_parse_and_assemble_memory,0.044600,0.045650,0.046380,0.050200
+manifest_aware_load,0.411900,0.420600,0.420510,0.426500
+BLP_read_parse_decode_all_mips,4.451000,4.670100,4.718325,5.095100
+OBJ_MTL_TGA_export,12.654500,13.195000,13.617145,18.269000
+load_and_export,13.281200,13.931150,14.013475,14.981000
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.166900,0.170850,0.170615,0.175800
+M2_SKIN_parse_and_assemble_memory,0.044800,0.045600,0.046215,0.050000
+manifest_aware_load,0.424000,0.433200,0.434465,0.473600
+BLP_read_parse_decode_all_mips,26.050700,26.620750,26.776015,28.800400
+OBJ_MTL_TGA_export,36.397800,38.091600,38.115105,39.475400
+load_and_export,37.084800,39.056900,39.090125,41.331500
+Exit code: 0
+[PASS] Benchmark run 1 of 5
+
+=== Benchmark run 2 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164900,0.167200,0.169735,0.200500
+M2_SKIN_parse_and_assemble_memory,0.043300,0.043800,0.044445,0.049500
+manifest_aware_load,0.408200,0.413750,0.414250,0.424600
+BLP_read_parse_decode_all_mips,4.624000,4.913050,4.928655,5.420100
+OBJ_MTL_TGA_export,12.692700,28.816050,35.561855,95.831700
+load_and_export,13.095300,13.671600,13.812535,14.626800
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.168100,0.171550,0.173760,0.189800
+M2_SKIN_parse_and_assemble_memory,0.034500,0.034850,0.035010,0.037800
+manifest_aware_load,0.403800,0.428300,0.428375,0.462900
+BLP_read_parse_decode_all_mips,25.966900,26.578950,27.017280,36.171500
+OBJ_MTL_TGA_export,37.024500,38.760450,45.988385,82.584300
+load_and_export,37.020500,39.196450,39.275865,45.623200
+Exit code: 0
+[PASS] Benchmark run 2 of 5
+
+=== Benchmark run 3 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.167500,0.171750,0.174900,0.230900
+M2_SKIN_parse_and_assemble_memory,0.045000,0.045550,0.045770,0.048500
+manifest_aware_load,0.403300,0.417450,0.421790,0.475000
+BLP_read_parse_decode_all_mips,4.683600,5.488000,5.866225,7.449400
+OBJ_MTL_TGA_export,12.921900,13.656650,13.856765,16.272900
+load_and_export,13.151400,13.860750,14.995320,23.828400
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.167100,0.171200,0.174295,0.206400
+M2_SKIN_parse_and_assemble_memory,0.034200,0.034250,0.034495,0.037600
+manifest_aware_load,0.410300,0.422350,0.425550,0.454300
+BLP_read_parse_decode_all_mips,25.884000,26.604200,26.885075,30.621200
+OBJ_MTL_TGA_export,36.378700,38.976300,52.818495,138.960200
+load_and_export,36.673100,38.476400,39.030760,44.314300
+Exit code: 0
+[PASS] Benchmark run 3 of 5
+
+=== Benchmark run 4 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164400,0.166750,0.169490,0.204600
+M2_SKIN_parse_and_assemble_memory,0.044700,0.045750,0.046460,0.051400
+manifest_aware_load,0.402100,0.407700,0.409040,0.422200
+BLP_read_parse_decode_all_mips,4.625100,4.792100,4.823310,5.067400
+OBJ_MTL_TGA_export,13.192800,14.110850,14.193130,15.418000
+load_and_export,13.183800,14.153200,14.127440,15.345000
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.169400,0.172400,0.174230,0.183100
+M2_SKIN_parse_and_assemble_memory,0.034600,0.034850,0.035470,0.045400
+manifest_aware_load,0.408000,0.432750,0.436005,0.536400
+BLP_read_parse_decode_all_mips,25.929800,27.177000,27.236545,28.040800
+OBJ_MTL_TGA_export,36.447000,37.742450,37.783075,39.137600
+load_and_export,37.212900,38.042200,38.210380,40.699700
+Exit code: 0
+[PASS] Benchmark run 4 of 5
+
+=== Benchmark run 5 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.166100,0.169000,0.170910,0.195400
+M2_SKIN_parse_and_assemble_memory,0.047600,0.048150,0.049020,0.055700
+manifest_aware_load,0.407800,0.419850,0.433425,0.663400
+BLP_read_parse_decode_all_mips,4.620300,4.952600,4.963895,5.478500
+OBJ_MTL_TGA_export,13.191300,42.098450,43.970435,98.718900
+load_and_export,13.067600,13.616850,13.673980,15.966200
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.169100,0.175800,0.178225,0.221200
+M2_SKIN_parse_and_assemble_memory,0.034300,0.034550,0.034705,0.036500
+manifest_aware_load,0.405500,0.429600,0.429565,0.462100
+BLP_read_parse_decode_all_mips,25.637500,26.296000,26.770090,32.660600
+OBJ_MTL_TGA_export,36.139700,38.049100,38.302090,44.961300
+load_and_export,37.062200,38.525750,38.555135,40.105400
+Exit code: 0
+[PASS] Benchmark run 5 of 5
+```
+
+
+## M2 final acceptance — 2026-12-11
+
+W2.1–W2.12 accepted for milestone closure. Independent static review of the condensed working-tree archive (base commit fc8d0b5133bb7f7c7f5642a9ebc25835dbb41614) confirmed the native format layout, shared BC sizing, BLP classification/ownership, consolidated M2/SKIN parsers, owning native representations and loader delegation. No obsolete native parser paths or direct native-format dependencies on assembly/loaders/exporters/resources were found. Archive integrity and all 295 listed file hashes verified. Local final direct GoogleTest validation: 1,838 unit + 2 integration tests per configuration, 42 successful checks, one expected Waterfall rejection, zero failures or missing prerequisites, one intentional benchmark skip, 5.575 s. Earlier full validation included benchmarks. Statue and Waterfall reference hashes matched; committed snapshots unchanged; all three LOD inspections passed. Final Blender screenshot reviewed for four models (Waterfall geometry only). Performance accepted with previously documented variability; no new timing claims or reruns.
+
+Housekeeping completed locally. Three five-run benchmark sets preserved. Seven legacy OBJ files listed in the evidence manifest were excluded by the original archive filter; present evidence hashes match. The separate archive-script fix addresses this for future archives; local evidence should remain intact. The condensed archive is not a complete standalone build/evidence bundle. No independent MSVC build or Windows PowerShell execution performed. Existing filename-case mismatches remain F-002/W9.10; empty unregistered RegressionSnapshot.cpp remains CMake hygiene F-071/W9.8. The public parseM2NativeData(container, header) overload requires a header parsed from that same container; document/enforce this contract during subsequent ownership/API work. Unsupported native records, Waterfall rendering and LOD assembly semantics remain deferred. Supplementary reference hashes establish preservation since W2.8, not before W2.6. M2 commit/tag pending user execution; W3 is next, with M3 reserved for W5 completion.

@@ -29,6 +29,8 @@
     formats/blp/BlpTexture.cpp
     formats/blp/BlpDecoder.cpp
     formats/tga/TgaWriter.cpp
+    formats/m2/M2NativeData.cpp
+    formats/m2/skin/SkinNativeData.cpp
     formats/m2/M2Container.cpp
 
     io/ArrayDescriptor.cpp

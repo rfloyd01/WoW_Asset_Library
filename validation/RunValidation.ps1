@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipBuild, [switch]$SkipUnitTests, [switch]$SkipBenchmarks,
-    [switch]$FunctionalOnly, [switch]$BenchmarksOnly, [switch]$CleanGenerated,
+    [switch]$UseCTest, [switch]$ForceConfigure, [switch]$FunctionalOnly, [switch]$BenchmarksOnly, [switch]$CleanGenerated,
     [string]$ExportRoot, [string]$ReferenceExportRoot
 )
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,7 @@ if ($FunctionalOnly -and $BenchmarksOnly) { throw 'Choose only one validation mo
 if ($BenchmarksOnly -and $SkipBenchmarks) { throw 'Conflicting benchmark options.' }
 $repo = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $PSScriptRoot 'ValidationResults.log'
+if ($CleanGenerated) { throw 'Use ClearValidationArtifacts.ps1 -Milestone M<number> after reviewing validation evidence.' }
 $run = Join-Path $PSScriptRoot ('generated/' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 $script:passed = 0; $script:failed = 0; $script:expected = 0; $script:skipped = 0; $script:missing = 0; $script:measurements = @()
 $start = Get-Date
@@ -18,7 +19,8 @@ function Log([string]$Message) { Add-Content -LiteralPath $log -Value $Message -
 function Skip([string]$Name) { $script:skipped++; Log "[SKIP] $Name" }
 function Missing([string]$Name) { $script:missing++; Log "[MISSING PREREQUISITE] $Name" }
 function Check {
-    param([string]$Name,[string]$Program,[string[]]$Arguments,[string]$ExpectedError,[string[]]$RequiredFiles=@())
+    param([string]$Name,[string]$Program,[string[]]$Arguments,[string]$ExpectedError,[string[]]$RequiredFiles=@(),[switch]$GoogleTest)
+    $timer = [Diagnostics.Stopwatch]::StartNew()
     Log "`n=== $Name ==="
     Log ($Program + ' ' + ($Arguments -join ' | '))
     try {
@@ -28,7 +30,7 @@ function Check {
         $null = Get-Command $Program -CommandType Application -ErrorAction Stop
         $lines = @(& $Program @Arguments 2>&1 | ForEach-Object { $_.ToString() })
         $code = $LASTEXITCODE
-        foreach ($line in $lines) { Log $line }
+        if ($lines.Count) { Log ($lines -join "`n") }
         if ($Name -like 'Benchmark run *' -and $code -eq 0) {
             $asset = ''
             foreach ($line in $lines) {
@@ -45,9 +47,14 @@ function Check {
             throw 'Expected specific rejection was not observed.'
         }
         if ($code -ne 0) { throw "Exit code $code" }
+        if ($GoogleTest) {
+            $total = @($lines | Where-Object { $_ -match '^\[==========\]\s+[1-9][0-9]* tests? from .* ran\.' })
+            if (!$total.Count -or !($lines -match '^\[  PASSED  \]\s+[1-9][0-9]* tests?\.')) { throw 'No successful GoogleTest summary found.' }
+            if ($lines -match '^\[  SKIPPED \]\s+[1-9]') { throw 'GoogleTest reported skipped tests.' }
+        }
         foreach ($file in $RequiredFiles) { if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing output: $file" } }
         $script:passed++; Log "[PASS] $Name"
-    } catch { $script:failed++; Log "[FAIL] ${Name}: $_" }
+    } catch { $script:failed++; Log "[FAIL] ${Name}: $_" } finally { Log "Elapsed: $($timer.Elapsed)" }
 }
 function Hashes([string]$Root) {
     $base = (Resolve-Path -LiteralPath $Root).Path
@@ -63,14 +70,6 @@ function ComparePackage([string]$Old,[string]$New) {
 }
 Push-Location $repo
 try {
-    if ($CleanGenerated) {
-        $generated = Join-Path $PSScriptRoot 'generated'
-        if (Test-Path -LiteralPath $generated) {
-            $item = Get-Item -LiteralPath $generated -Force
-            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing to clean a linked generated directory.' }
-            Remove-Item -LiteralPath $generated -Recurse -Force
-        }
-    }
     New-Item -ItemType Directory -Path $run -Force | Out-Null
     if (!$ReferenceExportRoot) { $ReferenceExportRoot = Join-Path $PSScriptRoot 'references' }
     $metadata = Join-Path $ReferenceExportRoot 'baseline.txt'
@@ -84,11 +83,22 @@ try {
     foreach ($preset in @('x64-debug','x64-release')) {
         if ($FunctionalOnly -or $BenchmarksOnly -or $SkipBuild) { Skip "Build $preset" } else {
             $prior = $script:failed
-            Check "Configure $preset" 'cmake' @('--preset',$preset,'-DWOW_BUILD_INTEGRATION_TESTS=ON')
+            $cache = "out/build/$preset/CMakeCache.txt"
+            if ($ForceConfigure -or !(Test-Path -LiteralPath $cache) -or !(Select-String -LiteralPath $cache -Pattern '^WOW_BUILD_INTEGRATION_TESTS:BOOL=ON$' -Quiet)) {
+                Check "Configure $preset" 'cmake' @('--preset',$preset,'-DWOW_BUILD_INTEGRATION_TESTS=ON')
+            } else { Log "Using existing configuration: $preset (build handles CMake regeneration)" }
             if ($script:failed -eq $prior) { Check "Build $preset" 'cmake' @('--build','--preset',$preset,'--parallel') }
             if ($script:failed -ne $prior) { throw 'Build failed; refusing to validate stale binaries.' }
         }
-        if ($FunctionalOnly -or $BenchmarksOnly -or $SkipUnitTests) { Skip "CTest $preset" } else { Check "CTest $preset" 'ctest' @('--preset',$preset,'--output-on-failure','--no-tests=error') }
+        if ($FunctionalOnly -or $BenchmarksOnly -or $SkipUnitTests) { Skip "Tests $preset" }
+        elseif ($UseCTest) { Check "CTest $preset" 'ctest' @('--preset',$preset,'--output-on-failure','--no-tests=error') }
+        else {
+            foreach ($target in @('tests/wow_asset_tests.exe','tests/integration/wow_asset_integration_tests.exe')) {
+                $exe = (Resolve-Path -LiteralPath "out/build/$preset/$target").Path
+                Push-Location (Split-Path -Parent $exe)
+                try { Check "$preset $target" $exe @('--gtest_brief=1','--gtest_filter=*','--gtest_repeat=1','--gtest_also_run_disabled_tests=0') -GoogleTest } finally { Pop-Location }
+            }
+        }
     }
     if (!$BenchmarksOnly) {
         $inspector = (Resolve-Path 'out/build/x64-release/tools/asset_inspector/wow_asset_inspector.exe').Path
@@ -154,7 +164,7 @@ finally {
     Log "`n=== SUMMARY ===`nPassed: $script:passed`nExpected failures: $script:expected`nFailed: $script:failed`nIntentional skips: $script:skipped`nMissing prerequisites: $script:missing`nDuration: $((Get-Date)-$start)"
     if ($script:failed -or $script:missing) { Log 'Overall automated result: FAIL' } else { Log 'Overall automated result: PASS (executed checks only; review skipped and manual checks)' }
     Log "Log: $log`nArtifacts: $run"
-    if (Test-Path -LiteralPath $run) { Get-Content -LiteralPath $log | Select-Object -Last 12 | Set-Content -LiteralPath (Join-Path $run 'Summary.txt') -Encoding UTF8 }
+    if (Test-Path -LiteralPath $run) { Copy-Item -LiteralPath $log -Destination (Join-Path $run 'ValidationResults.txt'); Get-Content -LiteralPath $log | Select-Object -Last 12 | Set-Content -LiteralPath (Join-Path $run 'Summary.txt') -Encoding UTF8 }
     Pop-Location
 }
 if ($script:failed -or $script:missing) { exit 1 }; exit 0

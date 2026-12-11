@@ -9,12 +9,12 @@
 
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
-#include "wow/formats/m2/M2Vertex.h"
+#include "wow/formats/m2/M2NativeData.h"
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/M2Lookup.h"
 
-#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinNativeData.h"
 #include "wow/formats/m2/skin/SkinTopology.h"
 #include "wow/formats/m2/skin/SkinSubmesh.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
@@ -73,108 +73,24 @@ namespace wow::loaders
         const formats::m2::M2Header& header,
         std::span<const std::byte> skinData)
     {
-        const auto modelData = container.modelData();
-
-        // 3. Parse M2 vertices.
-        auto vertexResult =
-            formats::m2::M2VertexParser::parse(
-                modelData,
-                header.vertices);
-
-        if (!vertexResult)
-        {
-            return Result::failure(withContext(core::rebaseError(std::move(vertexResult).error(), container.modelOffset()), "M2 vertex parsing"));
-        }
-
-        // 4. Parse native materials.
-        auto materialResult =
-            formats::m2::M2MaterialParser::parse(
-                modelData,
-                header.materials);
-
-        if (!materialResult)
-        {
-            return Result::failure(withContext(core::rebaseError(std::move(materialResult).error(), container.modelOffset()), "M2 material parsing"));
-        }
-
-        // 5. Parse native textures.
-        auto textureResult =
-            formats::m2::M2TextureParser::parse(
-                modelData,
-                header.textures);
-
-        if (!textureResult)
-        {
-            return Result::failure(withContext(core::rebaseError(std::move(textureResult).error(), container.modelOffset()), "M2 texture parsing"));
-        }
-
-        // 6. Parse the texture lookup table.
-        auto textureLookupResult =
-            formats::m2::M2LookupParser::parse(
-                modelData,
-                header.textureLookup);
-
-        if (!textureLookupResult)
-        {
-            return Result::failure(withContext(core::rebaseError(std::move(textureLookupResult).error(), container.modelOffset()), "M2 texture lookup parsing"));
-        }
-
-        // 7. Parse the SKIN header.
-        auto skinHeaderResult =
-            formats::m2::skin::SkinHeaderParser::parse(
-                skinData);
-
-        if (!skinHeaderResult)
-        {
-            return Result::failure(withContext(std::move(skinHeaderResult).error(), "M2 SKIN header parsing"));
-        }
-
-        const auto& skinHeader = skinHeaderResult.value();
-
-        // 8. Parse SKIN topology.
-        auto topologyResult =
-            formats::m2::skin::SkinTopologyParser::parse(
-                skinData,
-                skinHeader);
-
-        if (!topologyResult)
-        {
-            return Result::failure(withContext(std::move(topologyResult).error(), "M2 SKIN topology parsing"));
-        }
-
-        // 9. Parse SKIN submeshes.
-        auto submeshResult =
-            formats::m2::skin::SkinSubmeshParser::parse(
-                skinData,
-                skinHeader.submeshes);
-
-        if (!submeshResult)
-        {
-            return Result::failure(withContext(std::move(submeshResult).error(), "M2 SKIN submesh parsing"));
-        }
-
-        // 10. Parse SKIN texture units.
-        auto textureUnitResult =
-            formats::m2::skin::SkinTextureUnitParser::parse(
-                skinData,
-                skinHeader.textureUnits);
-
-        if (!textureUnitResult)
-        {
-            return Result::failure(withContext(std::move(textureUnitResult).error(), "M2 SKIN texture unit parsing"));
-        }
+        auto native = formats::m2::parseM2NativeData(container, header);
+        if (!native) return Result::failure(std::move(native).error());
+        auto skin = formats::m2::skin::parseSkinNativeData(skinData);
+        if (!skin) return Result::failure(std::move(skin).error());
+        const auto& m = native.value();
+        const auto& k = skin.value();
 
         // 11. Construct the assembly input.
         const assembly::M2ModelAssemblyInput input
         {
-            header,
-            vertexResult.value(),
-            topologyResult.value(),
-            submeshResult.value(),
-            textureUnitResult.value(),
-            materialResult.value(),
-            textureResult.value(),
-            textureLookupResult.value(),
+            m.header,
+            m.vertices,
+            k.topology,
+            k.submeshes,
+            k.textureUnits,
+            m.materials,
+            m.textures,
+            m.textureLookup,
             container.textureFileIds()
         };
 

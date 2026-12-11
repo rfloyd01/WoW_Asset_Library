@@ -1,3 +1,5 @@
+#include "wow/formats/m2/M2NativeData.h"
+#include "wow/formats/m2/skin/SkinNativeData.h"
 #include "wow/formats/m2/M2Header.h"
 #include <gtest/gtest.h>
 #include <algorithm>
@@ -1017,4 +1019,28 @@ namespace wow::loaders
         EXPECT_EQ(a.error().message, b.error().message);
     }
 
+}
+
+namespace wow::loaders
+{
+    TEST(NativeParsingTests, OwnsSupportedM2Records)
+    {
+        auto container = formats::m2::M2ContainerParser::parseOwned(makeChunkedM2());
+        ASSERT_TRUE(container);
+        auto native = formats::m2::parseM2NativeData(container.value());
+        ASSERT_TRUE(native);
+        EXPECT_EQ(native.value().vertices.size(), 3u);
+        EXPECT_EQ(native.value().materials.size(), native.value().header.materials.count);
+    }
+    TEST(NativeParsingTests, OwnsSupportedSkinRecords)
+    {
+        auto native = formats::m2::skin::parseSkinNativeData(makeSkin());
+        ASSERT_TRUE(native);
+        EXPECT_EQ(native.value().topology.triangleCount(), 1u);
+        EXPECT_EQ(native.value().submeshes.size(), native.value().header.submeshes.count);
+    }
+    TEST(NativeParsingTests, RejectsEmptySkin)
+    {
+        EXPECT_FALSE(formats::m2::skin::parseSkinNativeData({}));
+    }
 }

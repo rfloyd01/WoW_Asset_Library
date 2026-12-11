@@ -192,6 +192,54 @@ W2.2: user reported 1,833 passing tests after refreshing extracted source timest
 
 ## W2.4–W2.5 — M2 materials and textures
 
-Conditional acceptance record: apply after local validation. W1 already migrated both parsers to io::ArrayDescriptor and io::parseArray; retain those implementations. Consolidate each native record and its parser declaration in M2Material.h and M2Texture.h, with corresponding M2Material.cpp and M2Texture.cpp. Retain parser class names, signatures, serialized layouts, validation, diagnostic offsets and filename handling. Migrate loader, inspector, tests and production CMake; remove obsolete parser headers and sources. F-019/F-020 are satisfied for these two parsers; F-024 partially addressed, remaining native families pending. Existing tests retained; expected 1,837 tests per configuration assuming W2.3 accepted. W2.3 acceptance was not explicitly reported at preparation time. No benchmark measurements added.
+Conditional acceptance record: apply after local validation. W1 already migrated both parsers to io::ArrayDescriptor and io::parseArray; retain those implementations. Consolidate each native record and its parser declaration in M2Material.h and M2Texture.h, with corresponding M2Material.cpp and M2Texture.cpp. Retain parser class names, signatures, serialized layouts, validation, diagnostic offsets and filename handling. Migrate loader, inspector, tests and production CMake; remove obsolete parser headers and sources. F-019/F-020 are satisfied for these two parsers; F-024 partially addressed, remaining native families pending. Existing tests retained; expected 1,837 tests per configuration assuming W2.3 accepted. User subsequently confirmed W2.3 and W2.4–5 tests passed. No benchmark measurements added.
 
 Remaining delivery groups: W2.6–8, W2.9–10, W2.11–12. Enhanced regression for W2.6–8 and W2.11–12: all six CLI smoke tests, additional representative assets compared against pre-package outputs, Blender visual checks, and five-run before/after Release benchmarks. Keep committed snapshots unchanged.
+
+
+## W2.6–W2.8 — M2 parsing infrastructure
+
+Conditional acceptance: apply after enhanced local validation. W1 already implemented shared array parsing, header validation, binary math and move-only container ownership with parseOwned; retain those contracts. Consolidate vertex, header and container parser declarations with their native records; combine container implementation and parser in M2Container.cpp. Rename lookup family files to M2Lookup.h/.cpp, retaining parser class names. Header vertex range validation now uses M2VertexRecordSize instead of literal 48. Migrate all supplied consumers and CMake. F-019/F-020/F-022 satisfied for M2 scope; F-024 M2 scope addressed, SKIN remains; F-026 container scope already satisfied by W1, W5.8 remains. F-023 remains open: minimum-range-only checks for unsupported records are not full validation. Existing tests retained; expected 1,837 per configuration. Enhanced gate requires unchanged snapshots, six CLI smoke tests, expanded asset exports and visual comparisons, five before/after benchmark runs. No new measurements or local MSVC results claimed.
+
+
+## W2.6–8 — Actual acceptance evidence
+User confirmed compilation and full unit suites passing (expected 1,837 per configuration). Functional runner: 34 passed, one expected Waterfall textured-export rejection, zero unexpected failures, seven skips (five intentional and two missing reference comparisons), 17.43 seconds. Committed snapshots unchanged. Four models: rock, tree, statue and Waterfall; all primary parsing, assembly and geometry exports passed; first three textured exports passed. Three Waterfall LOD SKIN inspections passed. Waterfall native rendering remains unresolved and native bounds differ; no new feature work. LOD header offset 44 values 240, 448, 671 suggest cumulative vertex bases, not yet verified semantically. Supplementary references established after W2.8, not proof of before/after byte equality. Visual post-package comparison not independently confirmed. Performance accepted for progression, no rerun. Five independent Release runs, 3 warmups and 20 measurements each; mean of run medians and sample SD in ms. All runs retained.
+
+| Asset / operation | Before mean ± SD | After mean ± SD | Change |
+|---|---:|---:|---:|
+| Rock read | 0.168560 ± 0.001917 | 0.170540 ± 0.004898 | +1.17% |
+| Rock parse/assemble | 0.042560 ± 0.001366 | 0.043280 ± 0.001449 | +1.69% |
+| Rock manifest load | 0.410630 ± 0.003598 | 0.415420 ± 0.018145 | +1.17% |
+| Rock BLP | 4.744460 ± 0.163021 | 4.729680 ± 0.184834 | -0.31% |
+| Rock export | 16.338200 ± 5.341473 | 13.537800 ± 0.487457 | -17.14% |
+| Rock load/export | 14.145330 ± 0.585284 | 13.983150 ± 0.339736 | -1.15% |
+| Tree read | 0.171870 ± 0.005259 | 0.168670 ± 0.001875 | -1.86% |
+| Tree parse/assemble | 0.040260 ± 0.004465 | 0.036370 ± 0.005133 | -9.66% |
+| Tree manifest load | 0.429350 ± 0.006125 | 0.430910 ± 0.008005 | +0.36% |
+| Tree BLP | 26.451050 ± 0.608230 | 26.101610 ± 0.537020 | -1.32% |
+| Tree export | 38.445930 ± 1.566663 | 38.138920 ± 1.367215 | -0.80% |
+| Tree load/export | 38.583970 ± 1.231280 | 41.265470 ± 4.035834 | +6.95% |
+
+Rock export baseline run 5 median 25.8477 ms inflated the mean; tree combined operation increased 6.95% with increased variability, without matching isolated load/export slowdown. Cause unverified. No exclusions.
+
+## W2.9–10 — SKIN consolidation
+Conditional acceptance: apply after local validation. Move native SKIN headers, implementations and tests under formats/m2/skin; namespace wow::formats::m2::skin. Consolidate four parser declarations into native record headers and merge topology implementation with parser; retain existing shared array and binary math readers, record sizes, diagnostics, signatures apart from qualification, and all test assertions. No compatibility aliases. F-024 and SKIN scope of F-019/F-020/F-022 addressed upon acceptance. Expected 1,837 tests per configuration. GCC syntax checks passed for changed production and inspector translation units; MSVC and PowerShell runtime validation pending. Validation runner defaults to ignored repository-local references, distinguishes missing prerequisites, logs provenance when supplied, provides optional generated cleanup, raw benchmark runs and summary statistics. Existing CLI topology CSVs remain beside ignored input assets. No new benchmark required for this low-risk package; W2.11–12 enhanced gate remains.
+
+
+## W2.9–10 validation and W2.11–12 implementation
+
+W2.9–10 local validation confirmed 1,837 tests in Debug and Release, 42 passed checks, one expected rejection, zero failures and missing prerequisites, one intentional benchmark skip. W2.11–12 introduces owning M2NativeData and SkinNativeData records and native parsing orchestration used by M2ModelLoader; retains existing partial inspector/export parsing, assembly contract, error context and offsets. Header reuse for manifest-aware loading is preserved. These are supported-record representations, not full native validation. F-006/F-048/F-052 addressed for loader orchestration; W5.3/W7.1 remain; F-062 CLI orchestration remains for W8.10 and F-023 unsupported records remain open. Three additional tests expected, total 1,840 per configuration. GCC syntax checks passed for new parsers and loader; MSVC and runtime validation pending. Apply after acceptance; final W2 review and measured performance documentation still required. Mandatory milestone housekeeping: record validation and individual benchmark evidence, remove validation/generated and latest log using explicit cleanup script, retain references/provenance and committed snapshots, verify Git status before tag.
+
+
+## M2 closeout — 2026-12-11
+
+W2.1–12 implementation and automated correctness accepted: 1,840 tests in each configuration, both real-asset regressions, 47 successful checks, one expected Waterfall textured rejection, no unexpected failures, skips or missing prerequisites. Statue textured and Waterfall geometry hashes match W2.8 references; committed snapshots unchanged. Final CTest run took 99.88 s Debug and 62.45 s Release (267.18 s overall). User reported direct GoogleTest execution in milliseconds for all four binaries. Direct execution is now the default, with optional CTest isolation; final runner verification remains pending. Historical conditional statements describe package delivery, not current acceptance. Final Blender review, housekeeping, consolidated repository audit and milestone commit/tag remain pending.
+
+Mandatory milestone sequence: validate, review and preserve benchmark evidence, clean generated validation outputs and latest log, retain local reference exports/provenance, create verified condensed working-tree archive, independently audit archive, resolve blockers, commit/push/tag. Do not regenerate snapshots or replace references automatically.
+
+
+## M2 final acceptance — 2026-12-11
+
+W2.1–W2.12 accepted for milestone closure. Independent static review of the condensed working-tree archive (base commit fc8d0b5133bb7f7c7f5642a9ebc25835dbb41614) confirmed the native format layout, shared BC sizing, BLP classification/ownership, consolidated M2/SKIN parsers, owning native representations and loader delegation. No obsolete native parser paths or direct native-format dependencies on assembly/loaders/exporters/resources were found. Archive integrity and all 295 listed file hashes verified. Local final direct GoogleTest validation: 1,838 unit + 2 integration tests per configuration, 42 successful checks, one expected Waterfall rejection, zero failures or missing prerequisites, one intentional benchmark skip, 5.575 s. Earlier full validation included benchmarks. Statue and Waterfall reference hashes matched; committed snapshots unchanged; all three LOD inspections passed. Final Blender screenshot reviewed for four models (Waterfall geometry only). Performance accepted with previously documented variability; no new timing claims or reruns.
+
+Housekeeping completed locally. Three five-run benchmark sets preserved. Seven legacy OBJ files listed in the evidence manifest were excluded by the original archive filter; present evidence hashes match. The separate archive-script fix addresses this for future archives; local evidence should remain intact. The condensed archive is not a complete standalone build/evidence bundle. No independent MSVC build or Windows PowerShell execution performed. Existing filename-case mismatches remain F-002/W9.10; empty unregistered RegressionSnapshot.cpp remains CMake hygiene F-071/W9.8. The public parseM2NativeData(container, header) overload requires a header parsed from that same container; document/enforce this contract during subsequent ownership/API work. Unsupported native records, Waterfall rendering and LOD assembly semantics remain deferred. Supplementary reference hashes establish preservation since W2.8, not before W2.6. M2 commit/tag pending user execution; W3 is next, with M3 reserved for W5 completion.

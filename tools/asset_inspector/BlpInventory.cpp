@@ -1,4 +1,5 @@
 #include "BlpInventory.h"
+#include <wow/formats/blp/BlpParser.h>
 
 #include <wow/io/BinaryReader.h>
 #include <wow/io/FourCC.h>
@@ -115,50 +116,12 @@ namespace wow::tools
 
         bool isSupported(const FormatKey& key)
         {
-            if (key.type != 1)
-            {
-                return false;
-            }
-
-            switch (key.encoding)
-            {
-            case 1:
-            {
-                return key.alphaDepth == 0
-                    || key.alphaDepth == 1
-                    || key.alphaDepth == 4
-                    || key.alphaDepth == 8;
-            }
-
-            case 2:
-            {
-                switch (key.alphaEncoding)
-                {
-                case 0:
-                    return key.alphaDepth == 0
-                        || key.alphaDepth == 1;
-
-                case 1:
-                    return key.alphaDepth == 4
-                        || key.alphaDepth == 8;
-
-                case 7:
-                    return key.alphaDepth == 8;
-
-                default:
-                    return false;
-                }
-            }
-
-            case 3:
-            {
-                return key.alphaDepth == 0
-                    || key.alphaDepth == 8;
-            }
-
-            default:
-                return false;
-            }
+            formats::blp::BlpHeader header{};
+            header.type = static_cast<formats::blp::BlpContentType>(key.type);
+            header.encoding = static_cast<formats::blp::BlpEncoding>(key.encoding);
+            header.alphaDepth = key.alphaDepth;
+            header.alphaEncoding = key.alphaEncoding;
+            return static_cast<bool>(formats::blp::BlpParser::classifyFormat(header));
         }
     }
 

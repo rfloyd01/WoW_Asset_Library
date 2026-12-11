@@ -22,7 +22,7 @@ namespace wow::formats::blp
     }
 
     const BlpHeader&
-        BlpTexture::header() const noexcept
+        BlpTexture::header() const & noexcept
     {
         return m_header;
     }
@@ -52,13 +52,13 @@ namespace wow::formats::blp
     }
 
     std::span<const BlpMipmap>
-        BlpTexture::mipmaps() const noexcept
+        BlpTexture::mipmaps() const & noexcept
     {
         return m_mipmaps;
     }
 
     std::span<const std::byte>
-        BlpTexture::data() const noexcept
+        BlpTexture::data() const & noexcept
     {
         return m_data;
     }
@@ -72,7 +72,7 @@ namespace wow::formats::blp
     Result<std::span<const std::byte>>
         BlpTexture::mipmapData(
             std::size_t level
-        ) const
+        ) const &
     {
         using ByteSpan = std::span<const std::byte>;
 

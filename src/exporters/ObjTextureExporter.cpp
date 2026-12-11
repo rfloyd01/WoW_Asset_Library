@@ -421,9 +421,10 @@ namespace wow::exporters
                         "file loading"));
             }
 
+            const auto sourceSize = file.value().size();
             auto blp =
-                formats::blp::BlpParser::parse(
-                    file.value().data());
+                formats::blp::BlpParser::parseOwned(
+                    std::move(file).value().releaseData());
 
             if (!blp)
             {
@@ -487,7 +488,7 @@ namespace wow::exporters
                 texture.outputPath,
                 image.value().width(),
                 image.value().height(),
-                file.value().size(),
+                sourceSize,
                 image.value().dataSize()
                 });
         }

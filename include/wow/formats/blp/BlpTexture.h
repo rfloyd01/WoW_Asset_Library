@@ -29,7 +29,8 @@ namespace wow::formats::blp
     public:
 
         [[nodiscard]]
-        const BlpHeader& header() const noexcept;
+        const BlpHeader& header() const & noexcept;
+        const BlpHeader& header() const && = delete;
 
         [[nodiscard]]
         assets::TextureFormat format() const noexcept;
@@ -45,18 +46,21 @@ namespace wow::formats::blp
 
         [[nodiscard]]
         std::span<const BlpMipmap>
-            mipmaps() const noexcept;
+            mipmaps() const & noexcept;
+        std::span<const BlpMipmap> mipmaps() const && = delete;
 
         [[nodiscard]]
         std::span<const std::byte>
-            data() const noexcept;
+            data() const & noexcept;
+        std::span<const std::byte> data() const && = delete;
 
         [[nodiscard]]
         std::size_t dataSize() const noexcept;
 
         [[nodiscard]]
         core::Result<std::span<const std::byte>>
-            mipmapData(std::size_t level) const;
+            mipmapData(std::size_t level) const &;
+        core::Result<std::span<const std::byte>> mipmapData(std::size_t level) const && = delete;
 
     private:
 

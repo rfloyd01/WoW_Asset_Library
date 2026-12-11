@@ -87,7 +87,7 @@ namespace wow::regression
                 for (const auto& t : expected.textures)
                 {
                     auto bytes = require(io::BinaryFile::load(root/t.relativePath));
-                    auto texture = require(formats::blp::BlpParser::parse(bytes.data()));
+                    auto texture = require(formats::blp::BlpParser::parseOwned(std::move(bytes).releaseData()));
                     for (const auto& mip : texture.mipmaps())
                     {
                         auto image = require(formats::blp::BlpDecoder::decodeMipmap(texture,mip.level));

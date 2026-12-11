@@ -939,4 +939,62 @@ namespace wow::formats::blp
             ErrorCode::InvalidData
         );
     }
+    TEST_F(BlpTextureTests, OwnedOrderedReusesBuffer)
+    {
+        const auto* address = m_data.data();
+        auto result = BlpParser::parseOwned(std::move(m_data));
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().data().data(), address);
+        EXPECT_EQ(result.value().dataSize(), 112u);
+        EXPECT_EQ(result.value().mipmapData(2).value().front(), std::byte{0x33});
+    }
+
+    TEST_F(BlpTextureTests, OwnedUnorderedMatchesBorrowed)
+    {
+        createHeader(8, 8, 2, 8, 7);
+        addMipmap(1, 16, std::byte{0x22});
+        addMipmap(0, 64, std::byte{0x11});
+        auto borrowed = BlpParser::parse(m_data);
+        auto owned = BlpParser::parseOwned(std::move(m_data));
+        ASSERT_TRUE(borrowed);
+        ASSERT_TRUE(owned);
+        EXPECT_TRUE(std::ranges::equal(borrowed.value().data(), owned.value().data()));
+    }
+
+    TEST_F(BlpTextureTests, OwnedInvalidMatchesBorrowedError)
+    {
+        m_data.resize(10);
+        auto borrowed = BlpParser::parse(m_data);
+        auto owned = BlpParser::parseOwned(std::move(m_data));
+        ASSERT_FALSE(borrowed);
+        ASSERT_FALSE(owned);
+        EXPECT_EQ(borrowed.error().code, owned.error().code);
+        EXPECT_EQ(borrowed.error().offset, owned.error().offset);
+    }
+
+    TEST_F(BlpTextureTests, ClassifiesFlagsWithoutPayload)
+    {
+        BlpHeader header{};
+        header.type = BlpContentType::Direct;
+        header.encoding = BlpEncoding::Dxt;
+        header.alphaDepth = 8;
+        header.alphaEncoding = 7;
+        auto result = BlpParser::classifyFormat(header);
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value(), TextureFormat::BC3);
+        header.alphaDepth = 4;
+        EXPECT_FALSE(BlpParser::classifyFormat(header));
+        header.alphaDepth = 8;
+        header.type = BlpContentType::Jpeg;
+        EXPECT_FALSE(BlpParser::classifyFormat(header));
+    }
+
+    template<class T> concept TemporaryBlpData = requires(T&& t) { std::move(t).data(); };
+    template<class T> concept TemporaryBlpHeader = requires(T&& t) { std::move(t).header(); };
+    template<class T> concept TemporaryBlpMips = requires(T&& t) { std::move(t).mipmaps(); };
+    template<class T> concept TemporaryBlpMipData = requires(T&& t) { std::move(t).mipmapData(0); };
+    static_assert(!TemporaryBlpData<BlpTexture>);
+    static_assert(!TemporaryBlpHeader<BlpTexture>);
+    static_assert(!TemporaryBlpMips<BlpTexture>);
+    static_assert(!TemporaryBlpMipData<BlpTexture>);
 }

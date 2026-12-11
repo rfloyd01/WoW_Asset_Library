@@ -28,8 +28,8 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-022 | P2 | Repeated header array validation | W1.7/W2.7–10 | W1.7 validated; W2 follow-on open |
 | F-023 | P2 | Partial native validation guarantees | W2.7–12 | Open |
 | F-024 | P2 | Native parser file cohesion | W2.4–10 | Open |
-| F-025 | P2 | Shared BC size calculations | W2.1–2 | Relocation prepared; size sharing open |
-| F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | Open |
+| F-025 | P2 | Shared BC size calculations | W2.1–2 | Resolved by W2.2 |
+| F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | BLP addressed by W2.3; remaining work open |
 | F-027 | P2 | Vertex attribute validation | W3.2 | Open |
 | F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Open |
 | F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 validated; W3.2 open |
@@ -66,7 +66,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-060 | P2 | Incomplete export packages on failure | W8.8 | Open |
 | F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Open |
 | F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Open |
-| F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Open |
+| F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Support classification shared; presentation follow-on W8.10 |
 | F-064 | P3 | CLI diagnostic formatting | W8.12 | Open |
 | F-065 | P3 | CLI dispatch/argument validation | W8.11 | Open |
 | F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
@@ -185,3 +185,11 @@ E4: Complete replacement documentation prepared; user must commit and push on fe
 Acceptance record prepared for application only after successful local validation. BC headers, implementation and two test files move to `formats/codecs/` (under `include/wow/`, `src/` and `tests/` respectively). Namespace becomes `wow::formats::codecs`; no compatibility alias. BLP decoder imports and both CMake source lists migrate. The existing `wow::assets` target, codec algorithms, signatures apart from qualification, diagnostics and test assertions remain unchanged. The supplied source inventory contains no other old-path or old-namespace consumers, including inspector and regression sources. F-025 remains open for W2.2 shared compressed-size calculations.
 
 Expected acceptance: 1,826 tests per configuration, including both real-asset regressions; unchanged committed snapshots and clean Git whitespace checks. No new tests or benchmark required for this relocation. GCC C++20 syntax checks of both affected production translation units passed; full MSVC/runtime validation is the local acceptance gate, not independently executed here. No commit hash assigned.
+
+## W2.2 — Shared compressed size
+
+W2.1 builds and tests passed in both configurations and changes were committed and pushed (user reported; hash not supplied). W2.2 centralizes BC block dimensions, byte sizes, and checked payload calculation in `formats/codecs/BcLayout.h`. Both BLP parsing and BC decoding consume the shared layout; BLP retains its uint32 size limit and original error mapping, while decoding retains its platform size limit and diagnostics. No pixel algorithms or native records change. F-025 is resolved upon acceptance. Seven new unit tests cover minimum, partial and exact blocks, zero dimensions, unsupported format, caller limit and overflow. Expected acceptance: 1,833 tests in each configuration, both real-asset regressions passing and snapshots unchanged. Apply this record only after validation. No new benchmark measurements recorded; W2 exit benchmark remains required.
+
+## W2.3 — BLP classification/ownership
+
+W2.2: user reported 1,833 passing tests after refreshing extracted source timestamps, and committed and pushed. W2.3 shares encoding support classification between parser and inventory; inventory labels remain presentation policy. `parseOwned` transfers a file vector and compacts ordered validated mipmaps in place; unordered payloads fall back to independent compact allocation. Borrowed parsing and independent texture copies remain supported. Borrowed texture accessors reject temporaries. Export and regression file consumers transfer ownership; inspector inspection retains original bytes for comparison. Native offsets, compact payload offsets, diagnostics and decoded pixels are intended unchanged. Transferred allocation may retain original file capacity. F-026 and F-063 retain later follow-on work. Four runtime tests and four compile-time assertions added; expected 1,837 tests per configuration, two real-asset regressions and unchanged snapshots. Apply only after local acceptance. No new benchmark measurements.

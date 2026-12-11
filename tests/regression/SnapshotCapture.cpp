@@ -159,7 +159,7 @@ TextureSnapshot SnapshotCapture::texture(const fs::path& root,const fs::path& fi
     using namespace formats::blp;
     TextureSnapshot s; s.relativePath= makeRelativePath(root,file); s.fileDataId=id;
     auto bytes=require(io::BinaryFile::load(file),file.string());
-    auto t=require(BlpParser::parse(bytes.data()),file.string());
+    auto t=require(BlpParser::parseOwned(std::move(bytes).releaseData()),file.string());
     const auto& h=t.header();
     s.magic=h.magic.toString(); s.contentType=name(h.type); s.encoding=name(h.encoding);
     s.alphaDepth=h.alphaDepth; s.alphaEncoding=h.alphaEncoding; s.hasMipmaps=h.hasMipmaps;

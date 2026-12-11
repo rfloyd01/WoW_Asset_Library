@@ -20,94 +20,6 @@ namespace wow::formats::blp
     {
         using assets::TextureFormat;
 
-        Result<TextureFormat> determineFormat(
-            const BlpHeader& header
-        )
-        {
-            switch (header.encoding)
-            {
-            case BlpEncoding::Palettized:
-            {
-                switch (header.alphaDepth)
-                {
-                case 0:
-                case 1:
-                case 4:
-                case 8:
-                    return Result<TextureFormat>::success(
-                        TextureFormat::Indexed8
-                    );
-                }
-
-                break;
-            }
-
-            case BlpEncoding::Dxt:
-            {
-                switch (header.alphaEncoding)
-                {
-                case 0:
-                    if (header.alphaDepth == 0 ||
-                        header.alphaDepth == 1)
-                    {
-                        return Result<TextureFormat>::success(
-                            TextureFormat::BC1
-                        );
-                    }
-
-                    break;
-
-                case 1:
-                    if (header.alphaDepth == 4 ||
-                        header.alphaDepth == 8)
-                    {
-                        return Result<TextureFormat>::success(
-                            TextureFormat::BC2
-                        );
-                    }
-
-                    break;
-
-                case 7:
-                    if (header.alphaDepth == 8)
-                    {
-                        return Result<TextureFormat>::success(
-                            TextureFormat::BC3
-                        );
-                    }
-
-                    break;
-                }
-
-                break;
-            }
-
-            case BlpEncoding::Bgra:
-            {
-                if (header.alphaDepth == 0 ||
-                    header.alphaDepth == 8)
-                {
-                    return Result<TextureFormat>::success(
-                        TextureFormat::BGRA8
-                    );
-                }
-
-                break;
-            }
-
-            default:
-                break;
-            }
-
-            return Result<TextureFormat>::failure(
-                Error{
-                    ErrorCode::UnsupportedFormat,
-                    "Unsupported BLP encoding and alpha combination.",
-                    8
-                }
-            );
-        }
-
         Result<std::uint32_t> expectedMipmapSize(
             TextureFormat format,
             std::uint32_t width,
@@ -335,9 +247,110 @@ namespace wow::formats::blp
         );
     }
 
+    Result<assets::TextureFormat> BlpParser::classifyFormat(
+            const BlpHeader& header
+        )
+        {
+            using assets::TextureFormat;
+            if (header.type != BlpContentType::Direct)
+                return Result<TextureFormat>::failure(Error{ErrorCode::UnsupportedFormat, "Unsupported BLP content type.", 4});
+            switch (header.encoding)
+            {
+            case BlpEncoding::Palettized:
+            {
+                switch (header.alphaDepth)
+                {
+                case 0:
+                case 1:
+                case 4:
+                case 8:
+                    return Result<TextureFormat>::success(
+                        TextureFormat::Indexed8
+                    );
+                }
+
+                break;
+            }
+
+            case BlpEncoding::Dxt:
+            {
+                switch (header.alphaEncoding)
+                {
+                case 0:
+                    if (header.alphaDepth == 0 ||
+                        header.alphaDepth == 1)
+                    {
+                        return Result<TextureFormat>::success(
+                            TextureFormat::BC1
+                        );
+                    }
+
+                    break;
+
+                case 1:
+                    if (header.alphaDepth == 4 ||
+                        header.alphaDepth == 8)
+                    {
+                        return Result<TextureFormat>::success(
+                            TextureFormat::BC2
+                        );
+                    }
+
+                    break;
+
+                case 7:
+                    if (header.alphaDepth == 8)
+                    {
+                        return Result<TextureFormat>::success(
+                            TextureFormat::BC3
+                        );
+                    }
+
+                    break;
+                }
+
+                break;
+            }
+
+            case BlpEncoding::Bgra:
+            {
+                if (header.alphaDepth == 0 ||
+                    header.alphaDepth == 8)
+                {
+                    return Result<TextureFormat>::success(
+                        TextureFormat::BGRA8
+                    );
+                }
+
+                break;
+            }
+
+            default:
+                break;
+            }
+
+            return Result<TextureFormat>::failure(
+                Error{
+                    ErrorCode::UnsupportedFormat,
+                    "Unsupported BLP encoding and alpha combination.",
+                    8
+                }
+            );
+        }
+
     Result<BlpTexture> BlpParser::parse(
         std::span<const std::byte> data
     )
+    {
+        return parseImpl(data, nullptr);
+    }
+
+    Result<BlpTexture> BlpParser::parseOwned(std::vector<std::byte> data)
+    {
+        return parseImpl(data, &data);
+    }
+
+    Result<BlpTexture> BlpParser::parseImpl(std::span<const std::byte> data, std::vector<std::byte>* owned)
     {
         // 1. Parse native metadata.
 
@@ -352,7 +365,7 @@ namespace wow::formats::blp
 
         // 2. Determine texture format.
 
-        auto formatResult = determineFormat(header);
+        auto formatResult = classifyFormat(header);
 
         if (!formatResult)
         {
@@ -580,20 +593,28 @@ namespace wow::formats::blp
             );
         }
 
-        payload.resize(totalPayloadSize);
-
-        // 7. Extract the original mipmap bytes.
-
-        for (const auto& mipmap : mipmaps)
+        // In-place compaction is safe for file-ordered, nonoverlapping mips.
+        // Out-of-order files retain the existing independent-copy path.
+        bool ordered = owned != nullptr;
+        for (std::size_t i = 1; i < mipmaps.size(); ++i)
         {
-            const std::size_t sourceOffset =
-                header.mipmapOffsets[mipmap.level];
-
-            std::memcpy(
-                payload.data() + mipmap.offset,
-                data.data() + sourceOffset,
-                mipmap.size
-            );
+            if (header.mipmapOffsets[i] < header.mipmapOffsets[i - 1])
+                ordered = false;
+        }
+        if (ordered)
+        {
+            for (const auto& mipmap : mipmaps)
+                std::memmove(owned->data() + mipmap.offset,
+                    owned->data() + header.mipmapOffsets[mipmap.level], mipmap.size);
+            owned->resize(totalPayloadSize);
+            payload = std::move(*owned);
+        }
+        else
+        {
+            payload.resize(totalPayloadSize);
+            for (const auto& mipmap : mipmaps)
+                std::memcpy(payload.data() + mipmap.offset,
+                    data.data() + header.mipmapOffsets[mipmap.level], mipmap.size);
         }
 
         // 8. Construct the validated texture.

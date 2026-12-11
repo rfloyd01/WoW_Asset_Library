@@ -183,38 +183,6 @@ namespace wow::formats::codecs
             return palette;
         }
 
-        Result<std::size_t> getBlockSize(
-            TextureFormat format
-        )
-        {
-            switch (format)
-            {
-            case TextureFormat::BC1:
-                return Result<std::size_t>::success(
-                    Bc1BlockSize
-                );
-
-            case TextureFormat::BC2:
-                return Result<std::size_t>::success(
-                    Bc2BlockSize
-                );
-
-            case TextureFormat::BC3:
-                return Result<std::size_t>::success(
-                    Bc3BlockSize
-                );
-
-            default:
-                return Result<std::size_t>::failure(
-                    Error{
-                        ErrorCode::UnsupportedFormat,
-                        "Unsupported BC texture format.",
-                        std::nullopt
-                    }
-                );
-            }
-        }
-
         Result<DecodedBlock> decodeBlock(
             std::span<const std::byte> data,
             TextureFormat format,
@@ -410,65 +378,14 @@ namespace wow::formats::codecs
         Bc1AlphaMode alphaMode
     )
     {
-        if (width == 0 || height == 0)
+        auto layout = calculateBcLayout(width, height, format);
+        if (!layout)
         {
-            return Result<Image>::failure(
-                Error{
-                    ErrorCode::InvalidArgument,
-                    "BC image dimensions must be nonzero.",
-                    std::nullopt
-                }
-            );
+            return Result<Image>::failure(std::move(layout).error());
         }
-
-        auto blockSizeResult = getBlockSize(format);
-
-        if (!blockSizeResult)
-        {
-            return Result<Image>::failure(std::move(blockSizeResult).error());
-        }
-
-        const auto blockSize = blockSizeResult.value();
-
+        const auto [blocksX, blocksY, blockSize, expectedSize] = layout.value();
         const std::size_t imageWidth = width;
         const std::size_t imageHeight = height;
-
-        const auto blocksX =
-            imageWidth / BcBlockWidth +
-            (imageWidth % BcBlockWidth != 0);
-
-        const auto blocksY =
-            imageHeight / BcBlockHeight +
-            (imageHeight % BcBlockHeight != 0);
-
-        constexpr auto maxSize =
-            std::numeric_limits<std::size_t>::max();
-
-        if (blocksX > maxSize / blocksY)
-        {
-            return Result<Image>::failure(
-                Error{
-                    ErrorCode::InvalidArgument,
-                    "BC block count exceeds supported size.",
-                    std::nullopt
-                }
-            );
-        }
-
-        const auto blockCount = blocksX * blocksY;
-
-        if (blockCount > maxSize / blockSize)
-        {
-            return Result<Image>::failure(
-                Error{
-                    ErrorCode::InvalidArgument,
-                    "BC payload size exceeds supported size.",
-                    std::nullopt
-                }
-            );
-        }
-
-        const auto expectedSize = blockCount * blockSize;
 
         if (data.size() != expectedSize)
         {

@@ -1,5 +1,6 @@
 #include <wow/formats/blp/BlpParser.h>
 #include <wow/io/BinaryReader.h>
+#include <wow/formats/codecs/BcLayout.h>
 
 #include <algorithm>
 #include <bit>
@@ -139,20 +140,13 @@ namespace wow::formats::blp
             case TextureFormat::BC2:
             case TextureFormat::BC3:
             {
-                const std::uint64_t blocksX = (w + 3) / 4;
-                const std::uint64_t blocksY = (h + 3) / 4;
-
-                const std::uint64_t blockSize =
-                    format == TextureFormat::BC1 ? 8 : 16;
-
-                const auto blockCount = blocksX * blocksY;
-
-                if (blockCount > maxSize / blockSize)
+                const auto layout = codecs::calculateBcLayout(
+                    width, height, format, static_cast<std::size_t>(maxSize));
+                if (!layout)
                 {
                     return overflowError();
                 }
-
-                size = blockCount * blockSize;
+                size = layout.value().payloadSize;
 
                 break;
             }

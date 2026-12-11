@@ -63,6 +63,7 @@ add_executable(wow_asset_tests
     io/ChunkReaderTests.cpp
     loaders/M2ModelLoaderTests.cpp
     loaders/WowExportModelLoaderTests.cpp
+    formats/codecs/BcLayoutTests.cpp
     formats/codecs/BcDecoderTests.cpp
     formats/codecs/BcImageDecoderTests.cpp
     formats/blp/BlpParserTests.cpp

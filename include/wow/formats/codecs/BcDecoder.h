@@ -1,5 +1,6 @@
 #pragma once
 
+#include <wow/formats/codecs/BcLayout.h>
 #include <wow/assets/Image.h>
 #include <wow/assets/Rgba8.h>
 #include <wow/assets/TextureFormat.h>
@@ -12,16 +13,6 @@
 
 namespace wow::formats::codecs
 {
-    inline constexpr std::size_t BcBlockWidth = 4;
-    inline constexpr std::size_t BcBlockHeight = 4;
-
-    inline constexpr std::size_t BcBlockPixelCount =
-        BcBlockWidth * BcBlockHeight;
-
-    inline constexpr std::size_t Bc1BlockSize = 8;
-    inline constexpr std::size_t Bc2BlockSize = 16;
-    inline constexpr std::size_t Bc3BlockSize = 16;
-
     using DecodedBlock =
         std::array<assets::Rgba8, BcBlockPixelCount>;
 

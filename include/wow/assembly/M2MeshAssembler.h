@@ -6,7 +6,7 @@
 #include "wow/assets/StaticMesh.h"
 
 #include "wow/formats/m2/M2Vertex.h"
-#include "wow/formats/skin/SkinTopology.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
 
 namespace wow::assembly
 {
@@ -18,7 +18,7 @@ namespace wow::assembly
             std::span<const formats::m2::M2Vertex>
             vertices,
 
-            const formats::skin::SkinTopology&
+            const formats::m2::skin::SkinTopology&
             topology);
     };
 }

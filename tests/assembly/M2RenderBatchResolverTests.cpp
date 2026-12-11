@@ -14,7 +14,7 @@
 
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
-#include "wow/formats/skin/SkinTextureUnit.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 
 #include "wow/assembly/M2MaterialResolver.h"
 #include "wow/assembly/M2TextureResolver.h"
@@ -50,14 +50,14 @@ namespace wow::assembly
                 fileDataId);
         }
 
-        formats::skin::SkinTextureUnit makeUnit(
+        formats::m2::skin::SkinTextureUnit makeUnit(
             std::uint16_t sectionIndex = 0,
             std::uint16_t materialIndex = 0,
             std::uint16_t textureComboIndex = 0,
             std::uint16_t shaderId = 0,
             std::uint16_t textureCount = 1)
         {
-            formats::skin::SkinTextureUnit unit;
+            formats::m2::skin::SkinTextureUnit unit;
 
             unit.skinSectionIndex = sectionIndex;
             unit.materialIndex = materialIndex;
@@ -94,7 +94,7 @@ namespace wow::assembly
             };
 
             core::Result<ResolvedM2RenderBatch> resolve(
-                const formats::skin::SkinTextureUnit& unit,
+                const formats::m2::skin::SkinTextureUnit& unit,
                 std::size_t batchIndex = 0) const
             {
                 return M2RenderBatchResolver::resolve(
@@ -109,7 +109,7 @@ namespace wow::assembly
             core::Result<std::vector<ResolvedM2RenderBatch>>
                 resolveAll(
                     std::span<
-                    const formats::skin::SkinTextureUnit>
+                    const formats::m2::skin::SkinTextureUnit>
                     units) const
             {
                 return M2RenderBatchResolver::resolveAll(

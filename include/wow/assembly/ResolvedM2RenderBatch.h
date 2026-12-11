@@ -27,7 +27,7 @@ namespace wow::assembly
         M2TextureBindingResolution textureResolution{};
 
         [[nodiscard]]
-        const formats::skin::SkinTextureUnit&
+        const formats::m2::skin::SkinTextureUnit&
             nativeTextureUnit() const noexcept
         {
             return textureResolution.nativeTextureUnit;

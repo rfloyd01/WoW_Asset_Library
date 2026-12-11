@@ -8,7 +8,7 @@
 
 #include "wow/core/Error.h"
 #include "wow/assembly/M2MeshAssembler.h"
-#include "wow/formats/skin/SkinTopologyParser.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
 
 namespace wow::assembly
 {
@@ -16,11 +16,11 @@ namespace wow::assembly
     {
         using formats::m2::M2Vertex;
 
-        using formats::skin::SkinHeader;
-        using formats::skin::SkinTopology;
-        using formats::skin::SkinTopologyParser;
-        using formats::skin::SkinHeaderSize;
-        using formats::skin::SkinHeaderMagic;
+        using formats::m2::skin::SkinHeader;
+        using formats::m2::skin::SkinTopology;
+        using formats::m2::skin::SkinTopologyParser;
+        using formats::m2::skin::SkinHeaderSize;
+        using formats::m2::skin::SkinHeaderMagic;
 
         void appendUint16(
             std::vector<std::byte>& data,

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipBuild, [switch]$SkipUnitTests, [switch]$SkipBenchmarks,
-    [switch]$FunctionalOnly, [switch]$BenchmarksOnly,
+    [switch]$FunctionalOnly, [switch]$BenchmarksOnly, [switch]$CleanGenerated,
     [string]$ExportRoot, [string]$ReferenceExportRoot
 )
 $ErrorActionPreference = 'Stop'
@@ -11,11 +11,12 @@ if ($BenchmarksOnly -and $SkipBenchmarks) { throw 'Conflicting benchmark options
 $repo = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $PSScriptRoot 'ValidationResults.log'
 $run = Join-Path $PSScriptRoot ('generated/' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
-$script:passed = 0; $script:failed = 0; $script:expected = 0; $script:skipped = 0
+$script:passed = 0; $script:failed = 0; $script:expected = 0; $script:skipped = 0; $script:missing = 0; $script:measurements = @()
 $start = Get-Date
 Set-Content -LiteralPath $log -Value 'WoWAssetLibrary validation' -Encoding UTF8
 function Log([string]$Message) { Add-Content -LiteralPath $log -Value $Message -Encoding UTF8; Write-Host $Message }
 function Skip([string]$Name) { $script:skipped++; Log "[SKIP] $Name" }
+function Missing([string]$Name) { $script:missing++; Log "[MISSING PREREQUISITE] $Name" }
 function Check {
     param([string]$Name,[string]$Program,[string[]]$Arguments,[string]$ExpectedError,[string[]]$RequiredFiles=@())
     Log "`n=== $Name ==="
@@ -24,9 +25,20 @@ function Check {
         # Native stderr is captured as data, not a terminating PowerShell error.
         $ErrorActionPreference = 'Continue'
         $PSNativeCommandUseErrorActionPreference = $false
+        $null = Get-Command $Program -CommandType Application -ErrorAction Stop
         $lines = @(& $Program @Arguments 2>&1 | ForEach-Object { $_.ToString() })
         $code = $LASTEXITCODE
         foreach ($line in $lines) { Log $line }
+        if ($Name -like 'Benchmark run *' -and $code -eq 0) {
+            $asset = ''
+            foreach ($line in $lines) {
+                if ($line -match '^Asset: (.+)$') { $asset = $Matches[1] }
+                elseif ($line -match '^([A-Za-z0-9_]+),[^,]+,([0-9.eE+-]+),[^,]+,[^,]+$') {
+                    $script:measurements += [pscustomobject]@{Asset=$asset; Operation=$Matches[1]; Median=[double]::Parse($Matches[2],[Globalization.CultureInfo]::InvariantCulture)}
+                }
+            }
+            $lines | Set-Content -LiteralPath (Join-Path $run ($Name.Replace(' ','-')+'.csv')) -Encoding UTF8
+        }
         Log "Exit code: $code"
         if ($ExpectedError) {
             if ($code -ne 0 -and ($lines -join "`n").Contains($ExpectedError)) { $script:expected++; Log "[EXPECTED FAILURE] $Name"; return }
@@ -42,7 +54,7 @@ function Hashes([string]$Root) {
     Get-ChildItem -LiteralPath $base -Recurse -File | Where-Object { $_.Extension -in '.obj','.mtl','.tga' } | ForEach-Object { $_.FullName.Substring($base.Length+1) + ' ' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } | Sort-Object
 }
 function ComparePackage([string]$Old,[string]$New) {
-    if (!(Test-Path -LiteralPath $Old) -or !(Test-Path -LiteralPath $New)) { Skip "Hash comparison: $Old / $New (missing reference or output)"; return }
+    if (!(Test-Path -LiteralPath $Old) -or !(Test-Path -LiteralPath $New)) { Missing "Hash comparison: $Old / $New (missing reference or output)"; return }
     $a = @(Hashes $Old); $b = @(Hashes $New)
     if (!$a.Count -or !$b.Count) { $script:failed++; Log '[FAIL] Empty export package'; return }
     $diff = @(Compare-Object $a $b)
@@ -51,7 +63,18 @@ function ComparePackage([string]$Old,[string]$New) {
 }
 Push-Location $repo
 try {
+    if ($CleanGenerated) {
+        $generated = Join-Path $PSScriptRoot 'generated'
+        if (Test-Path -LiteralPath $generated) {
+            $item = Get-Item -LiteralPath $generated -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing to clean a linked generated directory.' }
+            Remove-Item -LiteralPath $generated -Recurse -Force
+        }
+    }
     New-Item -ItemType Directory -Path $run -Force | Out-Null
+    if (!$ReferenceExportRoot) { $ReferenceExportRoot = Join-Path $PSScriptRoot 'references' }
+    $metadata = Join-Path $ReferenceExportRoot 'baseline.txt'
+    if (Test-Path -LiteralPath $metadata) { Log (Get-Content -LiteralPath $metadata -Raw) } else { Log 'Reference provenance not recorded; see README.' }
     if (!$ExportRoot) { $ExportRoot = Join-Path $repo 'resources/models/wow.export' }
     $ExportRoot = (Resolve-Path -LiteralPath $ExportRoot).Path
     Log "Started: $start`nRepository: $repo`nExport root: $ExportRoot`nArtifacts: $run"
@@ -100,13 +123,26 @@ try {
             $old = Join-Path $ReferenceExportRoot 'waterfall_geometry.obj'; $new = Join-Path $run 'waterfall/geometry.obj'
             if ((Test-Path -LiteralPath $old) -and (Test-Path -LiteralPath $new)) {
                 if ((Get-FileHash -LiteralPath $old).Hash -eq (Get-FileHash -LiteralPath $new).Hash) { $script:passed++; Log '[PASS] Waterfall geometry hash matches' } else { $script:failed++; Log '[FAIL] Waterfall geometry hash differs; review' }
-            } else { Skip 'Waterfall hash comparison (missing reference or output)' }
+            } else { Missing 'Waterfall hash comparison (missing reference or output)' }
         } else { Skip 'Reference export hashes (no reference root supplied)' }
         Log 'MANUAL REVIEW REQUIRED: compare native inspection records and Blender visuals against baseline.'
     } else { Skip 'Functional inspections and exports' }
     if ($FunctionalOnly -or $SkipBenchmarks) { Skip 'Benchmarks' } else {
         $bench = (Resolve-Path 'out/build/x64-release/tests/regression/wow_regression_benchmark.exe').Path
         foreach ($i in 1..5) { Check "Benchmark run $i of 5" $bench @($ExportRoot,(Join-Path $repo 'tests/regression/baselines')) }
+    }
+    if (!$FunctionalOnly -and !$SkipBenchmarks) {
+        $groups = @($script:measurements | Group-Object Asset,Operation)
+        if ($groups.Count -ne 12) { throw 'Expected 12 benchmark asset/operation groups.' }
+        $summary = foreach ($group in $groups) {
+            if ($group.Count -ne 5) { throw "Expected five medians for $($group.Name)" }
+            $mean = ($group.Group.Median | Measure-Object -Average).Average
+            $sum = 0.0
+            foreach ($m in $group.Group.Median) { $sum += [math]::Pow($m-$mean,2) }
+            [pscustomobject]@{Asset=$group.Group[0].Asset;Operation=$group.Group[0].Operation;MeanMedianMs=$mean;SampleStdDevMs=[math]::Sqrt($sum/4)}
+        }
+        $summary | Export-Csv -LiteralPath (Join-Path $run 'BenchmarkSummary.csv') -NoTypeInformation
+        Log ($summary | Format-Table -AutoSize | Out-String)
     }
     Check 'Unstaged whitespace' 'git' @('diff','--check')
     Check 'Staged whitespace' 'git' @('diff','--cached','--check')
@@ -115,9 +151,10 @@ try {
     Check 'Final Git status' 'git' @('status','--short')
 } catch { $script:failed++; Log "[FAIL] Validation aborted: $_" }
 finally {
-    Log "`n=== SUMMARY ===`nPassed: $script:passed`nExpected failures: $script:expected`nFailed: $script:failed`nSkipped: $script:skipped`nDuration: $((Get-Date)-$start)"
-    if ($script:failed) { Log 'Overall automated result: FAIL' } else { Log 'Overall automated result: PASS (executed checks only; review skipped and manual checks)' }
+    Log "`n=== SUMMARY ===`nPassed: $script:passed`nExpected failures: $script:expected`nFailed: $script:failed`nIntentional skips: $script:skipped`nMissing prerequisites: $script:missing`nDuration: $((Get-Date)-$start)"
+    if ($script:failed -or $script:missing) { Log 'Overall automated result: FAIL' } else { Log 'Overall automated result: PASS (executed checks only; review skipped and manual checks)' }
     Log "Log: $log`nArtifacts: $run"
+    if (Test-Path -LiteralPath $run) { Get-Content -LiteralPath $log | Select-Object -Last 12 | Set-Content -LiteralPath (Join-Path $run 'Summary.txt') -Encoding UTF8 }
     Pop-Location
 }
-if ($script:failed) { exit 1 }; exit 0
+if ($script:failed -or $script:missing) { exit 1 }; exit 0

@@ -16,16 +16,12 @@
 #include "wow/io/ArrayDescriptor.h"
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
-#include "wow/formats/skin/SkinHeader.h"
-#include "wow/formats/skin/SkinHeaderParser.h"
-#include "wow/formats/skin/SkinTopology.h"
-#include "wow/formats/skin/SkinTopologyParser.h"
-#include "wow/formats/skin/SkinSubmesh.h"
-#include "wow/formats/skin/SkinSubmeshParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
-#include "wow/formats/skin/SkinTextureUnit.h"
-#include "wow/formats/skin/SkinTextureUnitParser.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 #include "wow/assembly/M2ShaderResolver.h"
 #include "wow/assembly/M2ShaderNames.h"
 #include "wow/assembly/M2VertexCoordinateResolver.h"
@@ -38,7 +34,7 @@ namespace wow::tools
     namespace
     {
         using wow::io::ArrayDescriptor;
-        using namespace formats::skin;
+        using namespace formats::m2::skin;
 
         void printError(const core::Error& error)
         {
@@ -602,7 +598,7 @@ namespace wow::tools
         }
 
         void printSubmeshInfo(
-            std::span<const formats::skin::SkinSubmesh> submeshes)
+            std::span<const formats::m2::skin::SkinSubmesh> submeshes)
         {
             std::cout
                 << "\n========================================\n"
@@ -679,7 +675,7 @@ namespace wow::tools
         }
 
         void printTextureUnitInfo(
-            std::span<const formats::skin::SkinTextureUnit> units)
+            std::span<const formats::m2::skin::SkinTextureUnit> units)
         {
             std::cout
                 << "\n========================================\n"
@@ -764,8 +760,8 @@ namespace wow::tools
         }
 
         void printRenderingRelationships(
-            std::span<const formats::skin::SkinSubmesh> submeshes,
-            std::span<const formats::skin::SkinTextureUnit> units)
+            std::span<const formats::m2::skin::SkinSubmesh> submeshes,
+            std::span<const formats::m2::skin::SkinTextureUnit> units)
         {
             std::cout
                 << "\n========================================\n"
@@ -1112,7 +1108,7 @@ namespace wow::tools
         }
 
         void printResolvedShaderInfo(
-            std::span<const formats::skin::SkinTextureUnit> textureUnits)
+            std::span<const formats::m2::skin::SkinTextureUnit> textureUnits)
         {
             std::cout << "\nResolved Shader Information\n";
             std::cout << "---------------------------\n";
@@ -1536,7 +1532,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto submeshResult =
-            formats::skin::SkinSubmeshParser::parse(
+            formats::m2::skin::SkinSubmeshParser::parse(
                 file.data(),
                 header.submeshes);
 
@@ -1562,7 +1558,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto textureUnitResult =
-            formats::skin::SkinTextureUnitParser::parse(
+            formats::m2::skin::SkinTextureUnitParser::parse(
                 file.data(),
                 header.textureUnits);
 

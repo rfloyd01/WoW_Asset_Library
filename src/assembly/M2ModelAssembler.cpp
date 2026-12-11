@@ -211,7 +211,7 @@ namespace wow::assembly
 
                 input.header,
 
-                std::vector<formats::skin::SkinSubmesh>(
+                std::vector<formats::m2::skin::SkinSubmesh>(
                     input.submeshes.begin(),
                     input.submeshes.end()),
 

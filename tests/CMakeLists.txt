@@ -73,10 +73,10 @@ add_executable(wow_asset_tests
     formats/m2/M2ContainerParserTests.cpp
     formats/m2/M2HeaderParserTests.cpp
     formats/m2/M2VertexParserTests.cpp
-    formats/skin/SkinHeaderParserTests.cpp
-    formats/skin/SkinTopologyParserTests.cpp
-    formats/skin/SkinSubmeshParserTests.cpp
-    formats/skin/SkinTextureUnitParserTests.cpp
+    formats/m2/skin/SkinHeaderParserTests.cpp
+    formats/m2/skin/SkinTopologyParserTests.cpp
+    formats/m2/skin/SkinSubmeshParserTests.cpp
+    formats/m2/skin/SkinTextureUnitParserTests.cpp
     formats/m2/M2MaterialParserTests.cpp
     formats/m2/M2TextureParserTests.cpp
     formats/m2/M2LookupParserTests.cpp

@@ -6,7 +6,7 @@
 #include "wow/core/Result.h"
 #include "wow/assets/MeshSection.h"
 #include "wow/assets/StaticMesh.h"
-#include "wow/formats/skin/SkinSubmesh.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
 
 namespace wow::assembly
 {
@@ -18,7 +18,7 @@ namespace wow::assembly
             std::vector<assets::MeshSection>>
             assemble(
                 const assets::StaticMesh& mesh,
-                std::span<const formats::skin::SkinSubmesh>
+                std::span<const formats::m2::skin::SkinSubmesh>
                 submeshes);
     };
 }

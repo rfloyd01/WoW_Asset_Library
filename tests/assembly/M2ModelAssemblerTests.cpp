@@ -21,11 +21,10 @@
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
 
-#include "wow/formats/skin/SkinHeader.h"
-#include "wow/formats/skin/SkinTopology.h"
-#include "wow/formats/skin/SkinTopologyParser.h"
-#include "wow/formats/skin/SkinSubmesh.h"
-#include "wow/formats/skin/SkinTextureUnit.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 
 #include "wow/assembly/M2ModelAssemblyInput.h"
 #include "wow/assembly/M2ModelAssembler.h"
@@ -47,16 +46,16 @@ namespace wow::assembly
                     (value >> 8) & 0xFF));
         }
 
-        core::Result<formats::skin::SkinTopology>
+        core::Result<formats::m2::skin::SkinTopology>
             makeTopology(
                 std::span<const std::uint16_t> lookup,
                 std::span<const std::uint16_t> indices)
         {
-            formats::skin::SkinHeader header;
+            formats::m2::skin::SkinHeader header;
 
             // Reserve space for the native SKIN header.
             std::vector<std::byte> data(
-                formats::skin::SkinHeaderSize);
+                formats::m2::skin::SkinHeaderSize);
 
             header.vertexLookup.count =
                 static_cast<std::uint32_t>(
@@ -84,12 +83,12 @@ namespace wow::assembly
                 appendUInt16(data, index);
             }
 
-            return formats::skin::SkinTopologyParser::parse(
+            return formats::m2::skin::SkinTopologyParser::parse(
                 data,
                 header);
         }
 
-        core::Result<formats::skin::SkinTopology>
+        core::Result<formats::m2::skin::SkinTopology>
             makeDefaultTopology()
         {
             constexpr std::array<std::uint16_t, 4>
@@ -108,11 +107,11 @@ namespace wow::assembly
             return makeTopology(lookup, indices);
         }
 
-        formats::skin::SkinSubmesh makeSubmesh(
+        formats::m2::skin::SkinSubmesh makeSubmesh(
             std::uint16_t firstIndex,
             std::uint16_t indexCount)
         {
-            formats::skin::SkinSubmesh submesh;
+            formats::m2::skin::SkinSubmesh submesh;
 
             submesh.vertexStart = 0;
             submesh.vertexCount = 4;
@@ -123,12 +122,12 @@ namespace wow::assembly
             return submesh;
         }
 
-        formats::skin::SkinTextureUnit makeTextureUnit(
+        formats::m2::skin::SkinTextureUnit makeTextureUnit(
             std::uint16_t sectionIndex,
             std::uint16_t materialIndex,
             std::uint16_t shaderId)
         {
-            formats::skin::SkinTextureUnit unit;
+            formats::m2::skin::SkinTextureUnit unit;
 
             unit.skinSectionIndex = sectionIndex;
             unit.materialIndex = materialIndex;
@@ -147,10 +146,10 @@ namespace wow::assembly
             std::vector<formats::m2::M2Vertex>
                 vertices;
 
-            std::vector<formats::skin::SkinSubmesh>
+            std::vector<formats::m2::skin::SkinSubmesh>
                 submeshes;
 
-            std::vector<formats::skin::SkinTextureUnit>
+            std::vector<formats::m2::skin::SkinTextureUnit>
                 textureUnits;
 
             std::vector<formats::m2::M2Material>
@@ -263,7 +262,7 @@ namespace wow::assembly
             }
 
             M2ModelAssemblyInput input(
-                const formats::skin::SkinTopology&
+                const formats::m2::skin::SkinTopology&
                 topology) const
             {
                 return M2ModelAssemblyInput
@@ -282,7 +281,7 @@ namespace wow::assembly
 
             core::Result<ResolvedM2Model>
                 assemble(
-                    const formats::skin::SkinTopology&
+                    const formats::m2::skin::SkinTopology&
                     topology) const
             {
                 return M2ModelAssembler::assemble(

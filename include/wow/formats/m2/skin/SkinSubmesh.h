@@ -4,7 +4,14 @@
 
 #include "wow/math/Vector3.h"
 
-namespace wow::formats::skin
+#include <cstddef>
+#include <span>
+#include <vector>
+#include "wow/core/Result.h"
+#include "wow/io/BinaryReader.h"
+#include "wow/io/ArrayDescriptor.h"
+
+namespace wow::formats::m2::skin
 {
     struct SkinSubmesh
     {
@@ -36,5 +43,19 @@ namespace wow::formats::skin
 
         constexpr bool operator==(
             const SkinSubmesh&) const noexcept = default;
+    };
+
+    class SkinSubmeshParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<SkinSubmesh> read(
+            io::BinaryReader& reader);
+
+        [[nodiscard]]
+        static core::Result<std::vector<SkinSubmesh>>
+            parse(
+                std::span<const std::byte> data,
+                const io::ArrayDescriptor& descriptor);
     };
 }

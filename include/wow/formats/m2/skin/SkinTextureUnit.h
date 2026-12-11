@@ -2,7 +2,14 @@
 
 #include <cstdint>
 
-namespace wow::formats::skin
+#include <cstddef>
+#include <span>
+#include <vector>
+#include "wow/core/Result.h"
+#include "wow/io/BinaryReader.h"
+#include "wow/io/ArrayDescriptor.h"
+
+namespace wow::formats::m2::skin
 {
     struct SkinTextureUnit
     {
@@ -34,5 +41,19 @@ namespace wow::formats::skin
 
         constexpr bool operator==(
             const SkinTextureUnit&) const noexcept = default;
+    };
+
+    class SkinTextureUnitParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<SkinTextureUnit> read(
+            io::BinaryReader& reader);
+
+        [[nodiscard]]
+        static core::Result<std::vector<SkinTextureUnit>>
+            parse(
+                std::span<const std::byte> data,
+                const io::ArrayDescriptor& descriptor);
     };
 }

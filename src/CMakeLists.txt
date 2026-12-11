@@ -34,11 +34,10 @@
     io/ArrayDescriptor.cpp
     formats/m2/M2Header.cpp
     formats/m2/M2Vertex.cpp
-    formats/skin/SkinHeaderParser.cpp
-    formats/skin/SkinTopology.cpp
-    formats/skin/SkinTopologyParser.cpp
-    formats/skin/SkinSubmeshParser.cpp
-    formats/skin/SkinTextureUnitParser.cpp
+    formats/m2/skin/SkinHeader.cpp
+    formats/m2/skin/SkinTopology.cpp
+    formats/m2/skin/SkinSubmesh.cpp
+    formats/m2/skin/SkinTextureUnit.cpp
     formats/m2/M2Material.cpp
     formats/m2/M2Texture.cpp
     formats/m2/M2Lookup.cpp

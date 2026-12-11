@@ -11,7 +11,7 @@ namespace wow::assembly
     namespace
     {
         core::Result<assets::MeshSection> assembleSection(
-            const formats::skin::SkinSubmesh& submesh,
+            const formats::m2::skin::SkinSubmesh& submesh,
             std::size_t sectionIndex,
             std::size_t totalIndexCount)
         {
@@ -71,7 +71,7 @@ namespace wow::assembly
     core::Result<std::vector<assets::MeshSection>>
         M2SectionAssembler::assemble(
             const assets::StaticMesh& mesh,
-            std::span<const formats::skin::SkinSubmesh>
+            std::span<const formats::m2::skin::SkinSubmesh>
             submeshes)
     {
         std::vector<assets::MeshSection> sections;

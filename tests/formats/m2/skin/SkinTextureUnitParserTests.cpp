@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/formats/skin/SkinHeader.h"
-#include "wow/formats/skin/SkinTextureUnitParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 
-namespace wow::formats::skin
+namespace wow::formats::m2::skin
 {
     namespace
     {

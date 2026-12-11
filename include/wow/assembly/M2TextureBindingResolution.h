@@ -6,13 +6,13 @@
 
 #include "wow/assembly/ResolvedM2TextureBinding.h"
 #include "wow/assembly/M2ShaderDependencies.h"
-#include "wow/formats/skin/SkinTextureUnit.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 
 namespace wow::assembly
 {
     struct M2TextureBindingResolution
     {
-        formats::skin::SkinTextureUnit nativeTextureUnit{};
+        formats::m2::skin::SkinTextureUnit nativeTextureUnit{};
 
         std::vector<ResolvedM2TextureBinding> bindings;
 

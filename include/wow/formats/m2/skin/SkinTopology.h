@@ -7,7 +7,9 @@
 
 #include "wow/core/Result.h"
 
-namespace wow::formats::skin
+#include "wow/formats/m2/skin/SkinHeader.h"
+
+namespace wow::formats::m2::skin
 {
     class SkinTopologyParser;
 
@@ -46,5 +48,14 @@ namespace wow::formats::skin
 
         std::vector<std::uint16_t> m_vertexLookup;
         std::vector<std::uint16_t> m_triangleIndices;
+    };
+
+    class SkinTopologyParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<SkinTopology> parse(
+            std::span<const std::byte> data,
+            const SkinHeader& header);
     };
 }

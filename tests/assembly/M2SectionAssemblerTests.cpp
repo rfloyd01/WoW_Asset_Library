@@ -42,12 +42,12 @@ namespace wow::assembly
                 std::move(indices));
         }
 
-        formats::skin::SkinSubmesh createSubmesh(
+        formats::m2::skin::SkinSubmesh createSubmesh(
             std::uint16_t firstIndex,
             std::uint16_t indexCount,
             std::uint16_t submeshId = 0)
         {
-            formats::skin::SkinSubmesh submesh;
+            formats::m2::skin::SkinSubmesh submesh;
 
             submesh.submeshId = submeshId;
             submesh.triangleStart = firstIndex;

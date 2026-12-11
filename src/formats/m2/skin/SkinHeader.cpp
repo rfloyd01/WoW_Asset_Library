@@ -1,5 +1,5 @@
 #include "wow/io/ArrayValidation.h"
-#include "wow/formats/skin/SkinHeaderParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
 
 #include <array>
 #include <string>
@@ -8,7 +8,7 @@
 #include "wow/core/Error.h"
 #include "wow/io/BinaryReader.h"
 
-namespace wow::formats::skin
+namespace wow::formats::m2::skin
 {
     namespace
     {

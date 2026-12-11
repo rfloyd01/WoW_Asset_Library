@@ -6,7 +6,10 @@
 #include "wow/io/FourCC.h"
 #include "wow/io/ArrayDescriptor.h"
 
-namespace wow::formats::skin
+#include <span>
+#include "wow/core/Result.h"
+
+namespace wow::formats::m2::skin
 {
     inline constexpr io::FourCC SkinHeaderMagic{ "SKIN" };
 
@@ -46,5 +49,13 @@ namespace wow::formats::skin
         {
             return SkinHeaderSize;
         }
+    };
+
+    class SkinHeaderParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<SkinHeader> parse(
+            std::span<const std::byte> data);
     };
 }

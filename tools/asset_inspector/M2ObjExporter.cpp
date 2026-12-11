@@ -13,13 +13,13 @@
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
 #include "wow/formats/m2/M2Vertex.h"
-#include "wow/formats/skin/SkinHeaderParser.h"
-#include "wow/formats/skin/SkinTopologyParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
 #include "wow/assembly/M2MeshAssembler.h"
 #include "wow/exporters/ObjWriter.h"
 #include "wow/assets/MeshSection.h"
 #include "wow/assembly/M2SectionAssembler.h"
-#include "wow/formats/skin/SkinSubmeshParser.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
 
 namespace wow::tools
 {
@@ -291,7 +291,7 @@ namespace wow::tools
             skinFileResult.value();
 
         const auto skinHeaderResult =
-            formats::skin::SkinHeaderParser::parse(
+            formats::m2::skin::SkinHeaderParser::parse(
                 skinFile.data());
 
         if (!skinHeaderResult)
@@ -302,7 +302,7 @@ namespace wow::tools
         }
 
         const auto topologyResult =
-            formats::skin::SkinTopologyParser::parse(
+            formats::m2::skin::SkinTopologyParser::parse(
                 skinFile.data(),
                 skinHeaderResult.value());
 
@@ -326,7 +326,7 @@ namespace wow::tools
             << "SKIN parsing: PASSED\n";
 
         auto submeshResult =
-            formats::skin::SkinSubmeshParser::parse(
+            formats::m2::skin::SkinSubmeshParser::parse(
                 skinFile.data(),
                 skinHeaderResult.value().submeshes);
 

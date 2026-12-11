@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/formats/skin/SkinHeaderParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
 
-namespace wow::formats::skin
+namespace wow::formats::m2::skin
 {
     namespace
     {

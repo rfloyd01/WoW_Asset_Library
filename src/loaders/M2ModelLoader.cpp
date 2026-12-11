@@ -14,10 +14,10 @@
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/M2Lookup.h"
 
-#include "wow/formats/skin/SkinHeaderParser.h"
-#include "wow/formats/skin/SkinTopologyParser.h"
-#include "wow/formats/skin/SkinSubmeshParser.h"
-#include "wow/formats/skin/SkinTextureUnitParser.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinTopology.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 
 #include "wow/assembly/M2ModelAssemblyInput.h"
 #include "wow/assembly/M2ModelAssembler.h"
@@ -121,7 +121,7 @@ namespace wow::loaders
 
         // 7. Parse the SKIN header.
         auto skinHeaderResult =
-            formats::skin::SkinHeaderParser::parse(
+            formats::m2::skin::SkinHeaderParser::parse(
                 skinData);
 
         if (!skinHeaderResult)
@@ -133,7 +133,7 @@ namespace wow::loaders
 
         // 8. Parse SKIN topology.
         auto topologyResult =
-            formats::skin::SkinTopologyParser::parse(
+            formats::m2::skin::SkinTopologyParser::parse(
                 skinData,
                 skinHeader);
 
@@ -144,7 +144,7 @@ namespace wow::loaders
 
         // 9. Parse SKIN submeshes.
         auto submeshResult =
-            formats::skin::SkinSubmeshParser::parse(
+            formats::m2::skin::SkinSubmeshParser::parse(
                 skinData,
                 skinHeader.submeshes);
 
@@ -155,7 +155,7 @@ namespace wow::loaders
 
         // 10. Parse SKIN texture units.
         auto textureUnitResult =
-            formats::skin::SkinTextureUnitParser::parse(
+            formats::m2::skin::SkinTextureUnitParser::parse(
                 skinData,
                 skinHeader.textureUnits);
 

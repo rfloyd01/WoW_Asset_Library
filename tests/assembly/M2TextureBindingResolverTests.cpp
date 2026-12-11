@@ -10,7 +10,7 @@
 #include "wow/assembly/M2ShaderResolver.h"
 #include "wow/assembly/M2VertexCoordinateResolver.h"
 #include "wow/assembly/M2PixelShaderTraitsResolver.h"
-#include "wow/formats/skin/SkinTextureUnit.h"
+#include "wow/formats/m2/skin/SkinTextureUnit.h"
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/assets/MaterialState.h"
 
@@ -38,12 +38,12 @@ namespace wow::assembly
                 fileDataId);
         }
 
-        formats::skin::SkinTextureUnit makeTextureUnit(
+        formats::m2::skin::SkinTextureUnit makeTextureUnit(
             std::uint16_t textureCount,
             std::uint16_t comboIndex = 0,
             std::uint16_t shaderId = 0)
         {
-            formats::skin::SkinTextureUnit unit;
+            formats::m2::skin::SkinTextureUnit unit;
 
             unit.textureCount = textureCount;
             unit.textureComboIndex = comboIndex;
@@ -64,7 +64,7 @@ namespace wow::assembly
 
         core::Result<M2TextureBindingResolution>
             resolveBindings(
-                const formats::skin::SkinTextureUnit& unit,
+                const formats::m2::skin::SkinTextureUnit& unit,
                 std::span<const std::uint16_t> lookup,
                 std::span<const ResolvedM2Texture> textures,
                 Blend blendMode = Blend::Opaque)

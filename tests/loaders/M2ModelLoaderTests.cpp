@@ -22,8 +22,7 @@
 #include "wow/assets/TextureAddressMode.h"
 #include "wow/assets/TextureCoordinateSource.h"
 
-#include "wow/formats/m2/M2Header.h"
-#include "wow/formats/skin/SkinHeader.h"
+#include "wow/formats/m2/skin/SkinHeader.h"
 
 #include "wow/loaders/M2ModelLoader.h"
 

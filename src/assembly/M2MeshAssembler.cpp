@@ -11,7 +11,7 @@ namespace wow::assembly
             std::span<const formats::m2::M2Vertex>
             vertices,
 
-            const formats::skin::SkinTopology&
+            const formats::m2::skin::SkinTopology&
             topology)
     {
         auto validation =

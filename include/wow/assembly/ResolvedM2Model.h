@@ -7,7 +7,7 @@
 #include "wow/assets/ModelAsset.h"
 
 #include "wow/formats/m2/M2Header.h"
-#include "wow/formats/skin/SkinSubmesh.h"
+#include "wow/formats/m2/skin/SkinSubmesh.h"
 
 #include "wow/assembly/M2MaterialResolver.h"
 #include "wow/assembly/M2TextureResolver.h"
@@ -21,7 +21,7 @@ namespace wow::assembly
 
         formats::m2::M2Header nativeHeader;
 
-        std::vector<formats::skin::SkinSubmesh>
+        std::vector<formats::m2::skin::SkinSubmesh>
             nativeSubmeshes;
 
         std::vector<ResolvedM2Material>

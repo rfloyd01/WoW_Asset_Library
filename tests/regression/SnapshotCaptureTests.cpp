@@ -24,12 +24,12 @@ TEST(SnapshotCaptureTests, GeometryCapturesOrderedAttributes) {
 TEST(SnapshotCaptureTests, BatchCapturesEffectiveMaterialAndBinding) {
     assembly::ResolvedM2RenderBatch b;
     b.nativeBatchIndex=7; b.batch.sectionIndex=2;
-    b.batch.material.blendMode=assets::BlendMode::Masked;
-    b.batch.material.twoSided=true; b.batch.material.depthWrite=false;
+    b.batch.material.state.blendMode=assets::BlendMode::Masked;
+    b.batch.material.state.twoSided=true; b.batch.material.state.depthWrite=false;
     assets::TextureBinding t; t.slot=1; t.reference.fileDataId=42;
     t.coordinates.source=assets::TextureCoordinateSource::UV1;
     t.sampler.addressU=assets::TextureAddressMode::Repeat;
-    t.diffuseUsage={true,false}; b.batch.textureBindings.push_back(t);
+    t.diffuseUsage={true,false}; b.batch.material.textureBindings.push_back(t);
     b.pixelTraits.diffuse.textureRgbMask=2;
     auto s=SnapshotCapture::renderBatch(b);
     EXPECT_EQ(s.nativeBatchIndex,7u); EXPECT_EQ(s.sectionIndex,2u);
@@ -43,6 +43,6 @@ TEST(SnapshotCaptureTests, BatchCapturesEffectiveMaterialAndBinding) {
 }
 TEST(SnapshotCaptureTests, UnknownEnumValueFailsExplicitly) {
     assembly::ResolvedM2RenderBatch b;
-    b.batch.material.blendMode=static_cast<assets::BlendMode>(255);
+    b.batch.material.state.blendMode=static_cast<assets::BlendMode>(255);
     EXPECT_THROW(SnapshotCapture::renderBatch(b),std::runtime_error);
 }

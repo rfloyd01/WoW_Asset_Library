@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include "ModelInspector.h"
 
 #include <cstddef>
@@ -604,7 +605,8 @@ namespace wow::tools
         }
 
         void printTextureBinding(
-            const assets::TextureBinding& binding)
+            const assets::TextureBinding& binding,
+            const assets::Material& material)
         {
             std::cout
                 << "\n    Texture slot "
@@ -654,7 +656,7 @@ namespace wow::tools
 
                 << "      Effective preview usage: "
                 << channelUsageName(
-                    binding.effectivePreviewUsage)
+                    assets::PreviewPolicy::effectiveUsage(material, binding))
                 << '\n'
 
                 << "      Used by calculations: "
@@ -662,7 +664,7 @@ namespace wow::tools
                 << '\n'
 
                 << "      Used by preview: "
-                << yesNo(binding.isUsedByPreview())
+                << yesNo(assets::PreviewPolicy::effectiveUsage(material, binding).isUsed())
                 << '\n';
         }
 
@@ -772,7 +774,7 @@ namespace wow::tools
                         .calculatesSpecular())
                     << '\n';
 
-                printMaterialState(batch.material);
+                printMaterialState(batch.material.state);
 
                 std::cout
                     << "  Native texture count: "
@@ -794,17 +796,16 @@ namespace wow::tools
                     << batch.textureBindingCount() << '\n';
 
                 if (!shader.isRecognized() ||
-                    !batch.material.hasKnownBlendMode())
+                    !batch.material.state.hasKnownBlendMode())
                 {
                     std::cout
                         << "  Warning: Texture usage "
                         << "interpretation may be incomplete.\n";
                 }
 
-                for (const auto& binding :
-                    batch.textureBindings)
+                for (const auto& binding : batch.material.textureBindings)
                 {
-                    printTextureBinding(binding);
+                    printTextureBinding(binding, batch.material);
                 }
 
                 std::cout

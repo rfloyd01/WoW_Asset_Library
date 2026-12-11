@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include <gtest/gtest.h>
 
 #include "wow/assets/TextureBinding.h"
@@ -23,7 +24,7 @@ namespace wow::assets
         const TextureBinding binding;
 
         EXPECT_FALSE(binding.isUsedByCalculations());
-        EXPECT_FALSE(binding.isUsedByPreview());
+        EXPECT_FALSE(PreviewPolicy::effectiveUsage(binding, BlendMode::Opaque, false).isUsed());
     }
 
     TEST(TextureBindingTests, RecognizesFileDataId)
@@ -109,23 +110,23 @@ namespace wow::assets
             expected);
     }
 
-    TEST(TextureBindingTests, EffectivePreviewUsageIsIndependent)
+    TEST(TextureBindingTests, PreviewExcludesSpecularUsage)
     {
         TextureBinding binding;
 
         binding.specularUsage.rgb = true;
 
         EXPECT_TRUE(binding.isUsedByCalculations());
-        EXPECT_FALSE(binding.isUsedByPreview());
+        EXPECT_FALSE(PreviewPolicy::effectiveUsage(binding, BlendMode::Opaque, false).isUsed());
     }
 
     TEST(TextureBindingTests, DetectsEffectivePreviewUsage)
     {
         TextureBinding binding;
 
-        binding.effectivePreviewUsage.alpha = true;
+        binding.diffuseUsage.alpha = true;
 
-        EXPECT_TRUE(binding.isUsedByPreview());
+        EXPECT_TRUE(PreviewPolicy::effectiveUsage(binding, BlendMode::Opaque, false).isUsed());
     }
 
     TEST(TextureBindingTests, EqualityIncludesSlot)
@@ -151,13 +152,45 @@ namespace wow::assets
         EXPECT_NE(first, second);
     }
 
-    TEST(TextureBindingTests, EqualityIncludesEffectiveUsage)
+    TEST(TextureBindingTests, EqualityIncludesAuthoritativeUsage)
     {
         const TextureBinding first;
         auto second = first;
 
-        second.effectivePreviewUsage.alpha = true;
+        second.discardAlphaUsage.alpha = true;
 
         EXPECT_NE(first, second);
+    }
+    TEST(PreviewPolicyTests, BlendAndDiscardControlPreviewWithoutMutatingBinding)
+    {
+        TextureBinding binding;
+        binding.diffuseUsage.rgb = true;
+        binding.discardAlphaUsage.alpha = true;
+        const auto original = binding;
+        for (auto blend : {BlendMode::Opaque, BlendMode::Masked,
+            BlendMode::AlphaBlend, BlendMode::Additive, BlendMode::AlphaAdditive,
+            BlendMode::Modulate, BlendMode::Modulate2x, BlendMode::BlendAdd,
+            BlendMode::Unknown})
+        {
+            for (bool canDiscard : {false, true})
+            {
+                const auto usage = PreviewPolicy::effectiveUsage(binding, blend, canDiscard);
+                EXPECT_TRUE(usage.rgb);
+                EXPECT_EQ(usage.alpha, blend != BlendMode::Opaque &&
+                    (blend != BlendMode::Masked || canDiscard));
+            }
+        }
+        EXPECT_EQ(binding, original);
+    }
+
+    TEST(PreviewPolicyTests, MaterialContextControlsMaskedPreview)
+    {
+        Material material;
+        material.state.blendMode = BlendMode::Masked;
+        TextureBinding binding;
+        binding.discardAlphaUsage.alpha = true;
+        EXPECT_FALSE(PreviewPolicy::effectiveUsage(material, binding).alpha);
+        material.shader.canDiscard = true;
+        EXPECT_TRUE(PreviewPolicy::effectiveUsage(material, binding).alpha);
     }
 }

@@ -21,8 +21,6 @@ namespace wow::assets
         TextureChannelUsage discardAlphaUsage{};
         TextureChannelUsage specularUsage{};
 
-        TextureChannelUsage effectivePreviewUsage{};
-
         [[nodiscard]]
         constexpr TextureChannelUsage
             allCalculationUsage() const noexcept
@@ -44,12 +42,6 @@ namespace wow::assets
         constexpr bool isUsedByCalculations() const noexcept
         {
             return allCalculationUsage().isUsed();
-        }
-
-        [[nodiscard]]
-        constexpr bool isUsedByPreview() const noexcept
-        {
-            return effectivePreviewUsage.isUsed();
         }
 
         [[nodiscard]]

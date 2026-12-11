@@ -224,10 +224,6 @@ namespace wow::assembly
                         pixelTraits.specular,
                         slot);
 
-                binding.effectivePreviewUsage =
-                    resolveUsage(
-                        resolution.effectivePreviewDependencies,
-                        slot);
             }
 
             resolution.bindings.push_back(

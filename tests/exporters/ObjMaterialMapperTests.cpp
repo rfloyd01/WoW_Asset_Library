@@ -47,11 +47,7 @@ namespace wow::exporters
             binding.discardAlphaUsage.alpha =
                 masked;
 
-            binding.effectivePreviewUsage.rgb =
-                true;
 
-            binding.effectivePreviewUsage.alpha =
-                masked;
 
             return binding;
         }
@@ -65,14 +61,15 @@ namespace wow::exporters
 
             batch.sectionIndex = sectionIndex;
 
-            batch.material.blendMode =
+            batch.material.state.blendMode =
                 masked
                 ? assets::BlendMode::Masked
                 : assets::BlendMode::Opaque;
 
-            batch.material.twoSided = masked;
+            batch.material.state.twoSided = masked;
+            batch.material.shader.canDiscard = masked;
 
-            batch.textureBindings.push_back(
+            batch.material.textureBindings.push_back(
                 makeBinding(fileDataId, masked));
 
             return batch;
@@ -204,10 +201,10 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].sampler.addressU =
+        batch.material.textureBindings[0].sampler.addressU =
             assets::TextureAddressMode::Repeat;
 
-        batch.textureBindings[0].sampler.addressV =
+        batch.material.textureBindings[0].sampler.addressV =
             assets::TextureAddressMode::Clamp;
 
         auto model =
@@ -220,9 +217,7 @@ namespace wow::exporters
 
         ASSERT_TRUE(result);
 
-        EXPECT_EQ(
-            result.value().materials[0].sampler,
-            batch.textureBindings[0].sampler);
+        EXPECT_EQ(result.value().materials[0].sampler, batch.material.textureBindings[0].sampler);
     }
 
     TEST(ObjMaterialMapperTests, PreservesCoordinates)
@@ -239,16 +234,14 @@ namespace wow::exporters
 
         ASSERT_TRUE(result);
 
-        EXPECT_EQ(
-            result.value().materials[0].coordinates,
-            batch.textureBindings[0].coordinates);
+        EXPECT_EQ(result.value().materials[0].coordinates, batch.material.textureBindings[0].coordinates);
     }
 
     TEST(ObjMaterialMapperTests, PreservesMaterialState)
     {
         auto batch = makeBatch(0, 100, true);
 
-        batch.material.unlit = true;
+        batch.material.state.unlit = true;
 
         auto model =
             makeSingleBatchModel(batch);
@@ -262,7 +255,7 @@ namespace wow::exporters
 
         EXPECT_EQ(
             result.value().materials[0].state,
-            batch.material);
+            batch.material.state);
     }
 
     TEST(ObjMaterialMapperTests, CreatesSectionAssignment)
@@ -362,10 +355,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 100);
         auto second = makeBatch(1, 100);
 
-        first.textureBindings[0].reference.filename =
+        first.material.textureBindings[0].reference.filename =
             "first.blp";
 
-        second.textureBindings[0].reference.filename =
+        second.material.textureBindings[0].reference.filename =
             "second.blp";
 
         auto model = makeModel(
@@ -387,10 +380,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 100);
         auto second = makeBatch(1, 200);
 
-        first.textureBindings[0].reference.filename =
+        first.material.textureBindings[0].reference.filename =
             "shared.blp";
 
-        second.textureBindings[0].reference.filename =
+        second.material.textureBindings[0].reference.filename =
             "shared.blp";
 
         auto model = makeModel(
@@ -412,7 +405,7 @@ namespace wow::exporters
         auto batch = makeBatch(0, 100);
 
         auto& reference =
-            batch.textureBindings[0].reference;
+            batch.material.textureBindings[0].reference;
 
         reference.fileDataId.reset();
 
@@ -446,10 +439,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 0);
         auto second = makeBatch(1, 0);
 
-        first.textureBindings[0].reference.filename =
+        first.material.textureBindings[0].reference.filename =
             "world\\shared.blp";
 
-        second.textureBindings[0].reference.filename =
+        second.material.textureBindings[0].reference.filename =
             "world\\shared.blp";
 
         auto model = makeModel(
@@ -471,10 +464,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 0);
         auto second = makeBatch(1, 0);
 
-        first.textureBindings[0].reference.filename =
+        first.material.textureBindings[0].reference.filename =
             "world\\first\\shared.blp";
 
-        second.textureBindings[0].reference.filename =
+        second.material.textureBindings[0].reference.filename =
             "world\\second\\shared.blp";
 
         auto model = makeModel(
@@ -506,10 +499,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 100);
         auto second = makeBatch(1, 0);
 
-        first.textureBindings[0].reference.filename =
+        first.material.textureBindings[0].reference.filename =
             "shared.blp";
 
-        second.textureBindings[0].reference.filename =
+        second.material.textureBindings[0].reference.filename =
             "shared.blp";
 
         auto model = makeModel(
@@ -699,7 +692,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.material.blendMode =
+        batch.material.state.blendMode =
             assets::BlendMode::AlphaBlend;
 
         expectUnsupportedBatch(std::move(batch));
@@ -709,7 +702,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.material.blendMode =
+        batch.material.state.blendMode =
             assets::BlendMode::Additive;
 
         expectUnsupportedBatch(std::move(batch));
@@ -719,7 +712,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.material.blendMode =
+        batch.material.state.blendMode =
             assets::BlendMode::Unknown;
 
         expectUnsupportedBatch(std::move(batch));
@@ -729,7 +722,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.material.depthTest = false;
+        batch.material.state.depthTest = false;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -738,7 +731,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.material.depthWrite = false;
+        batch.material.state.depthWrite = false;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -747,7 +740,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings.clear();
+        batch.material.textureBindings.clear();
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -760,7 +753,7 @@ namespace wow::exporters
 
         binding.slot = 1;
 
-        batch.textureBindings.push_back(binding);
+        batch.material.textureBindings.push_back(binding);
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -769,7 +762,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].slot = 1;
+        batch.material.textureBindings[0].slot = 1;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -785,7 +778,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].coordinates.source =
+        batch.material.textureBindings[0].coordinates.source =
             assets::TextureCoordinateSource::UV1;
 
         expectUnsupportedBatch(std::move(batch));
@@ -795,7 +788,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].coordinates.source =
+        batch.material.textureBindings[0].coordinates.source =
             assets::TextureCoordinateSource::Environment;
 
         expectUnsupportedBatch(std::move(batch));
@@ -805,7 +798,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].coordinates.source =
+        batch.material.textureBindings[0].coordinates.source =
             assets::TextureCoordinateSource::Unknown;
 
         expectUnsupportedBatch(std::move(batch));
@@ -815,7 +808,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].sampler.addressU =
+        batch.material.textureBindings[0].sampler.addressU =
             static_cast<assets::TextureAddressMode>(255);
 
         expectUnsupportedBatch(std::move(batch));
@@ -825,18 +818,18 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].diffuseUsage.rgb =
+        batch.material.textureBindings[0].diffuseUsage.rgb =
             false;
 
         expectUnsupportedBatch(std::move(batch));
     }
 
-    TEST(ObjMaterialMapperTests, RejectsMissingPreviewRgb)
+    TEST(ObjMaterialMapperTests, RejectsDiscardOnlyRgb)
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0]
-            .effectivePreviewUsage.rgb = false;
+        batch.material.textureBindings[0].diffuseUsage.rgb = false;
+        batch.material.textureBindings[0].discardAlphaUsage.rgb = true;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -845,7 +838,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0].specularUsage.rgb =
+        batch.material.textureBindings[0].specularUsage.rgb =
             true;
 
         expectUnsupportedBatch(std::move(batch));
@@ -855,7 +848,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100, true);
 
-        batch.textureBindings[0]
+        batch.material.textureBindings[0]
             .discardAlphaUsage.alpha = false;
 
         expectUnsupportedBatch(std::move(batch));
@@ -865,8 +858,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100, true);
 
-        batch.textureBindings[0]
-            .effectivePreviewUsage.alpha = false;
+        batch.material.shader.canDiscard = false;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -875,8 +867,7 @@ namespace wow::exporters
     {
         auto batch = makeBatch(0, 100);
 
-        batch.textureBindings[0]
-            .effectivePreviewUsage.alpha = true;
+        batch.material.textureBindings[0].diffuseUsage.alpha = true;
 
         expectUnsupportedBatch(std::move(batch));
     }
@@ -962,10 +953,10 @@ namespace wow::exporters
         auto first = makeBatch(0, 100);
         auto second = makeBatch(1, 100);
 
-        first.textureBindings[0].sampler.addressU =
+        first.material.textureBindings[0].sampler.addressU =
             assets::TextureAddressMode::Clamp;
 
-        second.textureBindings[0].sampler.addressU =
+        second.material.textureBindings[0].sampler.addressU =
             assets::TextureAddressMode::Repeat;
 
         auto model = makeModel(

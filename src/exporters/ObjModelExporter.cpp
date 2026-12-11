@@ -197,8 +197,7 @@ namespace wow::exporters
                         core::ErrorCode::InvalidData);
                 }
 
-                if (native.resolvedMaterial.state !=
-                    native.batch.material)
+                if (native.resolvedMaterial.state != native.batch.material.state)
                 {
                     return batchError(
                         i,
@@ -250,11 +249,8 @@ namespace wow::exporters
                         "are not supported.");
                 }
 
-                const auto blendMode =
-                    native.batch.material.blendMode;
-
-                const auto pixelShader =
-                    native.shaderSelection.pixelShader;
+                const auto blendMode = native.batch.material.state.blendMode;
+                const auto pixelShader = native.shaderSelection.pixelShader;
 
                 switch (blendMode)
                 {

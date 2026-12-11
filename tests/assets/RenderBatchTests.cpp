@@ -16,7 +16,7 @@ namespace wow::assets
         const RenderBatch batch;
 
         EXPECT_EQ(
-            batch.material.blendMode,
+            batch.material.state.blendMode,
             BlendMode::Opaque);
     }
 
@@ -32,7 +32,7 @@ namespace wow::assets
     {
         RenderBatch batch;
 
-        batch.textureBindings.resize(3);
+        batch.material.textureBindings.resize(3);
 
         EXPECT_TRUE(batch.hasTextureBindings());
         EXPECT_EQ(batch.textureBindingCount(), 3u);
@@ -78,7 +78,7 @@ namespace wow::assets
         const RenderBatch first;
         auto second = first;
 
-        second.material.twoSided = true;
+        second.material.state.twoSided = true;
 
         EXPECT_NE(first, second);
     }
@@ -86,6 +86,78 @@ namespace wow::assets
     TEST(RenderBatchTests, EqualityIncludesTextureBindings)
     {
         const RenderBatch first;
+        auto second = first;
+
+        second.material.textureBindings.emplace_back();
+
+        EXPECT_NE(first, second);
+    }
+
+    TEST(MaterialTests, DefaultMaterialHasNoTextureBindings)
+    {
+        const wow::assets::Material material{};
+
+        EXPECT_EQ(material.textureBindingCount(), 0u);
+        EXPECT_FALSE(material.hasTextureBindings());
+
+        EXPECT_EQ(
+            material.state.blendMode,
+            wow::assets::BlendMode::Opaque);
+    }
+
+    TEST(MaterialTests, ReportsOwnedTextureBindings)
+    {
+        wow::assets::Material material{};
+
+        material.textureBindings.resize(3);
+
+        EXPECT_EQ(material.textureBindingCount(), 3u);
+        EXPECT_TRUE(material.hasTextureBindings());
+    }
+
+    TEST(MaterialTests, CopyOwnsIndependentTextureBindings)
+    {
+        wow::assets::Material original{};
+
+        original.textureBindings.resize(1);
+        original.textureBindings[0].slot = 2;
+
+        auto copy = original;
+
+        copy.textureBindings[0].slot = 5;
+
+        EXPECT_EQ(original.textureBindings[0].slot, 2u);
+        EXPECT_EQ(copy.textureBindings[0].slot, 5u);
+    }
+
+    TEST(MaterialTests, StructuralEqualityIncludesMaterialState)
+    {
+        const wow::assets::Material first{};
+
+        auto second = first;
+
+        EXPECT_EQ(first, second);
+
+        second.state.twoSided = true;
+
+        EXPECT_NE(first, second);
+    }
+
+    TEST(MaterialTests, StructuralEqualityIncludesShader)
+    {
+        const wow::assets::Material first{};
+
+        auto second = first;
+
+        second.shader.edgeFade = true;
+
+        EXPECT_NE(first, second);
+    }
+
+    TEST(MaterialTests, StructuralEqualityIncludesTextureBindings)
+    {
+        const wow::assets::Material first{};
+
         auto second = first;
 
         second.textureBindings.emplace_back();

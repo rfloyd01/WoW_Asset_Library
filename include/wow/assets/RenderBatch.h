@@ -2,11 +2,8 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <vector>
 
-#include "wow/assets/MaterialState.h"
-#include "wow/assets/Shader.h"
-#include "wow/assets/TextureBinding.h"
+#include "wow/assets/Material.h"
 
 namespace wow::assets
 {
@@ -14,22 +11,18 @@ namespace wow::assets
     {
         std::uint32_t sectionIndex = 0;
 
-        MaterialState material{};
-
-        std::vector<TextureBinding> textureBindings;
-
-        Shader shader{};
+        Material material{};
 
         [[nodiscard]]
         std::size_t textureBindingCount() const noexcept
         {
-            return textureBindings.size();
+            return material.textureBindingCount();
         }
 
         [[nodiscard]]
         bool hasTextureBindings() const noexcept
         {
-            return !textureBindings.empty();
+            return material.hasTextureBindings();
         }
 
         [[nodiscard]]
@@ -39,7 +32,6 @@ namespace wow::assets
             return sectionIndex < sectionCount;
         }
 
-        bool operator==(
-            const RenderBatch&) const = default;
+        bool operator==(const RenderBatch&) const = default;
     };
 }

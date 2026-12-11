@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include "SnapshotCapture.h"
 #include "Checksum.h"
 #include "wow/assembly/M2ShaderNames.h"
@@ -125,7 +126,7 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     s.nativeBatchIndex=r.nativeBatchIndex; s.sectionIndex=r.batch.sectionIndex;
     s.priority=r.priority(); s.materialLayer=r.materialLayer();
     const auto& m=r.batch.material;
-    s.material={name(m.blendMode),m.twoSided,m.unlit,m.depthTest,m.depthWrite};
+    s.material={name(m.state.blendMode),m.state.twoSided,m.state.unlit,m.state.depthTest,m.state.depthWrite};
     auto& sh=s.shader;
     sh.nativeShaderId=r.shaderSelection.nativeShaderId; sh.textureCount=r.shaderSelection.textureCount;
     sh.vertexShader=assembly::vertexShaderName(r.shaderSelection.vertexShader);
@@ -140,13 +141,13 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     s.fullyResolved=r.isFullyResolved();
     s.undeclaredCalculationTextureMask=r.textureResolution.undeclaredCalculationTextureMask;
     s.undeclaredPreviewTextureMask=r.textureResolution.undeclaredPreviewTextureMask;
-    for(const auto& b:r.batch.textureBindings) {
+    for(const auto& b:r.batch.material.textureBindings) {
         TextureBindingSnapshot t;
         t.slot=b.slot; t.fileDataId=b.reference.fileDataId; t.filename=b.reference.filename;
         t.addressU=name(b.sampler.addressU); t.addressV=name(b.sampler.addressV);
         t.coordinates=coordinates(b.coordinates); t.diffuseUsage=usage(b.diffuseUsage);
         t.discardAlphaUsage=usage(b.discardAlphaUsage); t.specularUsage=usage(b.specularUsage);
-        t.effectivePreviewUsage=usage(b.effectivePreviewUsage); s.textureBindings.push_back(std::move(t));
+        t.effectivePreviewUsage=usage(assets::PreviewPolicy::effectiveUsage(r.batch.material, b)); s.textureBindings.push_back(std::move(t));
     }
     return s;
 }
@@ -186,7 +187,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
         const auto& b=r.resolvedRenderBatches[i];
         if(!(b.batch==r.model.renderBatches()[i])) throw std::runtime_error("Resolved/effective render batch mismatch");
         s.renderBatches.push_back(renderBatch(b));
-        for(const auto& binding:b.batch.textureBindings) {
+        for(const auto& binding:b.batch.material.textureBindings) {
             const auto& ref=binding.reference;
             fs::path path;
             if(ref.hasFileDataId()) path=require(loaded.resourceIndex.resolve(*ref.fileDataId),"Texture resolution");

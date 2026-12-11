@@ -1,4 +1,5 @@
 #pragma once
+#include "wow/assets/PreviewPolicy.h"
 
 #include <array>
 #include <cstddef>
@@ -133,8 +134,7 @@ namespace wow::assembly
             effectivePreviewDependencies(
                 assets::BlendMode blendMode) const noexcept
         {
-            if (usesDiscardAlphaForOpacity(blendMode) ||
-                performsAlphaDiscard(blendMode))
+            if (assets::PreviewPolicy::includesDiscardAlpha(blendMode, canDiscard))
             {
                 return previewDependencies();
             }

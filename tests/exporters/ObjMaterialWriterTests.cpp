@@ -50,10 +50,8 @@ namespace wow::exporters
 
             binding.diffuseUsage.rgb = true;
 
-            binding.effectivePreviewUsage.rgb =
-                true;
 
-            batch.textureBindings.push_back(
+            batch.material.textureBindings.push_back(
                 binding);
 
             return batch;

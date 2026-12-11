@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include "wow/exporters/ObjMaterialMapper.h"
 
 #include <algorithm>
@@ -165,9 +166,9 @@ namespace wow::exporters
         {
             const auto& material = batch.material;
 
-            if (material.blendMode !=
+            if (material.state.blendMode !=
                 assets::BlendMode::Opaque &&
-                material.blendMode !=
+                material.state.blendMode !=
                 assets::BlendMode::Masked)
             {
                 return core::Result<void>::failure(
@@ -176,8 +177,8 @@ namespace wow::exporters
                         "Unsupported blend mode"));
             }
 
-            if (!material.depthTest ||
-                !material.depthWrite)
+            if (!material.state.depthTest ||
+                !material.state.depthWrite)
             {
                 return core::Result<void>::failure(
                     makeBatchError(
@@ -195,7 +196,7 @@ namespace wow::exporters
             }
 
             const auto& binding =
-                batch.textureBindings.front();
+                batch.material.textureBindings.front();
 
             if (binding.slot != 0)
             {
@@ -234,7 +235,7 @@ namespace wow::exporters
             }
 
             if (!binding.diffuseUsage.rgb ||
-                !binding.effectivePreviewUsage.rgb)
+                !assets::PreviewPolicy::effectiveUsage(material, binding).rgb)
             {
                 return core::Result<void>::failure(
                     makeBatchError(
@@ -251,11 +252,10 @@ namespace wow::exporters
                         "are not supported"));
             }
 
-            if (material.blendMode ==
-                assets::BlendMode::Masked)
+            if (material.state.blendMode == assets::BlendMode::Masked)
             {
                 if (!binding.discardAlphaUsage.alpha ||
-                    !binding.effectivePreviewUsage.alpha)
+                    !assets::PreviewPolicy::effectiveUsage(material, binding).alpha)
                 {
                     return core::Result<void>::failure(
                         makeBatchError(
@@ -264,7 +264,7 @@ namespace wow::exporters
                             "texture alpha usage"));
                 }
             }
-            else if (binding.effectivePreviewUsage.alpha)
+            else if (assets::PreviewPolicy::effectiveUsage(material, binding).alpha)
             {
                 return core::Result<void>::failure(
                     makeBatchError(
@@ -442,11 +442,9 @@ namespace wow::exporters
             const auto batchIndex =
                 *sectionBatches[sectionIndex];
 
-            const auto& batch =
-                batches[batchIndex];
+            const auto& batch = batches[batchIndex];
 
-            const auto& binding =
-                batch.textureBindings.front();
+            const auto& binding = batch.material.textureBindings.front();
 
             const auto textureIndex =
                 findOrAddTexture(
@@ -462,15 +460,11 @@ namespace wow::exporters
                 "material_" +
                 std::to_string(materialIndex);
 
-            material.state =
-                batch.material;
+            material.state = batch.material.state;
 
-            material.diffuseTextureIndex =
-                textureIndex;
+            material.diffuseTextureIndex = textureIndex;
 
-            material.useTextureAlpha =
-                batch.material.blendMode ==
-                assets::BlendMode::Masked;
+            material.useTextureAlpha = (batch.material.state.blendMode == assets::BlendMode::Masked);
 
             material.sampler =
                 binding.sampler;

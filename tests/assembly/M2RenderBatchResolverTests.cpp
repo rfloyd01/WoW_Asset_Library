@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include <gtest/gtest.h>
 
 #include <array>
@@ -184,11 +185,10 @@ namespace wow::assembly
             1u);
 
         EXPECT_EQ(
-            result.value().batch.material.blendMode,
+            result.value().batch.material.state.blendMode,
             assets::BlendMode::Masked);
 
-        EXPECT_TRUE(
-            result.value().batch.material.twoSided);
+        EXPECT_TRUE(result.value().batch.material.state.twoSided);
     }
 
     TEST(M2RenderBatchResolverTests, PreservesResolvedMaterial)
@@ -219,7 +219,7 @@ namespace wow::assembly
             1u);
 
         EXPECT_EQ(
-            result.value().batch.textureBindings[0]
+            result.value().batch.material.textureBindings[0]
             .reference.fileDataId,
             200u);
     }
@@ -296,7 +296,7 @@ namespace wow::assembly
             1u);
 
         EXPECT_EQ(
-            resolved.batch.textureBindings[0],
+            resolved.batch.material.textureBindings[0],
             resolved.textureResolution.bindings[0]
             .binding);
     }
@@ -463,7 +463,7 @@ namespace wow::assembly
             result.value().isFullyResolved());
 
         EXPECT_EQ(
-            result.value().batch.material.blendMode,
+            result.value().batch.material.state.blendMode,
             assets::BlendMode::Unknown);
     }
 
@@ -727,15 +727,15 @@ namespace wow::assembly
             316u);
 
         EXPECT_EQ(
-            batch.material.blendMode,
+            batch.material.state.blendMode,
             assets::BlendMode::Opaque);
 
-        EXPECT_FALSE(batch.material.twoSided);
+        EXPECT_FALSE(batch.material.state.twoSided);
 
         ASSERT_EQ(batch.textureBindingCount(), 1u);
 
         const auto& texture =
-            batch.textureBindings[0];
+            batch.material.textureBindings[0];
 
         EXPECT_EQ(
             texture.reference.fileDataId,
@@ -749,8 +749,8 @@ namespace wow::assembly
             texture.sampler.addressV,
             assets::TextureAddressMode::Repeat);
 
-        EXPECT_TRUE(texture.effectivePreviewUsage.rgb);
-        EXPECT_FALSE(texture.effectivePreviewUsage.alpha);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batch.material, texture).rgb);
+        EXPECT_FALSE(assets::PreviewPolicy::effectiveUsage(batch.material, texture).alpha);
     }
 
     TEST(M2RenderBatchResolverTests, ResolvesCanopyTree)
@@ -831,30 +831,25 @@ namespace wow::assembly
                 expectedTriangles[i]);
 
             EXPECT_EQ(
-                batch.material.blendMode,
+                batch.material.state.blendMode,
                 i == 0
                 ? assets::BlendMode::Opaque
                 : assets::BlendMode::Masked);
 
             EXPECT_EQ(
-                batch.material.twoSided,
+                batch.material.state.twoSided,
                 i != 0);
 
             ASSERT_EQ(batch.textureBindingCount(), 1u);
 
             const auto& texture =
-                batch.textureBindings[0];
+                batch.material.textureBindings[0];
 
-            EXPECT_EQ(
-                texture.reference.fileDataId,
-                expectedIds[i]);
+            EXPECT_EQ(texture.reference.fileDataId, expectedIds[i]);
 
-            EXPECT_TRUE(
-                texture.effectivePreviewUsage.rgb);
+            EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batch.material, texture).rgb);
 
-            EXPECT_EQ(
-                texture.effectivePreviewUsage.alpha,
-                i != 0);
+            EXPECT_EQ(assets::PreviewPolicy::effectiveUsage(batch.material, texture).alpha, i != 0);
         }
 
         const auto& first =
@@ -864,9 +859,9 @@ namespace wow::assembly
             result.value()[3].batch;
 
         EXPECT_EQ(
-            first.textureBindings[0].reference,
-            last.textureBindings[0].reference);
+            first.material.textureBindings[0].reference,
+            last.material.textureBindings[0].reference);
 
-        EXPECT_NE(first.material, last.material);
+        EXPECT_NE(first.material.state, last.material.state);
     }
 }

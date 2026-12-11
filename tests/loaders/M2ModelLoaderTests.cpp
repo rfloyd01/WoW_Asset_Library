@@ -1,3 +1,4 @@
+#include "wow/assets/PreviewPolicy.h"
 #include "wow/formats/m2/M2NativeData.h"
 #include "wow/formats/m2/skin/SkinNativeData.h"
 #include "wow/formats/m2/M2Header.h"
@@ -268,12 +269,9 @@ namespace wow::loaders
 
         ASSERT_EQ(batches.size(), 1u);
 
-        EXPECT_EQ(
-            batches[0].material.blendMode,
-            assets::BlendMode::Masked);
+        EXPECT_EQ(batches[0].material.state.blendMode, assets::BlendMode::Masked);
 
-        EXPECT_TRUE(
-            batches[0].material.twoSided);
+        EXPECT_TRUE(batches[0].material.state.twoSided);
     }
 
     TEST(M2ModelLoaderTests, ResolvesShaderSelection)
@@ -315,7 +313,7 @@ namespace wow::loaders
         ASSERT_EQ(batches[0].textureBindingCount(), 1u);
 
         const auto& binding =
-            batches[0].textureBindings[0];
+            batches[0].material.textureBindings[0];
 
         EXPECT_EQ(
             binding.reference.fileDataId,
@@ -333,8 +331,8 @@ namespace wow::loaders
             binding.sampler.addressV,
             assets::TextureAddressMode::Repeat);
 
-        EXPECT_TRUE(binding.effectivePreviewUsage.rgb);
-        EXPECT_TRUE(binding.effectivePreviewUsage.alpha);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[0].material, binding).rgb);
+        EXPECT_TRUE(assets::PreviewPolicy::effectiveUsage(batches[0].material, binding).alpha);
     }
 
     TEST(M2ModelLoaderTests, LegacyAndChunkedGeometryMatch)

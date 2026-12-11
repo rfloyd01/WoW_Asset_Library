@@ -102,7 +102,7 @@ namespace wow::assembly
 
         // Preserve known semantic facts and distinct native variants. Full
         // pixel expressions remain unresolved until the rendering phase.
-        auto& shader = resolved.batch.shader;
+        auto& shader = resolved.batch.material.shader;
         const auto& selection = resolved.shaderSelection;
         const auto& layout = resolved.coordinateLayout;
         const auto& traits = resolved.pixelTraits;
@@ -125,12 +125,12 @@ namespace wow::assembly
 
         // Construct engine-independent representation.
         resolved.batch.sectionIndex = textureUnit.skinSectionIndex;
-        resolved.batch.material = resolved.resolvedMaterial.state;
-        resolved.batch.textureBindings.reserve( resolved.textureResolution.bindingCount());
+        resolved.batch.material.state = resolved.resolvedMaterial.state;
+        resolved.batch.material.textureBindings.reserve( resolved.textureResolution.bindingCount());
 
         for (const auto& binding : resolved.textureResolution.bindings)
         {
-            resolved.batch.textureBindings.push_back(binding.binding);
+            resolved.batch.material.textureBindings.push_back(binding.binding);
         }
 
         return Result::success(std::move(resolved));

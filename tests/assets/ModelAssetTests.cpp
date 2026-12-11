@@ -151,8 +151,8 @@ namespace wow::assets
         auto first = makeBatch(0);
         auto second = makeBatch(1);
 
-        first.textureBindings.resize(2);
-        second.textureBindings.resize(3);
+        first.material.textureBindings.resize(2);
+        second.material.textureBindings.resize(3);
 
         const auto result = ModelAsset::create(
             "TestModel",
@@ -310,7 +310,7 @@ namespace wow::assets
         auto first = makeBatch(0);
         auto second = makeBatch(0);
 
-        second.material.blendMode =
+        second.material.state.blendMode =
             BlendMode::Additive;
 
         const auto result = ModelAsset::create(
@@ -355,7 +355,7 @@ namespace wow::assets
     {
         auto batch = makeBatch();
 
-        batch.material.blendMode =
+        batch.material.state.blendMode =
             BlendMode::Unknown;
 
         const auto result = ModelAsset::create(
@@ -367,7 +367,7 @@ namespace wow::assets
 
         EXPECT_EQ(
             result.value().renderBatches()[0]
-            .material.blendMode,
+            .material.state.blendMode,
             BlendMode::Unknown);
     }
 

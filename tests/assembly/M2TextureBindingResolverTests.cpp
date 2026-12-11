@@ -593,8 +593,8 @@ namespace wow::assembly
         EXPECT_TRUE(binding.diffuseUsage.rgb);
         EXPECT_FALSE(binding.diffuseUsage.alpha);
 
-        EXPECT_TRUE(binding.effectivePreviewUsage.rgb);
-        EXPECT_FALSE(binding.effectivePreviewUsage.alpha);
+        EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureRgb(binding.slot));
+        EXPECT_FALSE(result.value().effectivePreviewDependencies.usesTextureAlpha(binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, ResolvesMaskedTextureUsage)
@@ -621,8 +621,8 @@ namespace wow::assembly
         EXPECT_TRUE(binding.diffuseUsage.rgb);
         EXPECT_TRUE(binding.discardAlphaUsage.alpha);
 
-        EXPECT_TRUE(binding.effectivePreviewUsage.rgb);
-        EXPECT_TRUE(binding.effectivePreviewUsage.alpha);
+        EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureRgb(binding.slot));
+        EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureAlpha(binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, OpaqueBlendExcludesDiscardAlpha)
@@ -647,7 +647,7 @@ namespace wow::assembly
             result.value().bindings[0].binding;
 
         EXPECT_TRUE(binding.discardAlphaUsage.alpha);
-        EXPECT_FALSE(binding.effectivePreviewUsage.alpha);
+        EXPECT_FALSE(result.value().effectivePreviewDependencies.usesTextureAlpha(binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, PreservesSpecularOnlyTexture)
@@ -680,7 +680,7 @@ namespace wow::assembly
             bindings[1].binding.isUsedByCalculations());
 
         EXPECT_FALSE(
-            bindings[1].binding.isUsedByPreview());
+            result.value().effectivePreviewDependencies.usesTexture(bindings[1].binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, AppliesPixelCoordinateOverrides)
@@ -752,8 +752,8 @@ namespace wow::assembly
         EXPECT_EQ(mask.coordinates.source, Source::UV1);
         EXPECT_EQ(mask.coordinates.transformSlot, Slot::Second);
 
-        EXPECT_FALSE(mask.effectivePreviewUsage.rgb);
-        EXPECT_TRUE(mask.effectivePreviewUsage.alpha);
+        EXPECT_FALSE(result.value().effectivePreviewDependencies.usesTextureRgb(mask.slot));
+        EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureAlpha(mask.slot));
     }
 
     TEST(M2TextureBindingResolverTests, PreservesUnusedDeclaredTexture)
@@ -785,7 +785,7 @@ namespace wow::assembly
             bindings[1].binding.isUsedByCalculations());
 
         EXPECT_FALSE(
-            bindings[1].binding.isUsedByPreview());
+            result.value().effectivePreviewDependencies.usesTexture(bindings[1].binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, PreservesUnknownShaderBindings)
@@ -1025,8 +1025,8 @@ namespace wow::assembly
         EXPECT_EQ(binding.coordinates.source, Source::UV0);
         EXPECT_EQ(binding.coordinates.transformSlot, Slot::First);
 
-        EXPECT_TRUE(binding.effectivePreviewUsage.rgb);
-        EXPECT_FALSE(binding.effectivePreviewUsage.alpha);
+        EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureRgb(binding.slot));
+        EXPECT_FALSE(result.value().effectivePreviewDependencies.usesTextureAlpha(binding.slot));
     }
 
     TEST(M2TextureBindingResolverTests, ResolvesAllCanopyTreeBatches)
@@ -1090,10 +1090,10 @@ namespace wow::assembly
 
             EXPECT_EQ(binding.coordinates.source, Source::UV0);
 
-            EXPECT_TRUE(binding.effectivePreviewUsage.rgb);
+            EXPECT_TRUE(result.value().effectivePreviewDependencies.usesTextureRgb(binding.slot));
 
             EXPECT_EQ(
-                binding.effectivePreviewUsage.alpha,
+                result.value().effectivePreviewDependencies.usesTextureAlpha(binding.slot),
                 i != 0);
         }
     }
@@ -1135,7 +1135,7 @@ namespace wow::assembly
         EXPECT_EQ(first.coordinates, second.coordinates);
 
         EXPECT_NE(
-            first.effectivePreviewUsage,
-            second.effectivePreviewUsage);
+            opaque.value().effectivePreviewDependencies,
+            masked.value().effectivePreviewDependencies);
     }
 }

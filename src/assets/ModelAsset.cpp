@@ -82,31 +82,31 @@ namespace wow::assets
         return create(std::move(name), std::move(mesh), std::move(batches), std::move(materials));
     }
 
-    std::span<const Material> ModelAsset::materials() const noexcept
+    std::span<const Material> ModelAsset::materials() const & noexcept
     {
         return m_materials;
     }
 
     const std::string&
-        ModelAsset::name() const noexcept
+        ModelAsset::name() const & noexcept
     {
         return m_name;
     }
 
     const StaticMesh&
-        ModelAsset::mesh() const noexcept
+        ModelAsset::mesh() const & noexcept
     {
         return m_mesh;
     }
 
     std::span<const MeshSection>
-        ModelAsset::sections() const noexcept
+        ModelAsset::sections() const & noexcept
     {
         return m_mesh.sections();
     }
 
     std::span<const RenderBatch>
-        ModelAsset::renderBatches() const noexcept
+        ModelAsset::renderBatches() const & noexcept
     {
         return m_renderBatches;
     }
@@ -160,7 +160,7 @@ namespace wow::assets
     }
 
     const math::BoundingBox&
-        ModelAsset::boundingBox() const noexcept
+        ModelAsset::boundingBox() const & noexcept
     {
         return m_mesh.boundingBox();
     }

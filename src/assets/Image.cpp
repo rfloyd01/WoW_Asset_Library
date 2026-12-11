@@ -94,19 +94,19 @@ namespace wow::assets
         return m_pixels.size() * sizeof(Rgba8);
     }
 
-    std::span<Rgba8> Image::pixels() noexcept
+    std::span<Rgba8> Image::pixels() & noexcept
     {
         return m_pixels;
     }
 
     std::span<const Rgba8>
-        Image::pixels() const noexcept
+        Image::pixels() const & noexcept
     {
         return m_pixels;
     }
 
     std::span<const std::byte>
-        Image::data() const noexcept
+        Image::data() const & noexcept
     {
         return std::as_bytes(
             std::span<const Rgba8>{m_pixels}

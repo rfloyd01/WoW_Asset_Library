@@ -157,19 +157,19 @@ namespace wow::assets
         return Result::success(std::move(*this));
     }
 
-    std::span<const MeshSection> StaticMesh::sections() const noexcept
+    std::span<const MeshSection> StaticMesh::sections() const & noexcept
     {
         return m_sections;
     }
 
     std::span<const MeshVertex>
-        StaticMesh::vertices() const noexcept
+        StaticMesh::vertices() const & noexcept
     {
         return m_vertices;
     }
 
     std::span<const std::uint32_t>
-        StaticMesh::indices() const noexcept
+        StaticMesh::indices() const & noexcept
     {
         return m_indices;
     }
@@ -198,7 +198,7 @@ namespace wow::assets
     }
 
     const math::BoundingBox&
-        StaticMesh::boundingBox() const noexcept
+        StaticMesh::boundingBox() const & noexcept
     {
         return m_boundingBox;
     }

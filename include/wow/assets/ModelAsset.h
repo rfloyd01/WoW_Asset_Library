@@ -16,6 +16,9 @@ namespace wow::assets
     class ModelAsset
     {
     public:
+        // Borrowed views/references require a live lvalue owner. Assignment,
+        // move and destruction invalidate the borrowing contract. Copies own
+        // independent storage; moved-from objects may be destroyed or assigned.
         [[nodiscard]]
         static core::Result<ModelAsset> create(
             std::string name,
@@ -29,19 +32,24 @@ namespace wow::assets
             std::vector<RenderBatchDraft> drafts);
 
         [[nodiscard]]
-        std::span<const Material> materials() const noexcept;
+        std::span<const Material> materials() const & noexcept;
+        std::span<const Material> materials() const && = delete;
 
         [[nodiscard]]
-        const std::string& name() const noexcept;
+        const std::string& name() const & noexcept;
+        const std::string& name() const && = delete;
 
         [[nodiscard]]
-        const StaticMesh& mesh() const noexcept;
+        const StaticMesh& mesh() const & noexcept;
+        const StaticMesh& mesh() const && = delete;
 
         [[nodiscard]]
-        std::span<const MeshSection> sections() const noexcept;
+        std::span<const MeshSection> sections() const & noexcept;
+        std::span<const MeshSection> sections() const && = delete;
 
         [[nodiscard]]
-        std::span<const RenderBatch> renderBatches() const noexcept;
+        std::span<const RenderBatch> renderBatches() const & noexcept;
+        std::span<const RenderBatch> renderBatches() const && = delete;
 
         [[nodiscard]]
         std::size_t vertexCount() const noexcept;
@@ -65,7 +73,8 @@ namespace wow::assets
         bool empty() const noexcept;
 
         [[nodiscard]]
-        const math::BoundingBox& boundingBox() const noexcept;
+        const math::BoundingBox& boundingBox() const & noexcept;
+        const math::BoundingBox& boundingBox() const && = delete;
 
     private:
         ModelAsset(

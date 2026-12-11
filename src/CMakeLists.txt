@@ -1,5 +1,6 @@
 ﻿add_library(wow_asset_library STATIC
     assets/Image.cpp
+    assets/TextureAsset.cpp
     assets/StaticMesh.cpp
     assets/ModelAsset.cpp
     assembly/M2MeshAssembler.cpp

@@ -466,3 +466,32 @@ W3.7 introduces value-owned Material in RenderBatch; user reported 1,855 passing
 ### W3.9 — Material-indexed batches
 
 W3.8 unit validation reported successful (1,857 tests). W3.9 candidate: ModelAsset owns an immutable material table exposed as a const span. RenderBatch stores sectionIndex and materialIndex; construction validates both references. RenderBatchDraft retains value-owned material for assembly and native diagnostics; createFromDrafts assigns one material per draft in original order, without deduplication. Explicit indexed construction permits shared material entries. textureBindingCount retains per-batch counting semantics. Export and snapshot consistency checks compare section and referenced material against native diagnostics. Snapshot schema and baseline files are unchanged; output equivalence is pending validation. Four new tests are expected (1,861 total). Changed production translation units passed GCC C++20 syntax checks; MSVC builds, unit tests, four-model regression, Blender checks and five-run Release benchmarks remain pending. W3.10 ownership and W3.11 TextureAsset remain open.
+
+## W3 final acceptance — 2026-12-11
+
+This entry supersedes pending validation statements in the preceding W3 implementation history. All eleven numbered packages are implemented and accepted for their intended scope. The final condensed source archive was reviewed against the common asset contracts. No blocking defect was identified in the reviewed scope. E1 automated validation and E2 performance accepted; E3 source audit accepted. E4 local manual confirmation, evidence preservation and commit/push remain pending. No new milestone tag: M3 remains gated on W5.
+
+W3.10: Image, StaticMesh and ModelAsset borrowed accessors require lvalue owners; deleted rvalue overloads prevent direct borrowing from temporary owners. Copies own independent storage; move, assignment and destruction invalidate the borrowing contract. This is not a general lifetime proof for all callers. W3.11: TextureAsset owns a scoped ResourceIdentity and consecutive decoded RGBA8 Image mip levels, including valid partial chains. Construction checks identity, dimensions, pixel count and maximum chain length. No native payload, cache or loader integration is introduced. Six runtime tests and eight compile-time checks are registered through TextureAssetTests.cpp. Common assets have no direct native format includes. Material tables are model-owned; section/material indices are checked; draft conversion preserves order and does not deduplicate. PreviewPolicy derives preview usage without storing it in authoritative bindings. Shader semantics remain partial; semantic equivalence is conservatively false. Native provenance is retained.
+
+Final local validation: 1,865 unit and two integration tests passed in each of Debug and Release; 47 automated checks passed, one expected Waterfall textured-export rejection, zero unexpected failures, skips or missing prerequisites. Committed snapshots unchanged; statue package and Waterfall geometry reference hashes matched. User reported clean rebuild resolved stale-object linker errors without source changes. Validation log records HEAD 974f84e14516acbfb07809ae5c39f11b47dbf4b8 with uncommitted W3.10–11 changes, not the eventual closeout commit. Manual native-record and Blender comparison is required before cleanup; not independently verified here. No independent full MSVC build was performed during this audit.
+
+W3 dispositions: F-015 resolved for scheduled W1.4/W3.10 scope; F-027, F-029, F-035 and F-037 resolved for scheduled scope. F-028 W3.3 resolved, W5.1 open. F-030 common representation established, complete semantics W4.6–10 open. F-031 model material ownership established, deduplication W5.5 open. F-032 scoped identity established, canonical alias resolution W6.2 open. F-033 preview policy separated, shader analysis W4.9 open. F-036 remains partial: physical units, semantic axes, handedness, front-face and UV origin require evidence. F-034 and F-038 remain open. Other findings unchanged.
+
+Final W3 Release benchmark: five independent warm-cache runs, three warmups and 20 measured iterations per operation per run; mean of run medians and sample standard deviation (ms). No exclusions.
+
+| Asset | Operation | Mean median | Sample SD |
+|---|---|---:|---:|
+| DesolaceRock01 | M2_SKIN_read | 0.17677 | 0.01901853 |
+| DesolaceRock01 | M2_SKIN_parse_and_assemble_memory | 0.04498 | 0.00711588 |
+| DesolaceRock01 | manifest_aware_load | 0.40719 | 0.00792389 |
+| DesolaceRock01 | BLP_read_parse_decode_all_mips | 4.71092 | 0.08158703 |
+| DesolaceRock01 | OBJ_MTL_TGA_export | 13.24417 | 0.09958219 |
+| DesolaceRock01 | load_and_export | 13.82907 | 0.37802108 |
+| SwampSorrowCanopyTree02 | M2_SKIN_read | 0.17151 | 0.00307234 |
+| SwampSorrowCanopyTree02 | M2_SKIN_parse_and_assemble_memory | 0.03522 | 0.00509087 |
+| SwampSorrowCanopyTree02 | manifest_aware_load | 0.42702 | 0.01153205 |
+| SwampSorrowCanopyTree02 | BLP_read_parse_decode_all_mips | 26.15364 | 0.40275939 |
+| SwampSorrowCanopyTree02 | OBJ_MTL_TGA_export | 37.40197 | 1.00011702 |
+| SwampSorrowCanopyTree02 | load_and_export | 37.68403 | 0.82230090 |
+
+Accepted as next baseline. Compared with W3.9, end-to-end rock +0.77%, tree -1.27%; no blocking performance regression identified.

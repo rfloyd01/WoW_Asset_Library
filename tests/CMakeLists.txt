@@ -18,6 +18,7 @@ add_subdirectory(regression)
 add_executable(wow_asset_tests
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
+    assets/TextureAssetTests.cpp
     assets/MeshSectionTests.cpp
     assets/MaterialStateTests.cpp
     assets/TextureReferenceTests.cpp

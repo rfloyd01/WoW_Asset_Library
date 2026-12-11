@@ -15,6 +15,9 @@ namespace wow::assets
     class StaticMesh
     {
     public:
+        // Borrowed views/references require a live lvalue owner. Assignment,
+        // move and destruction invalidate the borrowing contract. Copies own
+        // independent storage; moved-from objects may be destroyed or assigned.
         [[nodiscard]]
         static core::Result<StaticMesh> create(
             std::vector<MeshVertex> vertices,
@@ -26,15 +29,20 @@ namespace wow::assets
         core::Result<StaticMesh> withSections(std::vector<MeshSection> sections) &&;
 
         [[nodiscard]]
-        std::span<const MeshSection> sections() const noexcept;
+        std::span<const MeshSection> sections() const & noexcept;
+        std::span<const MeshSection> sections() const && = delete;
 
         [[nodiscard]]
         std::span<const MeshVertex>
-            vertices() const noexcept;
+            vertices() const & noexcept;
+        std::span<const MeshVertex>
+            vertices() const && = delete;
 
         [[nodiscard]]
         std::span<const std::uint32_t>
-            indices() const noexcept;
+            indices() const & noexcept;
+        std::span<const std::uint32_t>
+            indices() const && = delete;
 
         [[nodiscard]]
         std::size_t vertexCount() const noexcept;
@@ -50,7 +58,9 @@ namespace wow::assets
 
         [[nodiscard]]
         const math::BoundingBox&
-            boundingBox() const noexcept;
+            boundingBox() const & noexcept;
+        const math::BoundingBox&
+            boundingBox() const && = delete;
 
     private:
         StaticMesh(

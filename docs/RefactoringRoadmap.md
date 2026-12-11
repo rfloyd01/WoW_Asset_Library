@@ -133,19 +133,19 @@ Exit gate: Native records, geometry and decoded pixels preserved.
 
 ### W3 — Common assets
 
-- [ ] W3.1 — Consolidate headers (implementation delivered; validation pending)
-- [ ] W3.2 — Vertex validation (implementation delivered; validation pending)
-- [ ] W3.3 — Mesh section ownership (implementation delivered; validation pending)
-- [ ] W3.4 — Document coordinates (implementation delivered; validation pending)
-- [ ] W3.5 — Resource identity
-- [ ] W3.6 — Shared Shader contract
-- [x] W3.7 — Material representation (1,855 tests reported passing; regression deferred)
-- [x] W3.8 — Separate preview policy (1,857 tests reported passing; regression deferred)
-- [ ] W3.9 — Material-indexed batches (implementation candidate; validation pending)
-- [ ] W3.10 — Ownership contracts
-- [ ] W3.11 — TextureAsset
+- [x] W3.1 — Consolidate headers
+- [x] W3.2 — Vertex validation
+- [x] W3.3 — Mesh section ownership
+- [x] W3.4 — Document coordinates
+- [x] W3.5 — Resource identity
+- [x] W3.6 — Shared Shader contract
+- [x] W3.7 — Material representation
+- [x] W3.8 — Separate preview policy
+- [x] W3.9 — Material-indexed batches
+- [x] W3.10 — Ownership contracts
+- [x] W3.11 — TextureAsset
 
-Exit gate: Common types express existing rendering without native records.
+Exit gate: Common types express existing rendering without native records. E1–E3 accepted for W3 scope; E4 pending local confirmation and checkpoint.
 
 ### W4 — Rendering
 
@@ -338,3 +338,13 @@ W3.7 introduces value-owned Material in RenderBatch; user reported 1,855 passing
 ### W3.9 — Material-indexed batches
 
 W3.8 unit validation reported successful (1,857 tests). W3.9 candidate: ModelAsset owns an immutable material table exposed as a const span. RenderBatch stores sectionIndex and materialIndex; construction validates both references. RenderBatchDraft retains value-owned material for assembly and native diagnostics; createFromDrafts assigns one material per draft in original order, without deduplication. Explicit indexed construction permits shared material entries. textureBindingCount retains per-batch counting semantics. Export and snapshot consistency checks compare section and referenced material against native diagnostics. Snapshot schema and baseline files are unchanged; output equivalence is pending validation. Four new tests are expected (1,861 total). Changed production translation units passed GCC C++20 syntax checks; MSVC builds, unit tests, four-model regression, Blender checks and five-run Release benchmarks remain pending. W3.10 ownership and W3.11 TextureAsset remain open.
+
+## W3 final acceptance — 2026-12-11
+
+This entry supersedes pending validation statements in the preceding W3 implementation history. All eleven numbered packages are implemented and accepted for their intended scope. The final condensed source archive was reviewed against the common asset contracts. No blocking defect was identified in the reviewed scope. E1 automated validation and E2 performance accepted; E3 source audit accepted. E4 local manual confirmation, evidence preservation and commit/push remain pending. No new milestone tag: M3 remains gated on W5.
+
+W3.10: Image, StaticMesh and ModelAsset borrowed accessors require lvalue owners; deleted rvalue overloads prevent direct borrowing from temporary owners. Copies own independent storage; move, assignment and destruction invalidate the borrowing contract. This is not a general lifetime proof for all callers. W3.11: TextureAsset owns a scoped ResourceIdentity and consecutive decoded RGBA8 Image mip levels, including valid partial chains. Construction checks identity, dimensions, pixel count and maximum chain length. No native payload, cache or loader integration is introduced. Six runtime tests and eight compile-time checks are registered through TextureAssetTests.cpp. Common assets have no direct native format includes. Material tables are model-owned; section/material indices are checked; draft conversion preserves order and does not deduplicate. PreviewPolicy derives preview usage without storing it in authoritative bindings. Shader semantics remain partial; semantic equivalence is conservatively false. Native provenance is retained.
+
+Final local validation: 1,865 unit and two integration tests passed in each of Debug and Release; 47 automated checks passed, one expected Waterfall textured-export rejection, zero unexpected failures, skips or missing prerequisites. Committed snapshots unchanged; statue package and Waterfall geometry reference hashes matched. User reported clean rebuild resolved stale-object linker errors without source changes. Validation log records HEAD 974f84e14516acbfb07809ae5c39f11b47dbf4b8 with uncommitted W3.10–11 changes, not the eventual closeout commit. Manual native-record and Blender comparison is required before cleanup; not independently verified here. No independent full MSVC build was performed during this audit.
+
+W3 dispositions: F-015 resolved for scheduled W1.4/W3.10 scope; F-027, F-029, F-035 and F-037 resolved for scheduled scope. F-028 W3.3 resolved, W5.1 open. F-030 common representation established, complete semantics W4.6–10 open. F-031 model material ownership established, deduplication W5.5 open. F-032 scoped identity established, canonical alias resolution W6.2 open. F-033 preview policy separated, shader analysis W4.9 open. F-036 remains partial: physical units, semantic axes, handedness, front-face and UV origin require evidence. F-034 and F-038 remain open. Other findings unchanged.

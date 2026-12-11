@@ -14,6 +14,9 @@ namespace wow::assets
     class Image
     {
     public:
+        // Borrowed views/references require a live lvalue owner. Assignment,
+        // move and destruction invalidate the borrowing contract. Copies own
+        // independent storage; moved-from objects may be destroyed or assigned.
 
         [[nodiscard]]
         static core::Result<Image> create(
@@ -37,15 +40,20 @@ namespace wow::assets
         std::size_t dataSize() const noexcept;
 
         [[nodiscard]]
-        std::span<Rgba8> pixels() noexcept;
+        std::span<Rgba8> pixels() & noexcept;
+        std::span<Rgba8> pixels() && = delete;
 
         [[nodiscard]]
         std::span<const Rgba8>
-            pixels() const noexcept;
+            pixels() const & noexcept;
+        std::span<const Rgba8>
+            pixels() const && = delete;
 
         [[nodiscard]]
         std::span<const std::byte>
-            data() const noexcept;
+            data() const & noexcept;
+        std::span<const std::byte>
+            data() const && = delete;
 
     private:
 

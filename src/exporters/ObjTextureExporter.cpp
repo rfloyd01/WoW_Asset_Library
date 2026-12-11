@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
+#include "wow/io/PathUtils.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
@@ -179,7 +180,7 @@ namespace wow::exporters
             std::error_code error;
 
             auto root =
-                std::filesystem::absolute(
+                io::normalizeAbsolutePath(
                     outputDirectory,
                     error);
 
@@ -191,9 +192,6 @@ namespace wow::exporters
                     std::nullopt
                     });
             }
-
-            root = root.lexically_normal();
-            root.make_preferred();
 
             ExportPlan plan;
 
@@ -282,10 +280,7 @@ namespace wow::exporters
                 }
 
                 auto destination =
-                    (root / texture.relativePath)
-                    .lexically_normal();
-
-                destination.make_preferred();
+                    io::normalizeLexicalPath(root / texture.relativePath);
 
                 plan.push_back({
                     fileDataId,

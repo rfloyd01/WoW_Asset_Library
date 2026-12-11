@@ -57,6 +57,7 @@ add_executable(wow_asset_tests
     io/ArrayValidationTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryMathReaderTests.cpp
+    io/PathUtilsTests.cpp
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp
     io/ChunkReaderTests.cpp

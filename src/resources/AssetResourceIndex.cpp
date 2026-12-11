@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "wow/core/Error.h"
+#include "wow/io/PathUtils.h"
 
 namespace wow::resources
 {
@@ -30,7 +31,7 @@ namespace wow::resources
             std::error_code error;
 
             auto absolutePath =
-                std::filesystem::absolute(
+                io::normalizeAbsolutePath(
                     path,
                     error);
 
@@ -44,11 +45,6 @@ namespace wow::resources
                     std::nullopt
                     });
             }
-
-            absolutePath =
-                absolutePath.lexically_normal();
-
-            absolutePath.make_preferred();
 
             return PathResult::success(
                 std::move(absolutePath));

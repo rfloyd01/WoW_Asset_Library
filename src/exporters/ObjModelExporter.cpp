@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "wow/core/Error.h"
+#include "wow/io/PathUtils.h"
 #include "wow/assembly/M2VertexShader.h"
 #include "wow/assembly/M2PixelShader.h"
 
@@ -308,7 +309,7 @@ namespace wow::exporters
             std::error_code error;
 
             auto directory =
-                std::filesystem::absolute(
+                io::normalizeAbsolutePath(
                     outputDirectory,
                     error);
 
@@ -321,11 +322,6 @@ namespace wow::exporters
                     std::nullopt
                     });
             }
-
-            directory =
-                directory.lexically_normal();
-
-            directory.make_preferred();
 
             const auto status =
                 std::filesystem::status(

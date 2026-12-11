@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 9 resolved, 1 deferred, 62 open or partially addressed (including F-016 outside the validated scope).
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 10 resolved, 1 deferred, 61 open or partially addressed (including F-016 outside the validated scope).
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Open |
 | F-047 | P2 | Resolution completeness | W4.10 | Open |
 | F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Open |
-| F-049 | P3 | Filesystem normalization | W1.9 | Open |
+| F-049 | P3 | Filesystem normalization | W1.9 | Resolved |
 | F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
 | F-051 | P1 | Quadratic index registration copying | W6.3 | Open |
 | F-052 | P2 | Cohesive native parsing orchestration | W2.11–12/W7.1 | Open |
@@ -150,10 +150,20 @@ Validation: 13 ArrayParserTests and 9 ArrayValidationTests added, covering trave
 
 ## W1.8 — Shared binary math reading helpers (2026-12-08)
 
-Validated; commit pending. F-021 is resolved for the identified native parser consumers. `wow::io::BinaryMathReader` (header and implementation) provides free functions `readVector2`, `readVector3` and `readBoundingBox`, returning `core::Result` of the canonical math types. Math types remain independent of I/O. A compile-time assertion requires four-byte floats; byte order is delegated to BinaryReader. Components are read in X/Y/Z order, with bounding boxes read minimum then maximum using two vector reads.
+Validated; commit not independently confirmed. F-021 is resolved for the identified native parser consumers. `wow::io::BinaryMathReader` (header and implementation) provides free functions `readVector2`, `readVector3` and `readBoundingBox`, returning `core::Result` of the canonical math types. Math types remain independent of I/O. A compile-time assertion requires four-byte floats; byte order is delegated to BinaryReader. Components are read in X/Y/Z order, with bounding boxes read minimum then maximum using two vector reads.
 
 Each helper preflights the complete byte range (8, 12 or 24 bytes). Insufficient input returns OutOfBounds with the absolute starting position (or absent offset when unknown) and leaves the cursor unchanged. Diagnostics are `Incomplete Vector2.`, `Incomplete Vector3.` and `Incomplete BoundingBox.` respectively. Successful reads advance by the full size. No coordinate conversion, finite-value checks or bounds normalization occurs at this layer.
 
 Five local helpers and seven call sites were migrated across M2HeaderParser, M2VertexParser and SkinSubmeshParser. Existing full-header/record checks and guarded Result access preserve parser diagnostics and native layouts. No changes to BinaryReader or math types. Six production files added or modified, including the source CMake registration. The condensed source excludes tools; independent repository-wide helper inventory is not established.
 
-Validation: 13 new BinaryMathReaderTests registered in tests/CMakeLists.txt cover component ordering, successful cursor advancement, truncation and unchanged cursor, absolute and unknown offsets, sequential reads, non-finite values and inverted bounds. User confirmed all 1,811 tests pass in Debug and Release (1,798 + 13), both real-asset regressions pass, committed snapshots remain unchanged and Git whitespace checks pass. This is 162 tests above M0 and 104 above M1. Production syntax checks used GCC; full MSVC and runtime validation is user-reported. No new performance benchmark or baseline regeneration. Next: W1.9 filesystem normalization, followed by the W1 exit gate including F-008.
+Validation: 13 new BinaryMathReaderTests registered in tests/CMakeLists.txt cover component ordering, successful cursor advancement, truncation and unchanged cursor, absolute and unknown offsets, sequential reads, non-finite values and inverted bounds. User confirmed all 1,811 tests pass in Debug and Release (1,798 + 13), both real-asset regressions pass, committed snapshots remain unchanged and Git whitespace checks pass. This is 162 tests above M0 and 104 above M1. Production syntax checks used GCC; full MSVC and runtime validation is user-reported. No new performance benchmark or baseline regeneration. Subsequently validated in W1.9.
+
+## W1.9 — Filesystem normalization (2026-12-10)
+
+Validated; commit pending. F-049 resolved for existing production normalization sites. `include/wow/io/PathUtils.h` and `src/io/PathUtils.cpp` provide three free functions in `wow::io`: `normalizeLexicalPath(path)` applies lexical normalization and preferred separators; `normalizeAbsolutePath(path, error_code&)` delegates absolute conversion to the standard library, returns its result on error, and otherwise applies lexical normalization; `removeTrailingSeparator(path)` removes a trailing separator using parent_path when no filename exists and the path is not its root. Trailing separator removal remains opt-in. These are physical filesystem utilities, not logical WoW resource identity operations. No canonicalization, symlink resolution, case conversion or existence requirement is introduced. Lexical containment is not a symlink security guarantee.
+
+Six normalization sites migrated across AssetResourceIndex, WoWExportManifestLoader, ObjModelExporter and ObjTextureExporter; existing consumer diagnostics and validation remain intact. Only the manifest loader explicitly removes trailing separators. Seven production files added or modified including source CMake registration. User's repository-wide search including untracked files found the underlying normalization operations only in PathUtils.cpp and existing tests. Existing tests retain independent expected-path construction rather than reuse production utilities.
+
+Validation: 15 new PathUtilsTests registered in tests/CMakeLists.txt cover relative and absolute normalization, parent components, preferred separators, empty lexical paths, nonexistent paths, successful error-code clearing, root preservation, trailing separators and idempotence. User confirmed all validation checks, including 1,826 tests in each of Debug and Release (1,811 + 15), both real-asset regressions, unchanged committed snapshots and Git whitespace checks. This is 177 tests above M0 and 119 above M1. Forced absolute-conversion failure is not directly tested because portable failure induction was not established. GCC syntax checks covered PathUtils and three consumers; manifest loader could not be independently compiled due to missing nlohmann/json.hpp. Full MSVC and runtime validation is user-reported. No new benchmark or snapshot regeneration.
+
+All nine planned W1 implementation packages are validated. W1 remains open pending F-008 exhaustive Result consumer audit, final performance comparison against W0, final regression and architectural review, and completion documentation/checkpoint. No new milestone tag; M2 remains gated on W2 completion.

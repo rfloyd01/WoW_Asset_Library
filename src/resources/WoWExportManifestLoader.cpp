@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "wow/core/Error.h"
+#include "wow/io/PathUtils.h"
 #include "wow/io/BinaryFile.h"
 
 namespace wow::resources
@@ -51,7 +52,7 @@ namespace wow::resources
             std::error_code error;
 
             auto result =
-                std::filesystem::absolute(path, error);
+                io::normalizeAbsolutePath(path, error);
 
             if (error)
             {
@@ -63,18 +64,10 @@ namespace wow::resources
                     });
             }
 
-            result = result.lexically_normal();
-
-            result.make_preferred();
-
             // Remove a trailing directory separator,
             // except when the path is a filesystem root.
 
-            if (!result.has_filename() &&
-                result != result.root_path())
-            {
-                result = result.parent_path();
-            }
+            result = io::removeTrailingSeparator(std::move(result));
 
             return PathResult::success(
                 std::move(result));
@@ -228,9 +221,8 @@ namespace wow::resources
                     });
             }
 
-            auto physicalPath = (manifestDirectory / path).lexically_normal();
-
-            physicalPath.make_preferred();
+            auto physicalPath =
+                io::normalizeLexicalPath(manifestDirectory / path);
 
             if (!isWithinRoot(
                 physicalPath,

@@ -140,8 +140,8 @@ Exit gate: Native records, geometry and decoded pixels preserved.
 - [ ] W3.5 — Resource identity
 - [ ] W3.6 — Shared Shader contract
 - [x] W3.7 — Material representation (1,855 tests reported passing; regression deferred)
-- [ ] W3.8 — Separate preview policy (implementation candidate; validation pending)
-- [ ] W3.9 — Material-indexed batches
+- [x] W3.8 — Separate preview policy (1,857 tests reported passing; regression deferred)
+- [ ] W3.9 — Material-indexed batches (implementation candidate; validation pending)
 - [ ] W3.10 — Ownership contracts
 - [ ] W3.11 — TextureAsset
 
@@ -333,3 +333,8 @@ Implementation candidate; local validation pending. Package 1 validation and com
 ### W3.7–W3.8 implementation update
 
 W3.7 introduces value-owned Material in RenderBatch; user reported 1,855 passing tests. W3.8 removes stored effective preview usage from TextureBinding and derives it through PreviewPolicy using authoritative diffuse/discard usage, blend mode and shader discard capability. Native dependency diagnostics and snapshot schema remain unchanged. F-033 remains open for W4.9 shader analysis. Two additional tests are expected (1,857 total); compilation and regression are not independently verified. Expanded regression and five-run benchmarks remain deferred until W3.9.
+
+
+### W3.9 — Material-indexed batches
+
+W3.8 unit validation reported successful (1,857 tests). W3.9 candidate: ModelAsset owns an immutable material table exposed as a const span. RenderBatch stores sectionIndex and materialIndex; construction validates both references. RenderBatchDraft retains value-owned material for assembly and native diagnostics; createFromDrafts assigns one material per draft in original order, without deduplication. Explicit indexed construction permits shared material entries. textureBindingCount retains per-batch counting semantics. Export and snapshot consistency checks compare section and referenced material against native diagnostics. Snapshot schema and baseline files are unchanged; output equivalence is pending validation. Four new tests are expected (1,861 total). Changed production translation units passed GCC C++20 syntax checks; MSVC builds, unit tests, four-model regression, Blender checks and five-run Release benchmarks remain pending. W3.10 ownership and W3.11 TextureAsset remain open.

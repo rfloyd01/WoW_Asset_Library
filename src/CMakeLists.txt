@@ -39,8 +39,8 @@
     formats/skin/SkinTopologyParser.cpp
     formats/skin/SkinSubmeshParser.cpp
     formats/skin/SkinTextureUnitParser.cpp
-    formats/m2/M2MaterialParser.cpp
-    formats/m2/M2TextureParser.cpp
+    formats/m2/M2Material.cpp
+    formats/m2/M2Texture.cpp
     formats/m2/M2LookupParser.cpp
     resources/AssetResourceIndex.cpp
     resources/WowExportManifestLoader.cpp

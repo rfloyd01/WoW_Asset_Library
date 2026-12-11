@@ -1,4 +1,4 @@
-#include "wow/formats/m2/M2MaterialParser.h"
+#include "wow/formats/m2/M2Material.h"
 
 #include <utility>
 #include "wow/io/ArrayParser.h"

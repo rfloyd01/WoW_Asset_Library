@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/formats/m2/M2TextureParser.h"
+#include "wow/formats/m2/M2Texture.h"
 
 namespace wow::formats::m2
 {

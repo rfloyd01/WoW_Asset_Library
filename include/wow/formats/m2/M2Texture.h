@@ -6,6 +6,11 @@
 
 #include "wow/io/ArrayDescriptor.h"
 
+#include <span>
+#include <vector>
+#include "wow/core/Result.h"
+#include "wow/io/BinaryReader.h"
+
 namespace wow::formats::m2
 {
     inline constexpr std::size_t
@@ -23,5 +28,20 @@ namespace wow::formats::m2
 
         bool operator==(
             const M2Texture&) const = default;
+    };
+
+    class M2TextureParser
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<M2Texture> read(
+            io::BinaryReader& reader,
+            std::span<const std::byte> modelData);
+
+        [[nodiscard]]
+        static core::Result<std::vector<M2Texture>>
+            parse(
+                std::span<const std::byte> modelData,
+                const io::ArrayDescriptor& descriptor);
     };
 }

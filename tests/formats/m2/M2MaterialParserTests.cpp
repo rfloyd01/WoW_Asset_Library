@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/formats/m2/M2MaterialParser.h"
+#include "wow/formats/m2/M2Material.h"
 
 namespace wow::formats::m2
 {

@@ -1,4 +1,4 @@
-#include "wow/formats/m2/M2TextureParser.h"
+#include "wow/formats/m2/M2Texture.h"
 
 #include <algorithm>
 #include <string>

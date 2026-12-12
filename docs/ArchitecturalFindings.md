@@ -67,7 +67,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Resolved for scheduled scope; index-aware export accepted |
 | F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Candidate addressed; W8.10 validation pending |
 | F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Candidate addressed; W8.10 validation pending |
-| F-064 | P3 | CLI diagnostic formatting | W8.12 | Open |
+| F-064 | P3 | CLI diagnostic formatting | W8.12 | Candidate resolved; exit validation pending |
 | F-065 | P3 | CLI dispatch/argument validation | W8.11 | Candidate addressed; validation pending |
 | F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
 | F-067 | P2 | Filesystem fixtures | W9.6 (incremental) | Open |
@@ -450,3 +450,8 @@ F-058–F-060 are candidate resolved for scheduled scope. F-003/F-004/F-056/F-06
 ## W8.10–W8.11 — Inspector workflows and CLI
 
 W8.6–W8.9 accepted and pushed per user; 1,947 Debug tests passing. Candidate W8.10–W8.11: staged native parsing helpers shared by inspector and geometry export retain partial validation and original error stages; full model loading remains unchanged. BLP supported format labels use shared classification; unsupported labels retain presentation fallback. CLI argument parsing is independently testable; default BLP inspection moves out of main. F-062/F-063/F-065 candidate addressed; F-064 and W8.12 remain open. Five new tests expected, total 1,952. Windows build and runtime tests pending; no benchmark measurements.
+
+
+## W8.12 — Diagnostic formatting
+
+W8.10–W8.11 accepted and committed per user; expected baseline 1,952 Debug tests. Shared inspector-local stream formatter consolidates structured core errors across seven consumers, preserving legacy labels, ordering, optional offsets and hexadecimal presentation. Stage headings and simple operation-specific messages remain at call sites. F-064 candidate resolved; F-034 remains W9.1. Two additional tests expected (1,954 total). W8 exit requires Debug and Release tests, regression and CLI validation, four reference asset visual checks, and architectural audit. Routine benchmarks deferred. No Windows test results or new commit recorded yet.

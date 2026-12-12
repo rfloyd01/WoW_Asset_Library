@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "ManifestInspector.h"
 
 #include <cstddef>
@@ -43,22 +44,7 @@ namespace wow::tools
             std::uint32_t,
             ResourceStatus>;
 
-        void printError(
-            const core::Error& error)
-        {
-            std::cerr
-                << "Error: "
-                << error.message
-                << '\n';
 
-            if (error.offset.has_value())
-            {
-                std::cerr
-                    << "Offset: "
-                    << error.offset.value()
-                    << '\n';
-            }
-        }
 
         void inspectResource(
             const resource_management::WowExportResourceReference&
@@ -241,7 +227,7 @@ namespace wow::tools
 
         if (!manifestResult)
         {
-            printError(manifestResult.error());
+            writeDiagnostic(std::cerr, manifestResult.error(), DiagnosticStyle::DecimalOffset);
 
             return 1;
         }
@@ -278,7 +264,7 @@ namespace wow::tools
 
         if (!registration)
         {
-            printError(registration.error());
+            writeDiagnostic(std::cerr, registration.error(), DiagnosticStyle::DecimalOffset);
 
             return 1;
         }

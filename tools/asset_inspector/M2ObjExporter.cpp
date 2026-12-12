@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "InspectorParsing.h"
 #include <utility>
 
@@ -30,26 +31,8 @@ namespace wow::tools
             const char* stage,
             const core::Error& error)
         {
-            std::cerr
-                << '\n'
-                << stage << ": FAILED\n"
-                << "Error: " << error.message << '\n'
-                << "Error code: "
-                << static_cast<unsigned int>(
-                    error.code)
-                << '\n';
-
-            if (error.offset)
-            {
-                std::cerr
-                    << "Offset: "
-                    << *error.offset
-                    << " (0x"
-                    << std::hex
-                    << *error.offset
-                    << std::dec
-                    << ")\n";
-            }
+            std::cerr << '\n' << stage << ": FAILED\n";
+            writeDiagnostic(std::cerr, error, DiagnosticStyle::Offset);
 
             return 1;
         }

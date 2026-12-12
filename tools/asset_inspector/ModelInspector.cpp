@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "wow/assets/PreviewPolicy.h"
 #include "ModelInspector.h"
 
@@ -907,25 +908,8 @@ namespace wow::tools
             const auto& error =
                 result.error();
 
-            std::cerr
-                << "\nModel loading FAILED\n"
-
-                << "Error code: "
-                << static_cast<std::uint32_t>(
-                    error.code)
-                << '\n'
-
-                << "Error message: "
-                << error.message
-                << '\n';
-
-            if (error.offset.has_value())
-            {
-                std::cerr
-                    << "Error offset: "
-                    << *error.offset
-                    << '\n';
-            }
+            std::cerr << "\nModel loading FAILED\n";
+            writeDiagnostic(std::cerr, error, DiagnosticStyle::CodeFirst);
 
             return 1;
         }

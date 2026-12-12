@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "BlpInspector.h"
 #include "BlpFormatPresentation.h"
 #include <wow/io/BinaryFile.h>
@@ -138,14 +139,7 @@ namespace
         {
             const auto& error = textureResult.error();
 
-            std::cerr << "BLP parsing failed: "
-                << error.message << '\n';
-
-            if (error.offset)
-            {
-                std::cerr << "Error offset: "
-                    << *error.offset << '\n';
-            }
+            wow::tools::writeDiagnostic(std::cerr, error, wow::tools::DiagnosticStyle::Blp);
 
             return false;
         }

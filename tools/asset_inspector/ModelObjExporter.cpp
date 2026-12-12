@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "ModelObjExporter.h"
 
 #include <iostream>
@@ -14,21 +15,7 @@ namespace wow::tools
 {
     namespace
     {
-        void printError(const core::Error& error)
-        {
-            std::cerr
-                << "Error: "
-                << error.message
-                << '\n';
 
-            if (error.offset.has_value())
-            {
-                std::cerr
-                    << "Binary offset: "
-                    << error.offset.value()
-                    << '\n';
-            }
-        }
     }
 
     int runModelObjExporter(
@@ -56,7 +43,7 @@ namespace wow::tools
 
         if (!loaded)
         {
-            printError(loaded.error());
+            writeDiagnostic(std::cerr, loaded.error(), DiagnosticStyle::BinaryOffset);
 
             std::cerr << "\nModel export: FAILED\n";
 
@@ -135,7 +122,7 @@ namespace wow::tools
         const auto compatibility = exporters::m2::M2ObjExportCompatibility::validate(resolved);
         if (!compatibility)
         {
-            printError(compatibility.error());
+            writeDiagnostic(std::cerr, compatibility.error(), DiagnosticStyle::BinaryOffset);
             std::cerr << "\nModel export: FAILED\n";
             return 1;
         }
@@ -149,7 +136,7 @@ namespace wow::tools
 
         if (!exported)
         {
-            printError(exported.error());
+            writeDiagnostic(std::cerr, exported.error(), DiagnosticStyle::BinaryOffset);
 
             std::cerr << "\nModel export: FAILED\n";
 

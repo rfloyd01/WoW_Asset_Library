@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "InspectorParsing.h"
 #include <utility>
 
@@ -37,26 +38,7 @@ namespace wow::tools
         using wow::io::ArrayDescriptor;
         using namespace formats::m2::skin;
 
-        void printError(const core::Error& error)
-        {
-            std::cerr
-                << "Error: " << error.message << '\n'
-                << "Error code: "
-                << static_cast<unsigned int>(error.code)
-                << '\n';
 
-            if (error.offset)
-            {
-                std::cerr
-                    << "Offset: "
-                    << error.offset.value()
-                    << " (0x"
-                    << std::hex
-                    << error.offset.value()
-                    << std::dec
-                    << ")\n";
-            }
-        }
 
         void printHeaderInfo(
             const SkinHeader& header,
@@ -1465,7 +1447,7 @@ namespace wow::tools
 
         if (!fileResult)
         {
-            printError(fileResult.error());
+            writeDiagnostic(std::cerr, fileResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "\nFile loading: FAILED\n";
@@ -1480,7 +1462,7 @@ namespace wow::tools
 
         if (!headerResult)
         {
-            printError(headerResult.error());
+            writeDiagnostic(std::cerr, headerResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "\nError offsets are relative "
@@ -1506,7 +1488,7 @@ namespace wow::tools
 
         if (!topologyResult)
         {
-            printError(topologyResult.error());
+            writeDiagnostic(std::cerr, topologyResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "\nError offsets are relative "
@@ -1533,7 +1515,7 @@ namespace wow::tools
 
         if (!submeshResult)
         {
-            printError(submeshResult.error());
+            writeDiagnostic(std::cerr, submeshResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "Error offset is relative to the "
@@ -1559,7 +1541,7 @@ namespace wow::tools
 
         if (!textureUnitResult)
         {
-            printError(textureUnitResult.error());
+            writeDiagnostic(std::cerr, textureUnitResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "Error offset is relative to the "
@@ -1591,7 +1573,7 @@ namespace wow::tools
 
             if (!validation)
             {
-                printError(validation.error());
+                writeDiagnostic(std::cerr, validation.error(), DiagnosticStyle::Offset);
 
                 std::cerr
                     << "\nM2 cross-file validation: FAILED\n";
@@ -1619,7 +1601,7 @@ namespace wow::tools
 
         if (!exportResult)
         {
-            printError(exportResult.error());
+            writeDiagnostic(std::cerr, exportResult.error(), DiagnosticStyle::Offset);
 
             std::cerr
                 << "\nSKIN topology CSV export: FAILED\n";

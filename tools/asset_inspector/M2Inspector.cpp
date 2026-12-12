@@ -1,3 +1,4 @@
+#include "InspectorDiagnostics.h"
 #include "InspectorParsing.h"
 #include <utility>
 
@@ -46,26 +47,7 @@ namespace wow::tools
         using formats::m2::M2VertexRecordSize;
         using wow::io::ArrayDescriptor;
 
-        void printError(const core::Error& error)
-        {
-            std::cerr
-                << "Error: " << error.message << '\n'
-                << "Error code: "
-                << static_cast<std::uint32_t>(error.code)
-                << '\n';
 
-            if (error.offset.has_value())
-            {
-                std::cerr
-                    << "Byte offset: "
-                    << error.offset.value()
-                    << " (0x"
-                    << std::hex
-                    << error.offset.value()
-                    << std::dec
-                    << ")\n";
-            }
-        }
 
         void printFileIds(
             const char* label,
@@ -827,7 +809,7 @@ namespace wow::tools
 
             if (!result)
             {
-                printError(result.error());
+                writeDiagnostic(std::cerr, result.error(), DiagnosticStyle::ByteOffset);
 
                 std::cerr
                     << "Failed to decode lookup: "
@@ -1438,7 +1420,7 @@ namespace wow::tools
 
         if (!fileResult)
         {
-            printError(fileResult.error());
+            writeDiagnostic(std::cerr, fileResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "\nFile loading: FAILED\n";
@@ -1451,7 +1433,7 @@ namespace wow::tools
 
         if (!containerResult)
         {
-            printError(containerResult.error());
+            writeDiagnostic(std::cerr, containerResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "\nContainer validation: FAILED\n";
@@ -1476,7 +1458,7 @@ namespace wow::tools
 
         if (!headerResult)
         {
-            printError(headerResult.error());
+            writeDiagnostic(std::cerr, headerResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "\nError offsets above are relative "
@@ -1502,7 +1484,7 @@ namespace wow::tools
 
         if (!vertexResult)
         {
-            printError(vertexResult.error());
+            writeDiagnostic(std::cerr, vertexResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "\nError offsets above are relative "
@@ -1528,7 +1510,7 @@ namespace wow::tools
 
         if (!materialResult)
         {
-            printError(materialResult.error());
+            writeDiagnostic(std::cerr, materialResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "Error offset is relative to the "
@@ -1556,7 +1538,7 @@ namespace wow::tools
 
         if (!textureResult)
         {
-            printError(textureResult.error());
+            writeDiagnostic(std::cerr, textureResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "Error offset is relative to the "
@@ -1573,7 +1555,7 @@ namespace wow::tools
 
         if (!resolvedTextureResult)
         {
-            printError(resolvedTextureResult.error());
+            writeDiagnostic(std::cerr, resolvedTextureResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "M2 texture resolution\n"
@@ -1624,7 +1606,7 @@ namespace wow::tools
 
         if (!exportResult)
         {
-            printError(exportResult.error());
+            writeDiagnostic(std::cerr, exportResult.error(), DiagnosticStyle::ByteOffset);
 
             std::cerr
                 << "\nVertex CSV export: FAILED\n";

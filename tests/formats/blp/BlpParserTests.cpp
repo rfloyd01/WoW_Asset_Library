@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../../fixtures/BinaryFixture.h"
 
 #include <wow/formats/blp/BlpParser.h>
 
@@ -15,27 +16,14 @@ namespace wow::formats::blp
 
         std::vector<std::byte> m_data;
 
-        void writeUint8(
-            std::size_t offset,
-            std::uint8_t value
-        )
+        void writeUint8(std::size_t offset, std::uint8_t value)
         {
-            m_data.at(offset) =
-                static_cast<std::byte>(value);
+            wow::tests::fixtures::writeUInt8(m_data, offset, value);
         }
 
-        void writeUint32(
-            std::size_t offset,
-            std::uint32_t value
-        )
+        void writeUint32(std::size_t offset, std::uint32_t value)
         {
-            for (std::size_t i = 0; i < 4; ++i)
-            {
-                m_data.at(offset + i) =
-                    static_cast<std::byte>(
-                        (value >> (i * 8)) & 0xFFu
-                        );
-            }
+            wow::tests::fixtures::writeUInt32(m_data, offset, value);
         }
 
         void SetUp() override

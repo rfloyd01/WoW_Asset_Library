@@ -20,7 +20,6 @@ add_library(wow_asset_library STATIC
     formats/obj/MtlWriter.cpp
     exporters/ObjTextureExporter.cpp
     exporters/ObjModelExporter.cpp
-    exporters/m2/M2ObjExportCompatibility.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/BinaryMathReader.cpp

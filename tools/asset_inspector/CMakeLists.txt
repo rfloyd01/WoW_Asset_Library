@@ -8,6 +8,7 @@ add_executable(wow_asset_inspector
     ModelInspector.cpp
     ManifestInspector.cpp
     ModelObjExporter.cpp
+    NativeObjExportDiagnostics.cpp
 )
 
 target_link_libraries(wow_asset_inspector PRIVATE

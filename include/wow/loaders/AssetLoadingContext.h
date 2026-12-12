@@ -1,12 +1,12 @@
 #pragma once
 #include "wow/resource_management/FilesystemResourceProvider.h"
-#include "wow/resource_management/TextureCache.h"
+#include "wow/loaders/TextureCache.h"
 namespace wow::loaders {
 // Caller-owned session. Clear caches before changing source contents or index mappings.
 class AssetLoadingContext {
     std::shared_ptr<resource_management::AssetResourceIndex> m_index;
     std::shared_ptr<const resource_management::ResourceProvider> m_provider;
-    resource_management::TextureCache m_textures;
+    TextureCache m_textures;
 public:
     explicit AssetLoadingContext(std::shared_ptr<resource_management::AssetResourceIndex> index = {},
         std::shared_ptr<const resource_management::ResourceProvider> provider = {})

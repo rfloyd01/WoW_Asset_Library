@@ -434,7 +434,7 @@ namespace wow::formats::blp
 
             // Reject levels beyond the 1 x 1 mipmap.
 
-            if (i >= maxMipmaps)
+            if (i >= static_cast<std::size_t>(maxMipmaps))
             {
                 return Result<BlpTexture>::failure(
                     Error{

@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../fixtures/FilesystemFixture.h"
 
 
 #include <wow/io/BinaryFile.h>
@@ -58,39 +59,15 @@ namespace wow::io
     {
     protected:
 
+        wow::tests::fixtures::TemporaryDirectory m_temporaryDirectory;
         std::filesystem::path m_directory;
 
         void SetUp() override
         {
-            const auto timestamp =
-                std::chrono::steady_clock::now()
-                .time_since_epoch()
-                .count();
-
-            m_directory =
-                std::filesystem::temp_directory_path()
-                / ("wow_asset_tests_"
-                    + std::to_string(timestamp));
-
-            ASSERT_TRUE(
-                std::filesystem::create_directory(
-                    m_directory
-                )
-            );
+            m_directory = m_temporaryDirectory.path();
+            ASSERT_FALSE(m_directory.empty());
         }
 
-        void TearDown() override
-        {
-            if (!m_directory.empty())
-            {
-                std::error_code ec;
-
-                std::filesystem::remove_all(
-                    m_directory,
-                    ec
-                );
-            }
-        }
     };
 
     TEST_F(BinaryFileTests, LoadsBinaryFile)

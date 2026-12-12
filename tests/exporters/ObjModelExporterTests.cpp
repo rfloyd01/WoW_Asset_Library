@@ -14,7 +14,7 @@
 #include "wow/core/Error.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
-#include "wow/exporters/m2/M2ObjExportCompatibility.h"
+#include "NativeObjExportDiagnostics.h"
 #include "wow/loaders/AssetLoadingContext.h"
 
 #include "../fixtures/M2ModelFixture.h"
@@ -222,7 +222,7 @@ namespace wow::exporters
         auto exportModel(
             const assembly::ResolvedM2Model& model)
         {
-            auto compatibility = m2::M2ObjExportCompatibility::validate(model);
+            auto compatibility = wow::tools::NativeObjExportDiagnostics::validate(model);
             if (!compatibility)
                 return core::Result<ObjModelExportReport>::failure(std::move(compatibility).error());
             loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));

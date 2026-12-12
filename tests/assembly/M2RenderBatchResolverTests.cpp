@@ -132,7 +132,7 @@ namespace wow::assembly
 
         ASSERT_TRUE(result);
 
-        EXPECT_TRUE(result.value().isFullyResolved());
+        EXPECT_TRUE(result.value().hasResolvedRenderingMetadata());
 
         EXPECT_EQ(
             result.value().batch.sectionIndex,
@@ -438,7 +438,7 @@ namespace wow::assembly
         ASSERT_TRUE(result);
 
         EXPECT_FALSE(
-            result.value().isFullyResolved());
+            result.value().hasResolvedRenderingMetadata());
 
         EXPECT_FALSE(
             result.value().shaderSelection.isRecognized());
@@ -460,7 +460,7 @@ namespace wow::assembly
         ASSERT_TRUE(result);
 
         EXPECT_FALSE(
-            result.value().isFullyResolved());
+            result.value().hasResolvedRenderingMetadata());
 
         EXPECT_EQ(
             result.value().batch.material.state.blendMode,
@@ -479,7 +479,7 @@ namespace wow::assembly
         ASSERT_TRUE(result);
 
         EXPECT_FALSE(
-            result.value().isFullyResolved());
+            result.value().hasResolvedRenderingMetadata());
 
         EXPECT_TRUE(
             result.value().resolvedMaterial.hasUnknownFlags());
@@ -502,7 +502,7 @@ namespace wow::assembly
         ASSERT_TRUE(result);
 
         EXPECT_FALSE(
-            result.value().isFullyResolved());
+            result.value().hasResolvedRenderingMetadata());
     }
 
     TEST(M2RenderBatchResolverTests, PreservesUndeclaredTextureDependency)
@@ -519,7 +519,7 @@ namespace wow::assembly
             .hasUndeclaredCalculationTextures());
 
         EXPECT_FALSE(
-            result.value().isFullyResolved());
+            result.value().hasResolvedRenderingMetadata());
     }
 
     TEST(M2RenderBatchResolverTests, ResolvesEmptyCollection)
@@ -550,8 +550,8 @@ namespace wow::assembly
         ASSERT_TRUE(result);
         ASSERT_EQ(result.value().size(), 2u);
 
-        EXPECT_TRUE(result.value()[0].isFullyResolved());
-        EXPECT_TRUE(result.value()[1].isFullyResolved());
+        EXPECT_TRUE(result.value()[0].hasResolvedRenderingMetadata());
+        EXPECT_TRUE(result.value()[1].hasResolvedRenderingMetadata());
     }
 
     TEST(M2RenderBatchResolverTests, PreservesNativeBatchOrder)
@@ -661,8 +661,8 @@ namespace wow::assembly
         ASSERT_TRUE(result);
         ASSERT_EQ(result.value().size(), 2u);
 
-        EXPECT_TRUE(result.value()[0].isFullyResolved());
-        EXPECT_FALSE(result.value()[1].isFullyResolved());
+        EXPECT_TRUE(result.value()[0].hasResolvedRenderingMetadata());
+        EXPECT_FALSE(result.value()[1].hasResolvedRenderingMetadata());
     }
 
     TEST(M2RenderBatchResolverTests, FailsCollectionOnInvalidLaterBatch)
@@ -717,7 +717,7 @@ namespace wow::assembly
         const auto& resolved = result.value()[0];
         const auto& batch = resolved.batch;
 
-        EXPECT_TRUE(resolved.isFullyResolved());
+        EXPECT_TRUE(resolved.hasResolvedRenderingMetadata());
 
         EXPECT_EQ(batch.sectionIndex, 0u);
 
@@ -820,7 +820,7 @@ namespace wow::assembly
 
             const auto& batch = resolved.batch;
 
-            EXPECT_TRUE(resolved.isFullyResolved());
+            EXPECT_TRUE(resolved.hasResolvedRenderingMetadata());
 
             EXPECT_EQ(batch.sectionIndex, i);
             EXPECT_EQ(resolved.nativeMaterialIndex(), i);

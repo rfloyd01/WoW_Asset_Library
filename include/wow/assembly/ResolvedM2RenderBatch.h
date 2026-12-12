@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assets/RenderBatchDraft.h"
 #include "wow/rendering/m2/M2MaterialResolver.h"
 #include "wow/rendering/m2/M2ShaderSelection.h"
 #include "wow/rendering/m2/M2VertexCoordinateLayout.h"
@@ -12,7 +11,8 @@
 
 namespace wow::assembly
 {
-    struct ResolvedM2RenderBatch
+    template<class BindingState>
+    struct M2RenderBatchMetadata
     {
         std::size_t nativeBatchIndex = 0;
 
@@ -22,7 +22,7 @@ namespace wow::assembly
         wow::rendering::m2::M2VertexCoordinateLayout coordinateLayout{};
         wow::rendering::m2::M2PixelShaderTraits pixelTraits{};
 
-        wow::rendering::m2::M2TextureBindingDiagnostics textureResolution{};
+        BindingState textureResolution{};
 
         [[nodiscard]]
         const formats::m2::skin::SkinTextureUnit&
@@ -59,14 +59,8 @@ namespace wow::assembly
                 textureResolution.hasResolvedBindingMetadata();
         }
 
-        // Compatibility predicate for existing diagnostics and regression consumers.
-        [[nodiscard]] bool isFullyResolved() const noexcept
-        { return hasResolvedRenderingMetadata(); }
     };
 
-    // Temporary reconstruction output; never retained by ResolvedM2Model.
-    struct M2RenderBatchDraft : ResolvedM2RenderBatch
-    {
-        assets::RenderBatchDraft batch{};
-    };
+    // Retained diagnostics do not own common material drafts or full resolved bindings.
+    using ResolvedM2RenderBatch = M2RenderBatchMetadata<rendering::m2::M2TextureBindingDiagnostics>;
 }

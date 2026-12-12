@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../../fixtures/FilesystemFixture.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -11,7 +12,7 @@
 #include "wow/core/Error.h"
 #include "wow/sources/wowexport/WowExportManifestLoader.h"
 
-namespace wow::resource_management
+namespace wow::sources::wowexport
 {
     namespace
     {
@@ -614,7 +615,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -641,7 +642,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -673,7 +674,7 @@ namespace wow::resource_management
         ASSERT_TRUE(rock);
         ASSERT_TRUE(tree);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -698,7 +699,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -723,7 +724,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -749,7 +750,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(
@@ -796,7 +797,7 @@ namespace wow::resource_management
         manifest.value().skins[0].fileDataId =
             201609;
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         const auto result =
             WowExportManifestLoader::registerResources(
@@ -824,7 +825,7 @@ namespace wow::resource_management
             rockPath().parent_path() / "rock_lod.skin"
             });
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -837,60 +838,7 @@ namespace wow::resource_management
 
     namespace
     {
-        class TemporaryDirectory
-        {
-        public:
-            TemporaryDirectory()
-            {
-                const auto root =
-                    std::filesystem::temp_directory_path();
-
-                for (std::size_t i = 0; i < 1000; ++i)
-                {
-                    const auto candidate =
-                        root /
-                        ("wow_manifest_tests_" +
-                            std::to_string(i));
-
-                    std::error_code error;
-
-                    if (std::filesystem::create_directory(
-                        candidate,
-                        error))
-                    {
-                        m_path = candidate;
-                        return;
-                    }
-                }
-            }
-
-            ~TemporaryDirectory()
-            {
-                if (!m_path.empty())
-                {
-                    std::error_code error;
-
-                    std::filesystem::remove_all(
-                        m_path,
-                        error);
-                }
-            }
-
-            TemporaryDirectory(
-                const TemporaryDirectory&) = delete;
-
-            TemporaryDirectory& operator=(
-                const TemporaryDirectory&) = delete;
-
-            const std::filesystem::path&
-                path() const noexcept
-            {
-                return m_path;
-            }
-
-        private:
-            std::filesystem::path m_path;
-        };
+        using wow::tests::fixtures::TemporaryDirectory;
 
         bool writeFile(
             const std::filesystem::path& path,
@@ -1029,7 +977,7 @@ namespace wow::resource_management
 
         ASSERT_TRUE(manifest);
 
-        AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             WowExportManifestLoader::registerResources(
@@ -1050,13 +998,13 @@ namespace wow::resource_management
         EXPECT_FALSE(index.resolve(507026));
     }
 }
-namespace wow::resource_management {
+namespace wow::sources::wowexport {
 TEST(WowExportManifestLoaderTests, PrimaryModelRegistrationIsAtomic)
 {
     WowExportManifest manifest;
     manifest.fileDataId = 10;
     manifest.textures.push_back({11, "a.blp", "a.blp"});
-    AssetResourceIndex index;
+    resource_management::AssetResourceIndex index;
     ASSERT_TRUE(index.registerFile(11, "other.blp"));
     EXPECT_FALSE(WowExportManifestLoader::registerResources(manifest, index, "model.m2"));
     EXPECT_FALSE(index.contains(10));

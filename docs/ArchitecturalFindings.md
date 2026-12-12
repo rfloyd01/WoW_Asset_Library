@@ -5,13 +5,11 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
 | F-001 | P1 | MTL tests omitted from CMake | W0.1/W9.8 | Resolved |
-| F-002 | P1 | Filename case mismatch | W9.10 (early) | Resolved for internal C++ include casing; full portability audit remains W9 |
-| F-003 | P1 | OBJ exporter depends on M2 | W8.1–5 | Resolved for primary common exporter (W8.5 accepted); isolated diagnostic compatibility retained for W9.1 |
+| F-002 | P1 | Filename case mismatch | W9.10 (early) | Resolved for internal C++ include casing; full portability audit remains W9 | Candidate: exact internal include casing audited; platform runtime validation pending |
 | F-004 | P1 | Texture decoding inside exporter | W7.3/W8.4 | Resolved for W8 consumer scope; W8.5 accepted |
 | F-005 | P1 | Per-model resource index ownership | W6.6–9/W7.4–8 | Resolved for W6/W7 scope |
 | F-006 | P2 | Repeated M2 parsing | W2.11–12/W7.1 | Resolved for scheduled native loading scope |
-| F-007 | P2 | File cohesion and API visibility | W9.2–4 (throughout) | Open |
-| F-008 | P2 | Result access audit | W1.2 | Resolved (current production scope; E1) |
+| F-007 | P2 | File cohesion and API visibility | W9.2–4 (throughout) | Open | Candidate: canonical namespaces, application-private policy and advanced contracts reviewed |
 | F-009 | P2 | Consumer build/package integration | Future | Deferred |
 | F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Resolved |
 | F-011 | P2 | Diagnostic context | W1.3 | Resolved |
@@ -37,8 +35,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | Resolved for scheduled ownership and conservative sharing scope |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | W3.5 established; W6.2 open |
 | F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open | Resolved for W3/W4 scope |
-| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Partial; common-only loading established; W9.1 compatibility cleanup remains |
-| F-035 | P2 | Common asset ownership contracts | W3.10 | Resolved |
+| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Partial; common-only loading established; W9.1 compatibility cleanup remains | Candidate: retained binding copies replaced with compact native provenance |
 | F-036 | P2 | Canonical coordinates | W3.4 | Partially addressed; source convention evidence pending |
 | F-037 | P3 | Common asset header consolidation | W3.1 | Resolved |
 | F-038 | P1 | Rendering semantics in assembly | W4.1–6 | Open | Resolved for W4 interpretation scope |
@@ -47,8 +44,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-041 | P2 | Shader names and metadata tables | W4.2–4 | Partial / candidate \| Resolved for W4 scope |
 | F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
 | F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Resolved for W4/W5 scope |
-| F-044 | P2 | Redundant dependency information | W4.7–10 | Partial; retained aggregates removed; residual duplication review W9.1 |
-| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; common-only loading established; W8.5 common export accepted; W9.1 remains |
+| F-044 | P2 | Redundant dependency information | W4.7–10 | Partial; retained aggregates removed; residual duplication review W9.1 | Candidate: retained summaries derived; transient aggregates kept |
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved |
 | F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
 | F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved for scheduled native input scope |
@@ -69,13 +65,10 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Resolved for scheduled W8 scope |
 | F-064 | P3 | CLI diagnostic formatting | W8.12 | Resolved for scheduled W8 scope |
 | F-065 | P3 | CLI dispatch/argument validation | W8.11 | Resolved for scheduled W8 scope |
-| F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
-| F-067 | P2 | Filesystem fixtures | W9.6 (incremental) | Open |
-| F-068 | P2 | Preserve behavioral coverage | W9.7 (throughout) | Open |
-| F-069 | P1 | Real-asset integration tests | W0.2–3/W9.12 | Resolved |
+| F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open | Candidate: common binary fixture primitives reused |
+| F-068 | P2 | Preserve behavioral coverage | W9.7 (throughout) | Open | Candidate: no literal test declarations removed; runtime validation pending |
 | F-070 | P2 | Performance and memory baseline | W0.4/W9.12 | Open — timing baseline captured |
-| F-071 | P2 | CMake source completeness | W9.8 (early) | Open |
-| F-072 | P2 | Warnings and sanitizers | W9.9 (early) | Open |
+| F-071 | P2 | CMake source completeness | W9.8 (early) | Open | Candidate: all 145 C++ translation units registered |
 
 ## Closure policy
 
@@ -459,3 +452,13 @@ W8.10–W8.11 accepted and committed per user; expected baseline 1,952 Debug tes
 ## W8 final acceptance
 
 W8.1–W8.12 accepted for scheduled scope. User reported all local validations passed (Debug and Release, expected 1,954 tests per configuration, regression/CLI and four reference asset visual checks including expected Waterfall textured rejection). Exact log totals and tested revision were not independently inspected. Condensed source archive identifies commit 2f4f994e6a80b8597876884ba97cbd03a9bd6322; all 401 manifest file hashes verified. Targeted source audit confirmed independent format writers, common ModelAsset export with caller-owned context, canonical texture mapping and shared texture loading, validation-only preflight, staged package publication, consolidated contracts, inspector parsing/CLI helpers and shared diagnostics. No blocking defect identified in reviewed scope. F-058–F-065 resolved for scheduled W8 scope; F-034/F-044/F-045 compatibility review remains W9.1. Existing staging ownership and cleanup limitations remain. No new benchmark measurements; final performance gate and formal M5 tag remain W9. Preserve local validation evidence before cleanup.
+
+## W9.1–W9.10 — Final cleanup candidate
+
+W8 accepted by user; starting baseline 1,954 tests per configuration. This candidate removes the library-level native OBJ compatibility adapter (native diagnostic policy now private to inspector and exercised by the original tests), removes the index-copy texture exporter overload and metadata predicate aliases, and migrates source adapter types to the canonical `wow::sources::wowexport` namespace with no legacy aliases. The source-specific cache lives under sources and retains only common `WowExportLoadedAsset` results; the decoded texture cache lives under loaders; generic ResourceCache remains in resource_management. Existing caller-owned index, provider, cache lifetime, error and provenance policies remain. Common-only callers do not retain native diagnostics. Retained render-batch binding diagnostics now contain native lookup index, texture index and resolution status, while full bindings remain transient during conservative material sharing. Common texture state is owned by ModelAsset. Native material tables, shader traits, native units and explicit diagnostic loader results remain supported advanced contracts. Retained dependency summaries remain derived from traits/material state; transient dependency calculations remain necessary.
+
+Directory/namespace audit: source paths and definitions agree, except intentional cross-namespace forward declarations. No internal wow include missing or incorrectly cased. Direct module include graph has no cycles. The diagnostic source result exposes assembly's ResolvedM2Model as an explicit narrow advanced-contract dependency; source acquisition does not call assembly directly. Primary interfaces are common assets, loading context, source loadAsset/cache and common exporter; native parsers, assembly drafts and diagnostic results are advanced interfaces; inspector presentation/policy is application-private. Public install/export packaging remains out of scope.
+
+Tests: shared BinaryFixture primitives reused by M2 and BLP fixtures; all local TemporaryDirectory classes consolidated on one RAII fixture, which now fails explicitly if no directory can be allocated. Literal TEST/TEST_F/TEST_P declaration audit against the W8 archive found no removals and one addition for retained binding provenance. This is a declaration inventory, not exhaustive behavioral or parameterized-test coverage. Expected 1,955 tests per configuration if the W8 count and integration configuration are unchanged. Removed empty unregistered RegressionSnapshot.cpp; all 145 C++ translation units in src/tools/tests have explicit CMake registrations (including optional integration targets). Opt-in WOW_ENABLE_WARNINGS enables /W4 on MSVC and -Wall -Wextra -Wpedantic on GNU/Clang; WOW_ENABLE_SANITIZERS enables ASan+UBSan on non-MSVC GNU/Clang, rejects unsupported frontend explicitly. The one observed GCC signedness warning in BLP mip count is corrected. No default compiler flag change or new performance claim.
+
+Verification status: static source/registration/case/dependency/test-declaration audits passed. GCC C++20 syntax checks passed for production library/inspector translation units excluding JSON-dependent WowExportManifestLoader.cpp; the available environment lacks nlohmann/json and GoogleTest, so full CMake configure/build, Windows MSVC, real-asset/CLI behavior, warning-enabled full build, sanitizer suite, memory profiling and five-run benchmarks remain local verification obligations. The roadmap items remain candidate pending that evidence; W9.11/W9.12 and M5 closure are not accepted. No snapshot regeneration or test removal intended.

@@ -47,7 +47,7 @@ namespace wow::tools
 
 
         void inspectResource(
-            const resource_management::WowExportResourceReference&
+            const sources::wowexport::WowExportResourceReference&
             resource,
             const resource_management::AssetResourceIndex& index,
             ResourceStatuses& statuses,
@@ -143,7 +143,7 @@ namespace wow::tools
         void inspectCollection(
             std::string_view name,
             std::span<
-            const resource_management::WowExportResourceReference>
+            const sources::wowexport::WowExportResourceReference>
             collection,
             const resource_management::AssetResourceIndex& index,
             ResourceStatuses& statuses,
@@ -221,7 +221,7 @@ namespace wow::tools
             << '\n';
 
         const auto manifestResult =
-            resource_management::WowExportManifestLoader::load(
+            sources::wowexport::WowExportManifestLoader::load(
                 manifestPath,
                 exportRoot);
 
@@ -257,7 +257,7 @@ namespace wow::tools
         resource_management::AssetResourceIndex index;
 
         const auto registration =
-            resource_management::WowExportManifestLoader::
+            sources::wowexport::WowExportManifestLoader::
             registerResources(
                 manifest,
                 index);

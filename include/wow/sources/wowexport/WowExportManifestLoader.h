@@ -7,7 +7,7 @@
 #include "wow/resource_management/AssetResourceIndex.h"
 #include "wow/sources/wowexport/WowExportManifest.h"
 
-namespace wow::resource_management
+namespace wow::sources::wowexport
 {
     class WowExportManifestLoader
     {
@@ -26,11 +26,7 @@ namespace wow::resource_management
         [[nodiscard]]
         static core::Result<void> registerResources(
             const WowExportManifest& manifest,
-            AssetResourceIndex& index,
+            resource_management::AssetResourceIndex& index,
             const std::filesystem::path& primaryModelPath = {});
     };
-}
-namespace wow::sources::wowexport
-{
-    using WowExportManifestLoader = resource_management::WowExportManifestLoader;
 }

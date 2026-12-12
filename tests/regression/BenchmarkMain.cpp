@@ -69,7 +69,7 @@ namespace wow::regression
                 if (r.resourceType == "SKIN") skin = path;
             }
             if (manifest.empty() || skin.empty()) throw std::runtime_error("Missing manifest or SKIN in baseline");
-            auto loaded = require(loaders::WowExportModelLoader::load(model,manifest,root));
+            auto loaded = require(sources::wowexport::WowExportModelLoader::load(model,manifest,root));
             auto m2 = require(io::BinaryFile::load(model));
             auto sk = require(io::BinaryFile::load(skin));
             std::cout << "\nAsset: " << expected.assetName << '\n';
@@ -82,7 +82,7 @@ namespace wow::regression
                 auto result = require(loaders::M2ModelLoader::load(m2.data(),sk.data()));
             }); });
             measure("manifest_aware_load", [&]{ return timed([&]{
-                auto result = require(loaders::WowExportModelLoader::load(model,manifest,root));
+                auto result = require(sources::wowexport::WowExportModelLoader::load(model,manifest,root));
             }); });
             measure("BLP_read_parse_decode_all_mips", [&]{ return timed([&]{
                 for (const auto& t : expected.textures)
@@ -111,7 +111,7 @@ namespace wow::regression
                 options.filenameStem = model.stem().string();
                 return timed([&]{
                     loaders::AssetLoadingContext context;
-                    auto result = require(loaders::WowExportModelLoader::loadAsset(model,manifest,root,context));
+                    auto result = require(sources::wowexport::WowExportModelLoader::loadAsset(model,manifest,root,context));
                     auto report = require(exporters::ObjModelExporter::exportModel(result.model,context,temp.path(),options));
                 });
             });

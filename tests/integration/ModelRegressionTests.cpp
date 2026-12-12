@@ -1,5 +1,4 @@
-#include "wow/loaders/CachedModelLoader.h"
-#include "wow/resource_management/TextureCache.h"
+#include "wow/sources/wowexport/CachedModelLoader.h"
 #include "wow/resource_management/FilesystemResourceProvider.h"
 #include "IntegrationPaths.h"
 #include "SnapshotCapture.h"
@@ -87,7 +86,7 @@ TEST(ResourceCacheIntegrationTests, RealModelAndTextureReuse)
     auto model = stem; model += ".m2";
     auto manifest = stem; manifest += ".manifest.json";
     auto index = std::make_shared<resource_management::AssetResourceIndex>();
-    loaders::CachedModelLoader models(index);
+    sources::wowexport::CachedModelLoader models(index);
     auto a = models.load(model, manifest, root);
     ASSERT_TRUE(a);
     const auto id = a.value()->manifest.fileDataId;
@@ -100,7 +99,7 @@ TEST(ResourceCacheIntegrationTests, RealModelAndTextureReuse)
     models.clear();
     auto c = models.load(model,manifest,root);
     ASSERT_TRUE(c); EXPECT_NE(a.value(),c.value());
-    EXPECT_EQ(a.value()->resolvedModel.model.triangleCount(),c.value()->resolvedModel.model.triangleCount());
+    EXPECT_EQ(a.value()->model.triangleCount(),c.value()->model.triangleCount());
     ASSERT_FALSE(a.value()->manifest.textures.empty());
     const auto& texture = a.value()->manifest.textures.front();
     auto& textures = models.textures();

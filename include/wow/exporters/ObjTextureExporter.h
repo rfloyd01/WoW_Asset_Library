@@ -5,7 +5,6 @@
 #include "wow/core/Result.h"
 #include "wow/formats/obj/ObjMaterialMapping.h"
 #include "wow/exporters/ObjExportReport.h"
-#include "wow/resource_management/AssetResourceIndex.h"
 
 namespace wow::loaders
 {
@@ -26,12 +25,5 @@ namespace wow::exporters
                 loaders::AssetLoadingContext& context,
                 const std::filesystem::path& outputDirectory);
 
-        // Compatibility interface for existing consumers.
-        [[nodiscard]]
-        static core::Result<ObjTextureExportReport>
-            exportTextures(
-                const formats::obj::ObjMaterialMapping& mapping,
-                const resource_management::AssetResourceIndex& index,
-                const std::filesystem::path& outputDirectory);
     };
 }

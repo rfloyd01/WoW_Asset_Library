@@ -30,6 +30,7 @@
 #include "wow/assembly/M2ModelAssemblyInput.h"
 #include "wow/assembly/M2ModelAssembler.h"
 #include "wow/assembly/ResolvedM2Model.h"
+#include "wow/assembly/M2RenderBatchDraft.h"
 
 namespace wow::assembly
 {
@@ -756,6 +757,37 @@ namespace wow::assembly
                 resolved.resolvedRenderBatches[i].nativeTextureUnit().skinSectionIndex);
             EXPECT_EQ(resolved.model.materials()[batches[i].materialIndex].state,
                 resolved.resolvedRenderBatches[i].resolvedMaterial.state);
+        }
+    }
+
+    template<class T>
+    concept OwnsCommonBinding = requires(T value) { value.binding; };
+    static_assert(!OwnsCommonBinding<rendering::m2::M2NativeBindingDiagnostic>);
+    static_assert(OwnsCommonBinding<rendering::m2::ResolvedM2TextureBinding>);
+
+    TEST(M2ModelAssemblerTests, RetainsBindingProvenanceWithoutCommonBindingCopies)
+    {
+        const TestModel fixture;
+        const auto result = fixture.assemble();
+        ASSERT_TRUE(result);
+        const auto& resolved = result.value();
+        const auto common = resolved.model.renderBatches();
+        ASSERT_EQ(common.size(), resolved.resolvedRenderBatches.size());
+        for (std::size_t i = 0; i < common.size(); ++i)
+        {
+            const auto& native = resolved.resolvedRenderBatches[i];
+            const auto& bindings = resolved.model.materials()[common[i].materialIndex].textureBindings;
+            ASSERT_EQ(native.textureResolution.bindingCount(), bindings.size());
+            EXPECT_EQ(native.hasResolvedRenderingMetadata(), common[i].renderingMetadataResolved);
+            for (std::size_t slot = 0; slot < bindings.size(); ++slot)
+            {
+                const auto& provenance = native.textureResolution.bindings[slot];
+                ASSERT_LT(provenance.textureLookupIndex, resolved.nativeTextureLookup.size());
+                ASSERT_LT(provenance.textureIndex, resolved.resolvedTextures.size());
+                EXPECT_EQ(resolved.nativeTextureLookup[provenance.textureLookupIndex], provenance.textureIndex);
+                EXPECT_EQ(resolved.resolvedTextures[provenance.textureIndex].reference, bindings[slot].reference);
+                EXPECT_TRUE(provenance.isFullyResolved());
+            }
         }
     }
 

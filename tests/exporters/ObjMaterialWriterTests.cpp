@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../fixtures/FilesystemFixture.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -1175,60 +1176,7 @@ namespace wow::exporters
 
     namespace
     {
-        class TemporaryDirectory
-        {
-        public:
-            TemporaryDirectory()
-            {
-                const auto root =
-                    std::filesystem::temp_directory_path();
-
-                for (std::size_t i = 0; i < 1000; ++i)
-                {
-                    const auto candidate =
-                        root /
-                        ("wow_obj_material_tests_" +
-                            std::to_string(i));
-
-                    std::error_code error;
-
-                    if (std::filesystem::create_directory(
-                        candidate,
-                        error))
-                    {
-                        m_path = candidate;
-                        return;
-                    }
-                }
-            }
-
-            ~TemporaryDirectory()
-            {
-                if (!m_path.empty())
-                {
-                    std::error_code error;
-
-                    std::filesystem::remove_all(
-                        m_path,
-                        error);
-                }
-            }
-
-            TemporaryDirectory(
-                const TemporaryDirectory&) = delete;
-
-            TemporaryDirectory& operator=(
-                const TemporaryDirectory&) = delete;
-
-            const std::filesystem::path&
-                path() const noexcept
-            {
-                return m_path;
-            }
-
-        private:
-            std::filesystem::path m_path;
-        };
+        using wow::tests::fixtures::TemporaryDirectory;
 
         std::string readTextFile(
             const std::filesystem::path& path)

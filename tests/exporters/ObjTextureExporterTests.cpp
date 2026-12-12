@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../fixtures/FilesystemFixture.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -22,62 +23,19 @@ namespace wow::exporters
 {
     namespace
     {
-        class TemporaryDirectory
+        using wow::tests::fixtures::TemporaryDirectory;
+
+        // Most tests exercise one independent export. Session-reuse tests below
+        // continue to pass an explicit persistent context.
+        core::Result<ObjTextureExportReport> exportWithIndex(
+            const formats::obj::ObjMaterialMapping& mapping,
+            const resource_management::AssetResourceIndex& index,
+            const std::filesystem::path& output)
         {
-        public:
-
-            TemporaryDirectory()
-            {
-                const auto root =
-                    std::filesystem::temp_directory_path();
-
-                for (std::size_t i = 0; i < 1000; ++i)
-                {
-                    const auto candidate =
-                        root /
-                        ("wow_texture_export_tests_" +
-                            std::to_string(i));
-
-                    std::error_code error;
-
-                    if (std::filesystem::create_directory(
-                        candidate,
-                        error))
-                    {
-                        m_path = candidate;
-                        return;
-                    }
-                }
-            }
-
-            ~TemporaryDirectory()
-            {
-                if (!m_path.empty())
-                {
-                    std::error_code error;
-
-                    std::filesystem::remove_all(
-                        m_path,
-                        error);
-                }
-            }
-
-            TemporaryDirectory(
-                const TemporaryDirectory&) = delete;
-
-            TemporaryDirectory& operator=(
-                const TemporaryDirectory&) = delete;
-
-            const std::filesystem::path&
-                path() const noexcept
-            {
-                return m_path;
-            }
-
-        private:
-
-            std::filesystem::path m_path;
-        };
+            loaders::AssetLoadingContext context(
+                std::make_shared<resource_management::AssetResourceIndex>(index));
+            return ObjTextureExporter::exportTextures(mapping, context, output);
+        }
 
         void writeUint32(
             std::vector<std::byte>& data,
@@ -294,7 +252,7 @@ namespace wow::exporters
                 "textures/100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -331,7 +289,7 @@ namespace wow::exporters
             createResource(100, "textures/100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -377,7 +335,7 @@ namespace wow::exporters
             createResource(100, "100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -460,7 +418,7 @@ namespace wow::exporters
         }
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -499,7 +457,7 @@ namespace wow::exporters
         const resource_management::AssetResourceIndex index;
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -518,7 +476,7 @@ namespace wow::exporters
         const resource_management::AssetResourceIndex index;
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 {});
@@ -551,7 +509,7 @@ namespace wow::exporters
         const resource_management::AssetResourceIndex index;
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -577,7 +535,7 @@ namespace wow::exporters
         const resource_management::AssetResourceIndex index;
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -603,7 +561,7 @@ namespace wow::exporters
         const resource_management::AssetResourceIndex index;
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -638,7 +596,7 @@ namespace wow::exporters
             createResource(100, "textures/100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path() / "output");
@@ -679,7 +637,7 @@ namespace wow::exporters
             createResource(200, "textures/200.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -719,7 +677,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -767,7 +725,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -850,7 +808,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -903,7 +861,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -951,7 +909,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -994,7 +952,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         ASSERT_TRUE(
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output));
@@ -1031,13 +989,13 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto first =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
 
         const auto second =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -1078,7 +1036,7 @@ namespace wow::exporters
                 output / "textures/100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -1119,7 +1077,7 @@ namespace wow::exporters
             createResource(100, "100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);
@@ -1156,7 +1114,7 @@ namespace wow::exporters
             createResource(100, "100.tga"));
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 directory.path());
@@ -1226,7 +1184,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const auto result =
-            ObjTextureExporter::exportTextures(
+            exportWithIndex(
                 mapping,
                 index,
                 output);

@@ -7,7 +7,7 @@
 
 #include "wow/sources/wowexport/WowExportResourceReference.h"
 
-namespace wow::resource_management
+namespace wow::sources::wowexport
 {
     struct WowExportManifest
     {
@@ -53,8 +53,4 @@ namespace wow::resource_management
         bool operator==(
             const WowExportManifest&) const = default;
     };
-}
-namespace wow::sources::wowexport
-{
-    using WowExportManifest = resource_management::WowExportManifest;
 }

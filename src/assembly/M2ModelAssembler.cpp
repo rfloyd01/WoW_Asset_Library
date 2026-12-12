@@ -218,8 +218,8 @@ namespace wow::assembly
         {
             std::vector<ResolvedM2RenderBatch> diagnostics;
             diagnostics.reserve(resolvedBatches.size());
-            for (auto& draft : resolvedBatches)
-                diagnostics.push_back(std::move(static_cast<ResolvedM2RenderBatch&>(draft)));
+            for (const auto& draft : resolvedBatches)
+                diagnostics.push_back(draft.diagnostics());
 
             // 9. Construct independently owned output.
             return Result::success(

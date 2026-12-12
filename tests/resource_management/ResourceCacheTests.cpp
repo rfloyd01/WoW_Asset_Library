@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "wow/resource_management/TextureCache.h"
-#include "wow/loaders/CachedModelLoader.h"
+#include "wow/resource_management/ResourceCache.h"
+#include "wow/sources/wowexport/CachedModelLoader.h"
 using namespace wow;
 TEST(ResourceCacheTests, AliasReuseAndLifetime)
 {
@@ -32,7 +32,7 @@ TEST(ResourceCacheTests, FailureNotCached)
 }
 TEST(ResourceCacheTests, ModelFailureNotCached)
 {
-    loaders::CachedModelLoader cache(std::make_shared<resource_management::AssetResourceIndex>());
+    sources::wowexport::CachedModelLoader cache(std::make_shared<resource_management::AssetResourceIndex>());
     EXPECT_FALSE(cache.load({}, {}, {})); EXPECT_EQ(cache.size(),0u);
 }
 TEST(ResourceCacheTests, CentralIdentityRules)
@@ -45,7 +45,7 @@ TEST(ResourceCacheTests, CentralIdentityRules)
 
 TEST(ResourceCacheTests, NullModelIndexRemainsRejected)
 {
-    loaders::CachedModelLoader cache(nullptr);
+    sources::wowexport::CachedModelLoader cache(nullptr);
     auto result = cache.load("model.m2", "manifest.json", ".");
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error().code, core::ErrorCode::InvalidArgument);

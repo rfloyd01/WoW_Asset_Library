@@ -1,16 +1,16 @@
 #include <gtest/gtest.h>
-#include "../fixtures/M2ModelFixture.h"
-#include "../fixtures/FilesystemFixture.h"
+#include "../../fixtures/M2ModelFixture.h"
+#include "../../fixtures/FilesystemFixture.h"
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/loaders/AssetLoadingContext.h"
-#include "wow/loaders/CachedModelLoader.h"
+#include "wow/sources/wowexport/CachedModelLoader.h"
 #include "wow/core/Error.h"
 #include <algorithm>
 #include <initializer_list>
 #include <string_view>
 
-namespace wow::loaders
+namespace wow::sources::wowexport
 {
     using namespace wow::tests::fixtures;
     namespace
@@ -136,7 +136,7 @@ namespace wow::loaders
     }
     TEST_F(WowExportModelLoaderTests, MatchesExplicitModelLoading)
     {
-        const auto r = load(); const auto e = M2ModelLoader::load(m2Path,skinPath);
+        const auto r = load(); const auto e = loaders::M2ModelLoader::load(m2Path,skinPath);
         ASSERT_TRUE(r); ASSERT_TRUE(e);
         const auto& a = r.value().resolvedModel.model;
         const auto& b = e.value().model;
@@ -320,7 +320,7 @@ namespace wow::loaders
 
 }
 
-namespace wow::loaders
+namespace wow::sources::wowexport
 {
     TEST_F(WowExportModelLoaderTests, SharesCallerIndexAcrossLoads)
     {
@@ -339,7 +339,7 @@ namespace wow::loaders
     {
         auto expected = load(); ASSERT_TRUE(expected);
         auto actual = [&] {
-            AssetLoadingContext context;
+            loaders::AssetLoadingContext context;
             return WowExportModelLoader::loadAsset(m2Path, manifestPath, directory.path(), context);
         }();
         ASSERT_TRUE(actual);
@@ -359,7 +359,7 @@ namespace wow::loaders
     {
         ASSERT_TRUE(writeManifest(extraTexture));
         auto expected = load(); ASSERT_FALSE(expected);
-        AssetLoadingContext context;
+        loaders::AssetLoadingContext context;
         auto actual = WowExportModelLoader::loadAsset(m2Path, manifestPath, directory.path(), context);
         ASSERT_FALSE(actual);
         EXPECT_EQ(actual.error().code, expected.error().code);
@@ -385,12 +385,20 @@ namespace wow::loaders
         auto index = std::make_shared<resource_management::AssetResourceIndex>();
         CachedModelLoader session(index);
         auto a = session.load(m2Path, manifestPath, directory.path()); ASSERT_TRUE(a);
-        const auto& ar = a.value()->resolvedModel.resolvedTextures.at(0).reference;
+        ASSERT_FALSE(a.value()->model.materials().empty());
+        ASSERT_FALSE(a.value()->model.materials()[0].textureBindings.empty());
+        ASSERT_FALSE(a.value()->model.materials().empty());
+        ASSERT_FALSE(a.value()->model.materials()[0].textureBindings.empty());
+        const auto& ar = a.value()->model.materials()[0].textureBindings.at(0).reference;
         auto t = session.textures().load(ar.identity(index->dataset())); ASSERT_TRUE(t);
         auto b = session.load(secondModel, secondManifest, directory.path()); ASSERT_TRUE(b);
         EXPECT_NE(a.value(), b.value());
         EXPECT_NE(a.value()->manifest.fileDataId, b.value()->manifest.fileDataId);
-        const auto& br = b.value()->resolvedModel.resolvedTextures.at(0).reference;
+        ASSERT_FALSE(b.value()->model.materials().empty());
+        ASSERT_FALSE(b.value()->model.materials()[0].textureBindings.empty());
+        ASSERT_FALSE(b.value()->model.materials().empty());
+        ASSERT_FALSE(b.value()->model.materials()[0].textureBindings.empty());
+        const auto& br = b.value()->model.materials()[0].textureBindings.at(0).reference;
         auto u = session.textures().load(br.identity(index->dataset())); ASSERT_TRUE(u);
         EXPECT_EQ(t.value(), u.value());
         EXPECT_EQ(session.textures().size(), 1u);

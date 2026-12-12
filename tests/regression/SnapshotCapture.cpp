@@ -138,7 +138,7 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     sh.specular=dependencies(r.pixelTraits.specular); sh.canDiscard=r.pixelTraits.canDiscard;
     sh.allDependencies=dependencies(r.textureResolution.pixelShaderRecognized ? r.pixelTraits.allCalculationDependencies() : wow::rendering::m2::M2ShaderDependencies{});
     sh.effectivePreviewDependencies=dependencies(r.textureResolution.pixelShaderRecognized ? r.pixelTraits.effectivePreviewDependencies(r.resolvedMaterial.state.blendMode) : wow::rendering::m2::M2ShaderDependencies{});
-    s.fullyResolved=r.isFullyResolved();
+    s.fullyResolved=r.hasResolvedRenderingMetadata();
     s.undeclaredCalculationTextureMask=r.textureResolution.undeclaredCalculationTextureMask;
     s.undeclaredPreviewTextureMask=r.textureResolution.undeclaredPreviewTextureMask;
     for(const auto& b:m.textureBindings) {
@@ -176,7 +176,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     auto model=root/modelPath; auto manifest=root/manifestPath;
     RegressionSnapshot s; s.modelRelativePath= makeRelativePath(root,model); (void)makeRelativePath(root,manifest);
     loaders::AssetLoadingContext context;
-    auto loaded=require(loaders::WowExportModelLoader::load(model,manifest,root,context),model.string());
+    auto loaded=require(sources::wowexport::WowExportModelLoader::load(model,manifest,root,context),model.string());
     const auto& r=loaded.resolvedModel;
     s.assetName=r.model.name(); s.geometry=geometry(r.model);
     s.nativeResources.push_back(resource(root,model,"M2",idOrNull(loaded.manifest.fileDataId)));

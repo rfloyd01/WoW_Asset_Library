@@ -1,4 +1,4 @@
-#include "wow/exporters/m2/M2ObjExportCompatibility.h"
+#include "NativeObjExportDiagnostics.h"
 #include <string>
 #include <string_view>
 #include <utility>
@@ -6,7 +6,7 @@
 #include "wow/rendering/m2/M2VertexShader.h"
 #include "wow/rendering/m2/M2PixelShader.h"
 
-namespace wow::exporters::m2
+namespace wow::tools
 {
     namespace
     {
@@ -166,7 +166,7 @@ namespace wow::exporters::m2
 
     }
 
-    core::Result<void> M2ObjExportCompatibility::validate(const assembly::ResolvedM2Model& model)
+    core::Result<void> NativeObjExportDiagnostics::validate(const assembly::ResolvedM2Model& model)
     {
         auto result = validateNativeRendering(model);
         if (!result)

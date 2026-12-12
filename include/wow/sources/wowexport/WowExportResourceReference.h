@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <string>
 
-namespace wow::resource_management
+namespace wow::sources::wowexport
 {
     struct WowExportResourceReference
     {
@@ -17,8 +17,4 @@ namespace wow::resource_management
         bool operator==(
             const WowExportResourceReference&) const = default;
     };
-}
-namespace wow::sources::wowexport
-{
-    using WowExportResourceReference = resource_management::WowExportResourceReference;
 }

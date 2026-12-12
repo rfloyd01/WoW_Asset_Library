@@ -5,25 +5,25 @@
 #include "wow/assets/TextureAsset.h"
 #include "wow/loaders/TextureLoader.h"
 
-namespace wow::resource_management
+namespace wow::loaders
 {
     // Caches decoded textures according to mipmap policy.
     // Provider and index must describe the same dataset.
     class TextureCache
     {
-        using Cache = ResourceCache<assets::TextureAsset>;
+        using Cache = resource_management::ResourceCache<assets::TextureAsset>;
 
         Cache m_completeCache;
         Cache m_baseMipCache;
 
-        std::shared_ptr<const ResourceProvider> m_provider;
+        std::shared_ptr<const resource_management::ResourceProvider> m_provider;
 
     public:
         using Result = Cache::Result;
 
         TextureCache(
-            std::shared_ptr<const AssetResourceIndex> index,
-            std::shared_ptr<const ResourceProvider> provider)
+            std::shared_ptr<const resource_management::AssetResourceIndex> index,
+            std::shared_ptr<const resource_management::ResourceProvider> provider)
             : m_completeCache(index),
             m_baseMipCache(std::move(index)),
             m_provider(std::move(provider))
@@ -32,10 +32,10 @@ namespace wow::resource_management
 
         [[nodiscard]] Result load(
             const assets::ResourceIdentity& identity,
-            loaders::TextureMipPolicy mipPolicy =
-            loaders::TextureMipPolicy::AllMipmaps)
+            TextureMipPolicy mipPolicy =
+            TextureMipPolicy::AllMipmaps)
         {
-            using Policy = loaders::TextureMipPolicy;
+            using Policy = TextureMipPolicy;
 
             if (mipPolicy == Policy::BaseMipOnly)
             {
@@ -71,7 +71,7 @@ namespace wow::resource_management
                                 });
                     }
 
-                    return loaders::TextureLoader::load(
+                    return TextureLoader::load(
                         *m_provider,
                         id,
                         mipPolicy);

@@ -8,12 +8,12 @@
 #include "wow/resource_management/AssetResourceIndex.h"
 #include "wow/sources/wowexport/WowExportManifest.h"
 
-namespace wow::loaders
+namespace wow::sources::wowexport
 {
     struct WowExportLoadedAsset
     {
         assets::ModelAsset model;
-        resource_management::WowExportManifest manifest;
+        WowExportManifest manifest;
         std::shared_ptr<const resource_management::AssetResourceIndex> resourceIndex;
         std::filesystem::path m2Path;
         std::filesystem::path skinPath;
@@ -24,7 +24,7 @@ namespace wow::loaders
     {
         assembly::ResolvedM2Model resolvedModel;
 
-        resource_management::WowExportManifest manifest;
+        WowExportManifest manifest;
         std::shared_ptr<const resource_management::AssetResourceIndex> resourceIndex;
 
         std::filesystem::path m2Path;
@@ -32,9 +32,4 @@ namespace wow::loaders
 
         std::uint32_t skinFileDataId = 0;
     };
-}
-namespace wow::sources::wowexport
-{
-    using WowExportLoadedAsset = loaders::WowExportLoadedAsset;
-    using WowExportLoadedModel = loaders::WowExportLoadedModel;
 }

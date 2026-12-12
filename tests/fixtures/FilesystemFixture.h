@@ -5,6 +5,7 @@
 #include <fstream>
 #include <span>
 #include <string>
+#include <stdexcept>
 #include <system_error>
 #include <utility>
 
@@ -36,9 +37,10 @@ namespace wow::tests::fixtures
                     candidate))
                 {
                     m_path = std::move(candidate);
-                    break;
+                    return;
                 }
             }
+            throw std::runtime_error("Unable to allocate a unique temporary test directory");
         }
 
         ~TemporaryDirectory()

@@ -15,7 +15,7 @@
 #include "wow/io/PathUtils.h"
 #include "wow/io/BinaryFile.h"
 
-namespace wow::resource_management
+namespace wow::sources::wowexport
 {
     namespace
     {
@@ -533,10 +533,10 @@ namespace wow::resource_management
     core::Result<void>
         WowExportManifestLoader::registerResources(
             const WowExportManifest& manifest,
-            AssetResourceIndex& index,
+            resource_management::AssetResourceIndex& index,
             const std::filesystem::path& primaryModelPath)
     {
-        std::vector<AssetResourceIndex::Registration> entries;
+        std::vector<resource_management::AssetResourceIndex::Registration> entries;
         entries.reserve(manifest.resourceCount() + 1);
         if (!primaryModelPath.empty())
             entries.push_back({manifest.fileDataId, primaryModelPath, {}});

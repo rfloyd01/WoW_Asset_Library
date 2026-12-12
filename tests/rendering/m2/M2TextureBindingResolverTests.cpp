@@ -123,7 +123,7 @@ namespace wow::rendering::m2
             resolved.binding.reference.fileDataId,
             201609u);
 
-        EXPECT_TRUE(resolution.isFullyResolved());
+        EXPECT_TRUE(resolution.hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, FollowsNonIdentityLookup)
@@ -808,7 +808,7 @@ namespace wow::rendering::m2
         const auto& resolution = result.value();
 
         EXPECT_FALSE(resolution.hasRecognizedShaders());
-        EXPECT_FALSE(resolution.isFullyResolved());
+        EXPECT_FALSE(resolution.hasResolvedBindingMetadata());
 
         ASSERT_EQ(resolution.bindingCount(), 1u);
 
@@ -838,7 +838,7 @@ namespace wow::rendering::m2
         ASSERT_TRUE(result);
 
         EXPECT_FALSE(result.value().blendModeRecognized);
-        EXPECT_FALSE(result.value().isFullyResolved());
+        EXPECT_FALSE(result.value().hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, PreservesReplaceableTexture)
@@ -868,7 +868,7 @@ namespace wow::rendering::m2
             result.value().bindings[0]
             .resolvedTexture.isReplaceable());
 
-        EXPECT_FALSE(result.value().isFullyResolved());
+        EXPECT_FALSE(result.value().hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, ReportsUndeclaredTextureDependency)
@@ -904,7 +904,7 @@ namespace wow::rendering::m2
             resolution.undeclaredPreviewTextureMask,
             0x08u);
 
-        EXPECT_FALSE(resolution.isFullyResolved());
+        EXPECT_FALSE(resolution.hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, DistinguishesCalculationAndPreviewDependencies)
@@ -962,7 +962,7 @@ namespace wow::rendering::m2
 
         ASSERT_TRUE(result);
 
-        EXPECT_FALSE(result.value().isFullyResolved());
+        EXPECT_FALSE(result.value().hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, MissingTextureIdentityPreventsCompleteResolution)
@@ -983,7 +983,7 @@ namespace wow::rendering::m2
 
         ASSERT_TRUE(result);
 
-        EXPECT_FALSE(result.value().isFullyResolved());
+        EXPECT_FALSE(result.value().hasResolvedBindingMetadata());
     }
 
     TEST(M2TextureBindingResolverTests, ResolvesDesolaceRock)
@@ -1006,7 +1006,7 @@ namespace wow::rendering::m2
 
         const auto& resolution = result.value();
 
-        ASSERT_TRUE(resolution.isFullyResolved());
+        ASSERT_TRUE(resolution.hasResolvedBindingMetadata());
         ASSERT_EQ(resolution.bindingCount(), 1u);
 
         const auto& binding =
@@ -1070,7 +1070,7 @@ namespace wow::rendering::m2
 
             const auto& resolution = result.value();
 
-            ASSERT_TRUE(resolution.isFullyResolved());
+            ASSERT_TRUE(resolution.hasResolvedBindingMetadata());
             ASSERT_EQ(resolution.bindingCount(), 1u);
 
             const auto& binding =

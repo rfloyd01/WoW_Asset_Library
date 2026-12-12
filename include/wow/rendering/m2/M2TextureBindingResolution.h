@@ -10,11 +10,23 @@
 
 namespace wow::rendering::m2
 {
-    struct M2TextureBindingDiagnostics
+    // Retained per-slot provenance. Effective texture state is owned by ModelAsset;
+    // the model-level native texture table is indexed by textureIndex.
+    struct M2NativeBindingDiagnostic
+    {
+        std::size_t textureLookupIndex = 0;
+        std::uint16_t textureIndex = 0;
+        bool fullyResolved = false;
+
+        [[nodiscard]] bool isFullyResolved() const noexcept { return fullyResolved; }
+    };
+
+    template<class Binding>
+    struct M2TextureBindingState
     {
         formats::m2::skin::SkinTextureUnit nativeTextureUnit{};
 
-        std::vector<ResolvedM2TextureBinding> bindings;
+        std::vector<Binding> bindings;
 
         bool vertexShaderRecognized = false;
         bool pixelShaderRecognized = false;
@@ -77,16 +89,31 @@ namespace wow::rendering::m2
                 hasResolvedDeclaredBindings();
         }
 
-        // Compatibility predicate: metadata resolution, not shader completeness.
-        [[nodiscard]] bool isFullyResolved() const noexcept
-        { return hasResolvedBindingMetadata(); }
     };
+
+    using M2TextureBindingDiagnostics = M2TextureBindingState<M2NativeBindingDiagnostic>;
 
     // Aggregates are useful during rendering resolution, but are derivable
     // from retained pixel traits and material state after assembly.
-    struct M2TextureBindingResolution : M2TextureBindingDiagnostics
+    struct M2TextureBindingResolution : M2TextureBindingState<ResolvedM2TextureBinding>
     {
         M2ShaderDependencies allDependencies{};
         M2ShaderDependencies effectivePreviewDependencies{};
+
+        [[nodiscard]] M2TextureBindingDiagnostics diagnostics() const
+        {
+            M2TextureBindingDiagnostics result;
+            result.nativeTextureUnit = nativeTextureUnit;
+            result.vertexShaderRecognized = vertexShaderRecognized;
+            result.pixelShaderRecognized = pixelShaderRecognized;
+            result.blendModeRecognized = blendModeRecognized;
+            result.undeclaredCalculationTextureMask = undeclaredCalculationTextureMask;
+            result.undeclaredPreviewTextureMask = undeclaredPreviewTextureMask;
+            result.bindings.reserve(bindings.size());
+            for (const auto& binding : bindings)
+                result.bindings.push_back({binding.textureLookupIndex, binding.textureIndex,
+                    binding.isFullyResolved()});
+            return result;
+        }
     };
 }

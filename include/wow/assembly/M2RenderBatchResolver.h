@@ -7,7 +7,7 @@
 
 #include "wow/core/Result.h"
 #include "wow/assets/MeshSection.h"
-#include "wow/assembly/ResolvedM2RenderBatch.h"
+#include "wow/assembly/M2RenderBatchDraft.h"
 #include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
 

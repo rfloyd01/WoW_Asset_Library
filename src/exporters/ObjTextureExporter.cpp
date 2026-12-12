@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -475,26 +474,4 @@ namespace wow::exporters
         return ExportResult::success(
             std::move(report));
     }
-
-
-    core::Result<ObjTextureExportReport>
-        ObjTextureExporter::exportTextures(
-            const formats::obj::ObjMaterialMapping& mapping,
-            const resource_management::AssetResourceIndex& index,
-            const std::filesystem::path& outputDirectory)
-    {
-        auto ownedIndex =
-            std::make_shared<
-            resource_management::AssetResourceIndex>(
-                index);
-
-        loaders::AssetLoadingContext context(
-            std::move(ownedIndex));
-
-        return exportTextures(
-            mapping,
-            context,
-            outputDirectory);
-    }
-
 }

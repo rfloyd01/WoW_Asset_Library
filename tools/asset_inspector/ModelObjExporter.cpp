@@ -8,7 +8,7 @@
 
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
-#include "wow/exporters/m2/M2ObjExportCompatibility.h"
+#include "NativeObjExportDiagnostics.h"
 #include "wow/loaders/AssetLoadingContext.h"
 
 namespace wow::tools
@@ -36,7 +36,7 @@ namespace wow::tools
 
         loaders::AssetLoadingContext context;
         const auto loaded =
-            loaders::WowExportModelLoader::load(
+            sources::wowexport::WowExportModelLoader::load(
                 m2Path,
                 manifestPath,
                 exportRoot, context);
@@ -119,7 +119,7 @@ namespace wow::tools
         std::cout
             << "Exporting textured OBJ package...\n";
 
-        const auto compatibility = exporters::m2::M2ObjExportCompatibility::validate(resolved);
+        const auto compatibility = wow::tools::NativeObjExportDiagnostics::validate(resolved);
         if (!compatibility)
         {
             writeDiagnostic(std::cerr, compatibility.error(), DiagnosticStyle::BinaryOffset);

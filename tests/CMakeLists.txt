@@ -17,6 +17,7 @@ add_subdirectory(regression)
 
 add_executable(wow_asset_tests
     tools/InspectorCliTests.cpp
+    ${PROJECT_SOURCE_DIR}/tools/asset_inspector/NativeObjExportDiagnostics.cpp
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
     assets/TextureAssetTests.cpp
@@ -67,7 +68,7 @@ add_executable(wow_asset_tests
     io/ChunkReaderTests.cpp
     loaders/AssetLoadingContextTests.cpp
     loaders/M2ModelLoaderTests.cpp
-    loaders/WowExportModelLoaderTests.cpp
+    sources/wowexport/WowExportModelLoaderTests.cpp
     formats/codecs/BcLayoutTests.cpp
     formats/codecs/BcDecoderTests.cpp
     formats/codecs/BcImageDecoderTests.cpp
@@ -88,7 +89,7 @@ add_executable(wow_asset_tests
     resource_management/ResourceCacheTests.cpp
     resource_management/ResourceProviderTests.cpp
     resource_management/AssetResourceIndexTests.cpp
-    resource_management/WowExportManifestLoaderTests.cpp
+    sources/wowexport/WowExportManifestLoaderTests.cpp
     regression/ChecksumTests.cpp
     regression/SnapshotSerializerTests.cpp
     regression/SnapshotCaptureTests.cpp

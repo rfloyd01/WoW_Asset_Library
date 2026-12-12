@@ -1,0 +1,54 @@
+﻿{
+    "BenchmarkWaiver":  true,
+    "Runs":  [
+                 {
+                     "Run":  "20261211-210542-09db6ff8",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-213931-76979341",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-214555-723be410",
+                     "Status":  "Passed"
+                 }
+             ],
+    "CleanupHead":  "67df9281576aa7e56f686e8f9d4352f55adccafe",
+    "CleanupGitStatus":  [
+
+                         ],
+    "Files":  [
+                  {
+                      "Path":  "runs/20261211-210542-09db6ff8/Summary.txt",
+                      "SHA256":  "EDF487E16021D4B5F86694E2675FEDF5A68CEC8C686EABC56678DA3CE4F78422"
+                  },
+                  {
+                      "Path":  "runs/20261211-210542-09db6ff8/ValidationResults.txt",
+                      "SHA256":  "264D852AE97004D8C8BC0A68D6DB8B50D7069BC014E35F261293527CD173469F"
+                  },
+                  {
+                      "Path":  "runs/20261211-213931-76979341/Summary.txt",
+                      "SHA256":  "6D8A1AFE98EED807C3A4D1C61D58DBB0477714266F2FF9E909D0F16F8552E6EC"
+                  },
+                  {
+                      "Path":  "runs/20261211-213931-76979341/ValidationResults.txt",
+                      "SHA256":  "EBF73D2AAC562BEAD0B06BDFE1CE787A74EA5B30D3EA972BC0089644121C17CA"
+                  },
+                  {
+                      "Path":  "runs/20261211-214555-723be410/Summary.txt",
+                      "SHA256":  "484FBFC2A0559CE11F356691267C185C19A11FC8E23505B425DC8B50025FE0D5"
+                  },
+                  {
+                      "Path":  "runs/20261211-214555-723be410/ValidationResults.txt",
+                      "SHA256":  "6D31762D994E1165357938FF7B34C327E8E51FD5C0828771690BE9DD79AD6108"
+                  },
+                  {
+                      "Path":  "LatestValidation.txt",
+                      "SHA256":  "6D31762D994E1165357938FF7B34C327E8E51FD5C0828771690BE9DD79AD6108"
+                  }
+              ],
+    "Note":  "Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.",
+    "Milestone":  "M4",
+    "PreservedAt":  "2026-12-11T21:48:49.2938207-05:00"
+}

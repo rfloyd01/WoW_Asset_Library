@@ -811,7 +811,7 @@ namespace wow::tools
                 std::cout
                     << "\n  Fully resolved: "
                     << yesNo(
-                        resolvedBatch.isFullyResolved())
+                        resolvedBatch.hasResolvedRenderingMetadata())
                     << '\n';
             }
 

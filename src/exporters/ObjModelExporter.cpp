@@ -207,7 +207,7 @@ namespace wow::exporters
                         core::ErrorCode::InvalidData);
                 }
 
-                if (!native.isFullyResolved())
+                if (!native.hasResolvedRenderingMetadata())
                 {
                     return batchError(
                         i,

@@ -59,7 +59,7 @@ namespace wow::assembly
             for (const auto& batch :
                 resolvedRenderBatches)
             {
-                if (batch.isFullyResolved())
+                if (batch.hasResolvedRenderingMetadata())
                 {
                     ++count;
                 }

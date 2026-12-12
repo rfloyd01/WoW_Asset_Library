@@ -36,6 +36,12 @@ namespace wow::assets
         std::optional<ShaderProvenance> provenance;
         bool operator==(const Shader&) const = default;
 
+        [[nodiscard]] constexpr bool structurallyEqual(const Shader& other) const noexcept
+        { return *this == other; }
+
+        [[nodiscard]] constexpr bool hasCompleteSemantics() const noexcept
+        { return false; }
+
         // No complete expressions are supported yet. Structural equality must
         // not be used as proof of semantic equivalence (W4/W5 follow-on).
         [[nodiscard]] constexpr bool semanticallyEquivalent(const Shader&) const noexcept

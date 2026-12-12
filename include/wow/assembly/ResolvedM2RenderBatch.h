@@ -52,13 +52,17 @@ namespace wow::assembly
         }
 
         [[nodiscard]]
-        bool isFullyResolved() const noexcept
+        bool hasResolvedRenderingMetadata() const noexcept
         {
             return resolvedMaterial.isFullyResolved() &&
                 shaderSelection.isRecognized() &&
                 coordinateLayout.isRecognized() &&
                 pixelTraits.isRecognized() &&
-                textureResolution.isFullyResolved();
+                textureResolution.hasResolvedBindingMetadata();
         }
+
+        // Compatibility predicate for existing diagnostics and regression consumers.
+        [[nodiscard]] bool isFullyResolved() const noexcept
+        { return hasResolvedRenderingMetadata(); }
     };
 }

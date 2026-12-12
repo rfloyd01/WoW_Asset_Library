@@ -1,5 +1,5 @@
 #pragma once
-#include "wow/assets/PreviewPolicy.h"
+#include "wow/rendering/ShaderAnalysis.h"
 
 #include <array>
 #include <cstddef>
@@ -132,20 +132,16 @@ namespace wow::rendering::m2
             effectivePreviewDependencies(
                 assets::BlendMode blendMode) const noexcept
         {
-            if (assets::PreviewPolicy::includesDiscardAlpha(blendMode, canDiscard))
-            {
-                return previewDependencies();
-            }
-
-            if (blendMode == assets::BlendMode::Opaque ||
-                blendMode == assets::BlendMode::Masked)
-            {
-                return diffuse;
-            }
-
-            // Preserve potentially relevant dependencies
-            // when the blend mode is unknown.
-            return previewDependencies();
+            assets::Shader shader;
+            const auto convert = [](M2ShaderDependencies d) constexpr {
+                return assets::ShaderDependencies{d.textureRgbMask, d.textureAlphaMask, d.textureWeightMask};
+            };
+            shader.diffuse = convert(diffuse);
+            shader.discardAlpha = convert(discardAlpha);
+            shader.specular = convert(specular);
+            shader.canDiscard = canDiscard;
+            const auto preview = ShaderAnalysis::analyze(shader, blendMode).preview;
+            return {preview.rgbMask, preview.alphaMask, preview.weightMask};
         }
 
         constexpr bool operator==(

@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "wow/rendering/ShaderAnalysis.h"
 #include "wow/rendering/m2/M2CommonShaderResolver.h"
 #include "wow/rendering/m2/M2ShaderResolver.h"
 #include "wow/rendering/m2/M2VertexCoordinateResolver.h"
@@ -29,5 +30,32 @@ namespace wow::rendering::m2
         ASSERT_TRUE(shader.provenance.has_value());
         EXPECT_EQ(shader.provenance->nativeId, 0xffff);
         EXPECT_FALSE(shader.semanticallyEquivalent(shader));
+    }
+    TEST(M2CommonShaderResolverTests, AnalysisSeparatesPreviewAndCalculations)
+    {
+        assets::Shader shader;
+        shader.knowledge = assets::ShaderKnowledge::RecognizedPartial;
+        shader.diffuse = {1, 0, 1};
+        shader.discardAlpha = {0, 2, 2};
+        shader.specular = {4, 0, 4};
+        const auto opaque = ShaderAnalysis::analyze(shader, assets::BlendMode::Opaque);
+        EXPECT_EQ(opaque.calculations, (assets::ShaderDependencies{5, 2, 7}));
+        EXPECT_EQ(opaque.preview, shader.diffuse);
+        EXPECT_TRUE(opaque.hasRecognizedFacts());
+        EXPECT_FALSE(opaque.hasCompleteSemantics());
+        shader.canDiscard = true;
+        const auto masked = ShaderAnalysis::analyze(shader, assets::BlendMode::Masked);
+        EXPECT_EQ(masked.preview, (assets::ShaderDependencies{1, 2, 3}));
+        EXPECT_EQ(masked.calculations, opaque.calculations);
+    }
+    TEST(M2CommonShaderResolverTests, StructuralEqualityDoesNotEstablishSemantics)
+    {
+        assets::Shader a, b;
+        EXPECT_TRUE(a.structurallyEqual(b));
+        EXPECT_FALSE(a.hasCompleteSemantics());
+        EXPECT_FALSE(a.semanticallyEquivalent(b));
+        EXPECT_FALSE(ShaderAnalysis::analyze(a, assets::BlendMode::Unknown).hasRecognizedFacts());
+        b.provenance = assets::ShaderProvenance{};
+        EXPECT_FALSE(a.structurallyEqual(b));
     }
 }

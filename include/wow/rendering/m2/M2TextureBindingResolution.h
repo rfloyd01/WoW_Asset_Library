@@ -72,12 +72,16 @@ namespace wow::rendering::m2
         }
 
         [[nodiscard]]
-        bool isFullyResolved() const noexcept
+        bool hasResolvedBindingMetadata() const noexcept
         {
             return hasRecognizedShaders() &&
                 blendModeRecognized &&
                 !hasUndeclaredCalculationTextures() &&
                 hasResolvedDeclaredBindings();
         }
+
+        // Compatibility predicate: metadata resolution, not shader completeness.
+        [[nodiscard]] bool isFullyResolved() const noexcept
+        { return hasResolvedBindingMetadata(); }
     };
 }

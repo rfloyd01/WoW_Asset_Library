@@ -448,3 +448,8 @@ Source-independent parsed M2 loading is exposed without friendship; callers must
 ### W7.3–W7.4 candidate
 
 W7.1–W7.2 Debug validation passed per user report. TextureLoader owns BLP acquisition, parsing and complete mip decoding; TextureCache delegates reconstruction. AssetLoadingContext owns a shared index, provider and texture cache; manifest-aware loading accepts a session while preserving the legacy overload. Custom providers must match the index dataset. F-005/F-056 partially addressed; model cache session integration and cross-model reuse remain W7.8, exporter migration remains W8; F-061 remains open. Three additional tests expected (1,899 assuming prior expected count); local Debug validation pending. Release/regression/visual validation deferred to W7 exit. No benchmark or commit claimed.
+
+
+### W7.5–W7.7 implementation candidate
+
+W7.3–W7.4 accepted by user after Debug validation and commit. Source-specific manifest records, parser and model adapter now reside under sources/wowexport; legacy type namespaces retained with source namespace aliases. Consumers use exact-case paths. Cached model reconstruction consumes the already parsed manifest rather than reading it again. Category membership is indexed independently for textures, primary SKINs and LOD SKINs, preserving diagnostic ordering and permissive missing unused physical files. F-053/F-054 candidate addressed; F-005/F-056/F-061 downstream scope remains. Two new tests expected (1,901 assuming 1,899 prior). Debug validation pending; Release, regression and Blender deferred to W7 exit; benchmarks deferred. No commit or runtime result claimed.

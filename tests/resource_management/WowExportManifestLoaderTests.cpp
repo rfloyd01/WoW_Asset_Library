@@ -9,7 +9,7 @@
 #include <system_error>
 
 #include "wow/core/Error.h"
-#include "wow/resource_management/WowExportManifestLoader.h"
+#include "wow/sources/wowexport/WowExportManifestLoader.h"
 
 namespace wow::resource_management
 {
@@ -1064,4 +1064,35 @@ TEST(WowExportManifestLoaderTests, PrimaryModelRegistrationIsAtomic)
     ASSERT_TRUE(WowExportManifestLoader::registerResources(manifest, index, "model.m2"));
     EXPECT_TRUE(index.contains(10)); EXPECT_EQ(index.size(), 2u);
 }
+}
+
+#include "wow/sources/wowexport/ManifestDependencies.h"
+
+TEST(ManifestDependenciesTests, CategoriesRemainIndependent)
+{
+    using namespace wow::sources::wowexport;
+    WowExportManifest manifest;
+    manifest.textures.push_back({11, {}, {}});
+    manifest.skins.push_back({22, {}, {}});
+    manifest.lodSkins.push_back({33, {}, {}});
+    const ManifestDependencies index(manifest);
+    EXPECT_TRUE(index.contains(DependencyCategory::Texture, 11));
+    EXPECT_TRUE(index.contains(DependencyCategory::PrimarySkin, 22));
+    EXPECT_TRUE(index.contains(DependencyCategory::LodSkin, 33));
+    EXPECT_FALSE(index.contains(DependencyCategory::PrimarySkin, 33));
+    EXPECT_FALSE(index.contains(DependencyCategory::Texture, 22));
+    EXPECT_FALSE(index.contains(DependencyCategory::LodSkin, 11));
+}
+
+TEST(ManifestDependenciesTests, SnapshotSurvivesManifestChanges)
+{
+    using namespace wow::sources::wowexport;
+    WowExportManifest manifest;
+    manifest.textures.push_back({42, {}, {}});
+    manifest.textures.push_back({42, {}, {}});
+    const ManifestDependencies index(manifest);
+    manifest.textures.clear();
+    EXPECT_TRUE(index.contains(DependencyCategory::Texture, 42));
+    EXPECT_FALSE(index.contains(DependencyCategory::PrimarySkin, 42));
+    EXPECT_FALSE(index.contains(DependencyCategory::Texture, 0));
 }

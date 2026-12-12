@@ -1,6 +1,6 @@
 #include "SnapshotCapture.h"
 #include "SnapshotSerializer.h"
-#include "wow/loaders/WoWExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
 #include "wow/formats/blp/BlpParser.h"

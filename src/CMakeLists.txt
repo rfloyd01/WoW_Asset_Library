@@ -28,7 +28,7 @@ add_library(wow_asset_library STATIC
     loaders/TextureLoader.cpp
     loaders/M2Dependencies.cpp
     loaders/M2ModelLoader.cpp
-    loaders/WoWExportModelLoader.cpp
+    sources/wowexport/WowExportModelLoader.cpp
     formats/codecs/BcDecoder.cpp
     formats/blp/BlpParser.cpp
     formats/blp/BlpTexture.cpp
@@ -50,7 +50,7 @@ add_library(wow_asset_library STATIC
     formats/m2/M2Lookup.cpp
     resource_management/FilesystemResourceProvider.cpp
     resource_management/AssetResourceIndex.cpp
-    resource_management/WowExportManifestLoader.cpp
+    sources/wowexport/WowExportManifestLoader.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)

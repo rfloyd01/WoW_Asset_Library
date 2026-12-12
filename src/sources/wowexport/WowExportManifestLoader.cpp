@@ -1,4 +1,4 @@
-#include "wow/resource_management/WowExportManifestLoader.h"
+#include "wow/sources/wowexport/WowExportManifestLoader.h"
 
 #include <algorithm>
 #include <cstdint>

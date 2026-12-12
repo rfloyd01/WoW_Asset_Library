@@ -5,7 +5,7 @@
 
 #include "wow/core/Result.h"
 #include "wow/resource_management/AssetResourceIndex.h"
-#include "wow/resource_management/WowExportManifest.h"
+#include "wow/sources/wowexport/WowExportManifest.h"
 
 namespace wow::resource_management
 {
@@ -29,4 +29,8 @@ namespace wow::resource_management
             AssetResourceIndex& index,
             const std::filesystem::path& primaryModelPath = {});
     };
+}
+namespace wow::sources::wowexport
+{
+    using WowExportManifestLoader = resource_management::WowExportManifestLoader;
 }

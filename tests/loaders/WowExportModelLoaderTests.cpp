@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "../fixtures/M2ModelFixture.h"
 #include "../fixtures/FilesystemFixture.h"
-#include "wow/loaders/WowExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/core/Error.h"
 #include <algorithm>

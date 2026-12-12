@@ -1,8 +1,9 @@
 #pragma once
 #include <map>
-#include "wow/resource_management/WowExportManifestLoader.h"
+#include "wow/loaders/AssetLoadingContext.h"
+#include "wow/sources/wowexport/WowExportManifestLoader.h"
 #include <tuple>
-#include "wow/loaders/WowExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/io/PathUtils.h"
 
 namespace wow::loaders
@@ -32,7 +33,7 @@ namespace wow::loaders
             if (error) return invalidPath();
             auto metadata = resource_management::WowExportManifestLoader::load(b,c);
             if (!metadata) return Result::failure(std::move(metadata).error());
-            return loadCanonical({m_index->dataset(), metadata.value().fileDataId, {}}, a,b,c);
+            return loadCanonical({m_index->dataset(), metadata.value().fileDataId, {}}, a,b,c,std::move(metadata).value());
         }
         [[nodiscard]] Result loadIdentity(const assets::ResourceIdentity& identity, const Path& manifest, const Path& root)
         {
@@ -55,9 +56,9 @@ namespace wow::loaders
             auto metadata = resource_management::WowExportManifestLoader::load(b,c);
             if (!metadata) return Result::failure(std::move(metadata).error());
             if (!assets::sameResourceKey(expected.fileDataId, {}, metadata.value().fileDataId, {})) return invalidPath();
-            return loadCanonical(expected,model,b,c);
+            return loadCanonical(expected,model,b,c,std::move(metadata).value());
         }
-        Result loadCanonical(const assets::ResourceIdentity& id, const Path& a, const Path& b, const Path& c)
+        Result loadCanonical(const assets::ResourceIdentity& id, const Path& a, const Path& b, const Path& c, resource_management::WowExportManifest metadata)
         {
             if (!id.valid() || !id.fileDataId || *id.fileDataId == 0) return invalidPath();
             auto registered = m_index->find(*id.fileDataId);
@@ -67,7 +68,8 @@ namespace wow::loaders
                 if (!registered || it->second->m2Path != a) return invalidPath();
                 return Result::success(it->second);
             }
-            auto loaded = WowExportModelLoader::load(a,b,c,m_index);
+            AssetLoadingContext context(m_index);
+            auto loaded = WowExportModelLoader::loadManifest(a,std::move(metadata),context);
             if (!loaded) return Result::failure(std::move(loaded).error());
             auto value = std::make_shared<const WowExportLoadedModel>(std::move(loaded).value());
             return Result::success(m_models.emplace(std::move(key), std::move(value)).first->second);

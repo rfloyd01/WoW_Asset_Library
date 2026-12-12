@@ -6,7 +6,7 @@
 
 #include "wow/assembly/ResolvedM2Model.h"
 #include "wow/resource_management/AssetResourceIndex.h"
-#include "wow/resource_management/WowExportManifest.h"
+#include "wow/sources/wowexport/WowExportManifest.h"
 
 namespace wow::loaders
 {
@@ -22,4 +22,8 @@ namespace wow::loaders
 
         std::uint32_t skinFileDataId = 0;
     };
+}
+namespace wow::sources::wowexport
+{
+    using WowExportLoadedModel = loaders::WowExportLoadedModel;
 }

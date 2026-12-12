@@ -2,7 +2,7 @@
 #include "SnapshotCapture.h"
 #include "Checksum.h"
 #include "wow/rendering/m2/M2ShaderNames.h"
-#include "wow/loaders/WoWExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"

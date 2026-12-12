@@ -18,3 +18,7 @@ namespace wow::resource_management
             const WowExportResourceReference&) const = default;
     };
 }
+namespace wow::sources::wowexport
+{
+    using WowExportResourceReference = resource_management::WowExportResourceReference;
+}

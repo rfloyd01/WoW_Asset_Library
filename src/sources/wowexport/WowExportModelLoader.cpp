@@ -1,6 +1,6 @@
-#include "wow/loaders/WowExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 
-#include <algorithm>
+#include "wow/sources/wowexport/ManifestDependencies.h"
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -18,8 +18,8 @@
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/loaders/M2Dependencies.h"
 
-#include "wow/resource_management/WowExportManifestLoader.h"
-#include "wow/resource_management/WowExportResourceReference.h"
+#include "wow/sources/wowexport/WowExportManifestLoader.h"
+#include "wow/sources/wowexport/WowExportResourceReference.h"
 
 namespace wow::loaders
 {
@@ -27,33 +27,18 @@ namespace wow::loaders
     {
         using LoadResult = core::Result<WowExportLoadedModel>;
         using SkinIdResult = core::Result<std::uint32_t>;
-        using ResourceReference = resource_management::WowExportResourceReference;
-
-        bool containsResource(
-            std::span<const ResourceReference> resources,
-            std::uint32_t fileDataId)
-        {
-            return std::any_of(
-                resources.begin(),
-                resources.end(),
-                [fileDataId](
-                    const ResourceReference& resource)
-                {
-                    return assets::sameResourceKey(resource.fileDataId, {}, fileDataId, {});
-                });
-        }
+        using sources::wowexport::ManifestDependencies;
+        using sources::wowexport::DependencyCategory;
 
         SkinIdResult selectManifestPrimarySkin(
             const formats::m2::M2Container& container,
             const formats::m2::M2Header& header,
-            const resource_management::WowExportManifest& manifest)
+            const ManifestDependencies& dependencies)
         {
             auto selected = selectPrimarySkin(container, header);
             if (!selected) return selected;
             const auto primaryId = selected.value();
-            if (!containsResource(
-                manifest.skins,
-                primaryId))
+            if (!dependencies.contains(DependencyCategory::PrimarySkin, primaryId))
             {
                 return SkinIdResult::failure({
                     core::ErrorCode::InvalidData,
@@ -69,16 +54,14 @@ namespace wow::loaders
 
         core::Result<void> validateTextureDependencies(
             const formats::m2::M2Container& container,
-            const resource_management::WowExportManifest& manifest)
+            const ManifestDependencies& dependencies)
         {
             for (const auto& dependency : discoverTextureDependencies(container))
             {
                 const auto i = dependency.slot;
                 const auto fileDataId = dependency.fileDataId;
 
-                if (!containsResource(
-                    manifest.textures,
-                    fileDataId))
+                if (!dependencies.contains(DependencyCategory::Texture, fileDataId))
                 {
                     return core::Result<void>::failure({
                         core::ErrorCode::InvalidData,
@@ -111,8 +94,6 @@ namespace wow::loaders
         const std::filesystem::path& m2Path, const std::filesystem::path& manifestPath,
         const std::filesystem::path& exportRoot, AssetLoadingContext& context)
     {
-        auto resourceIndex = context.index();
-        const auto& provider = *context.provider();
         if (m2Path.empty())
         {
             return LoadResult::failure({
@@ -133,10 +114,21 @@ namespace wow::loaders
         }
 
 
+        return loadManifest(m2Path, std::move(manifest).value(), context);
+    }
+
+    core::Result<WowExportLoadedModel> WowExportModelLoader::loadManifest(
+        const std::filesystem::path& m2Path,
+        resource_management::WowExportManifest manifest, AssetLoadingContext& context)
+    {
+        auto resourceIndex = context.index();
+        const auto& provider = *context.provider();
+        if (m2Path.empty())
+            return LoadResult::failure({core::ErrorCode::InvalidArgument, "M2 path is empty.", std::nullopt});
         auto registration =
             resource_management::WowExportManifestLoader::
             registerResources(
-                manifest.value(),
+                manifest,
                 *resourceIndex, m2Path);
 
         if (!registration)
@@ -144,7 +136,7 @@ namespace wow::loaders
             return LoadResult::failure(core::withContext(std::move(registration).error(), "Model loading [resource registration]"));
         }
 
-        auto m2File = provider.read({resourceIndex->dataset(), manifest.value().fileDataId, {}});
+        auto m2File = provider.read({resourceIndex->dataset(), manifest.fileDataId, {}});
 
         if (!m2File)
         {
@@ -169,8 +161,9 @@ namespace wow::loaders
                 core::rebaseError(std::move(header).error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
         }
 
+        const ManifestDependencies dependencies(manifest);
         auto primarySkin = selectManifestPrimarySkin(
-            container.value(), header.value(), manifest.value());
+            container.value(), header.value(), dependencies);
 
         if (!primarySkin)
         {
@@ -179,7 +172,7 @@ namespace wow::loaders
         }
 
         auto textures = validateTextureDependencies(
-            container.value(), manifest.value());
+            container.value(), dependencies);
 
         if (!textures)
         {
@@ -214,7 +207,7 @@ namespace wow::loaders
 
         return LoadResult::success({
             std::move(resolvedModel).value(),
-            std::move(manifest).value(),
+            std::move(manifest),
             std::move(resourceIndex),
             m2Path,
             std::move(skinPath).value(),

@@ -5,7 +5,7 @@
 
 #include "wow/core/Error.h"
 
-#include "wow/loaders/WowExportModelLoader.h"
+#include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
 
 namespace wow::tools

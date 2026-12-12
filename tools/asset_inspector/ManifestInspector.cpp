@@ -9,8 +9,8 @@
 
 #include "wow/core/Error.h"
 #include "wow/resource_management/AssetResourceIndex.h"
-#include "wow/resource_management/WowExportManifestLoader.h"
-#include "wow/resource_management/WowExportResourceReference.h"
+#include "wow/sources/wowexport/WowExportManifestLoader.h"
+#include "wow/sources/wowexport/WowExportResourceReference.h"
 
 namespace wow::tools
 {

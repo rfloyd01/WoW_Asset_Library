@@ -6,10 +6,10 @@
 #include <string>
 #include <utility>
 
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/core/Error.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

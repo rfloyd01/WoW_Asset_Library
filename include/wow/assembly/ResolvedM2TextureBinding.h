@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "wow/assets/TextureBinding.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 
 namespace wow::assembly
 {
@@ -15,7 +15,7 @@ namespace wow::assembly
         std::size_t textureLookupIndex = 0;
         std::uint16_t textureIndex = 0;
 
-        ResolvedM2Texture resolvedTexture{};
+        wow::rendering::m2::ResolvedM2Texture resolvedTexture{};
 
         [[nodiscard]]
         bool isFullyResolved() const noexcept

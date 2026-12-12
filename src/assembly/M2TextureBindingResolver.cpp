@@ -75,7 +75,7 @@ namespace wow::assembly
         M2TextureBindingResolver::resolve(
             const formats::m2::skin::SkinTextureUnit& textureUnit,
             std::span<const std::uint16_t> textureLookup,
-            std::span<const ResolvedM2Texture> textures,
+            std::span<const wow::rendering::m2::ResolvedM2Texture> textures,
             const assets::MaterialState& material,
             const wow::rendering::m2::M2VertexCoordinateLayout& coordinateLayout,
             const wow::rendering::m2::M2PixelShaderTraits& pixelTraits)

@@ -9,8 +9,8 @@
 #include "wow/formats/m2/M2Header.h"
 #include "wow/formats/m2/skin/SkinSubmesh.h"
 
-#include "wow/assembly/M2MaterialResolver.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/assembly/ResolvedM2RenderBatch.h"
 
 namespace wow::assembly
@@ -24,10 +24,10 @@ namespace wow::assembly
         std::vector<formats::m2::skin::SkinSubmesh>
             nativeSubmeshes;
 
-        std::vector<ResolvedM2Material>
+        std::vector<wow::rendering::m2::ResolvedM2Material>
             resolvedMaterials;
 
-        std::vector<ResolvedM2Texture>
+        std::vector<wow::rendering::m2::ResolvedM2Texture>
             resolvedTextures;
 
         std::vector<std::uint16_t>

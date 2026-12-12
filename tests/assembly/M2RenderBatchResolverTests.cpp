@@ -17,15 +17,15 @@
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
 
-#include "wow/assembly/M2MaterialResolver.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/assembly/M2RenderBatchResolver.h"
 
 namespace wow::assembly
 {
     namespace
     {
-        ResolvedM2Material makeMaterial(
+        wow::rendering::m2::ResolvedM2Material makeMaterial(
             std::uint16_t flags = 0,
             std::uint16_t blendMode = 0)
         {
@@ -34,11 +34,11 @@ namespace wow::assembly
             material.flags = flags;
             material.blendingMode = blendMode;
 
-            return M2MaterialResolver::resolve(
+            return wow::rendering::m2::M2MaterialResolver::resolve(
                 material);
         }
 
-        ResolvedM2Texture makeTexture(
+        wow::rendering::m2::ResolvedM2Texture makeTexture(
             std::uint32_t fileDataId,
             std::uint32_t flags = 0)
         {
@@ -46,7 +46,7 @@ namespace wow::assembly
 
             texture.flags = flags;
 
-            return M2TextureResolver::resolve(
+            return wow::rendering::m2::M2TextureResolver::resolve(
                 texture,
                 fileDataId);
         }
@@ -77,7 +77,7 @@ namespace wow::assembly
                 { 6, 9 }
             };
 
-            std::vector<ResolvedM2Material> materials
+            std::vector<wow::rendering::m2::ResolvedM2Material> materials
             {
                 makeMaterial(),
                 makeMaterial(4, 1)
@@ -88,7 +88,7 @@ namespace wow::assembly
                 0, 1
             };
 
-            std::vector<ResolvedM2Texture> textures
+            std::vector<wow::rendering::m2::ResolvedM2Texture> textures
             {
                 makeTexture(100, 3),
                 makeTexture(200)
@@ -494,7 +494,7 @@ namespace wow::assembly
         texture.type = 1;
 
         model.textures[0] =
-            M2TextureResolver::resolve(texture);
+            wow::rendering::m2::M2TextureResolver::resolve(texture);
 
         const auto result =
             model.resolve(makeUnit());

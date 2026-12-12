@@ -5,7 +5,7 @@
 #include "wow/assets/MaterialState.h"
 #include "wow/formats/m2/M2Material.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::uint16_t M2MaterialFlagUnlit =
         0x0001;

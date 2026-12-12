@@ -10,7 +10,7 @@
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/formats/m2/M2Texture.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::uint32_t M2TextureFlagWrapU =
         0x00000001;

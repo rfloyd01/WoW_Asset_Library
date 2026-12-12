@@ -1,4 +1,4 @@
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 
 #include <cstddef>
 #include <string>
@@ -6,7 +6,7 @@
 
 #include "wow/core/Error.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     ResolvedM2Texture M2TextureResolver::resolve(
         const formats::m2::M2Texture& texture,

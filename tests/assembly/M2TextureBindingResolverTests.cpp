@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "wow/assembly/M2TextureBindingResolver.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/rendering/m2/M2ShaderResolver.h"
 #include "wow/rendering/m2/M2VertexCoordinateResolver.h"
 #include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
@@ -25,7 +25,7 @@ namespace wow::assembly
         using VS = wow::rendering::m2::M2VertexShader;
         using PS = wow::rendering::m2::M2PixelShader;
 
-        ResolvedM2Texture makeTexture(
+        wow::rendering::m2::ResolvedM2Texture makeTexture(
             std::uint32_t fileDataId,
             std::uint32_t flags = 0)
         {
@@ -33,7 +33,7 @@ namespace wow::assembly
 
             texture.flags = flags;
 
-            return M2TextureResolver::resolve(
+            return wow::rendering::m2::M2TextureResolver::resolve(
                 texture,
                 fileDataId);
         }
@@ -66,7 +66,7 @@ namespace wow::assembly
             resolveBindings(
                 const formats::m2::skin::SkinTextureUnit& unit,
                 std::span<const std::uint16_t> lookup,
-                std::span<const ResolvedM2Texture> textures,
+                std::span<const wow::rendering::m2::ResolvedM2Texture> textures,
                 Blend blendMode = Blend::Opaque)
         {
             const auto selection =
@@ -849,7 +849,7 @@ namespace wow::assembly
 
         const std::array textures
         {
-            M2TextureResolver::resolve(texture)
+            wow::rendering::m2::M2TextureResolver::resolve(texture)
         };
 
         const std::array<std::uint16_t, 1> lookup{ 0 };
@@ -971,7 +971,7 @@ namespace wow::assembly
 
         const std::array textures
         {
-            M2TextureResolver::resolve(
+            wow::rendering::m2::M2TextureResolver::resolve(
                 formats::m2::M2Texture{})
         };
 

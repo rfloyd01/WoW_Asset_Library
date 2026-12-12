@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "wow/assets/RenderBatchDraft.h"
-#include "wow/assembly/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
 #include "wow/rendering/m2/M2ShaderSelection.h"
 #include "wow/rendering/m2/M2VertexCoordinateLayout.h"
 #include "wow/rendering/m2/M2PixelShaderTraits.h"
@@ -18,7 +18,7 @@ namespace wow::assembly
 
         std::size_t nativeBatchIndex = 0;
 
-        ResolvedM2Material resolvedMaterial{};
+        wow::rendering::m2::ResolvedM2Material resolvedMaterial{};
 
         wow::rendering::m2::M2ShaderSelection shaderSelection{};
         wow::rendering::m2::M2VertexCoordinateLayout coordinateLayout{};

@@ -14,8 +14,8 @@
 
 #include "wow/assembly/M2MeshAssembler.h"
 #include "wow/assembly/M2SectionAssembler.h"
-#include "wow/assembly/M2MaterialResolver.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/assembly/M2RenderBatchResolver.h"
 
 namespace wow::assembly
@@ -146,19 +146,19 @@ namespace wow::assembly
         mesh = std::move(sectionedMesh).value();
 
         // 4. Resolve model-level materials.
-        std::vector<ResolvedM2Material> materials;
+        std::vector<wow::rendering::m2::ResolvedM2Material> materials;
 
         materials.reserve(input.materials.size());
 
         for (const auto& material : input.materials)
         {
             materials.push_back(
-                M2MaterialResolver::resolve(material));
+                wow::rendering::m2::M2MaterialResolver::resolve(material));
         }
 
         // 5. Resolve model-level textures.
         auto textureResult =
-            M2TextureResolver::resolveAll(
+            wow::rendering::m2::M2TextureResolver::resolveAll(
                 input.textures,
                 input.textureFileIds);
 

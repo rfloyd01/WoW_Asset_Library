@@ -5,8 +5,9 @@
     assets/ModelAsset.cpp
     assembly/M2MeshAssembler.cpp
     assembly/M2SectionAssembler.cpp
-    assembly/M2MaterialResolver.cpp
-    assembly/M2TextureResolver.cpp
+    rendering/m2/M2MaterialResolver.cpp
+    rendering/m2/M2TextureResolver.cpp
+    rendering/m2/M2CommonShaderResolver.cpp
     rendering/m2/M2ShaderResolver.cpp
     rendering/m2/M2VertexCoordinateResolver.cpp
     rendering/m2/M2PixelShaderTraitsResolver.cpp

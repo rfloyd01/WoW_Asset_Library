@@ -27,9 +27,9 @@
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/M2Lookup.h"
 #include "wow/assets/BlendMode.h"
-#include "wow/assembly/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
 #include "wow/assets/TextureSamplerState.h"
-#include "wow/assembly/M2TextureResolver.h"
+#include "wow/rendering/m2/M2TextureResolver.h"
 
 namespace wow::tools
 {
@@ -1038,7 +1038,7 @@ namespace wow::tools
             for (std::size_t i = 0; i < materials.size(); ++i)
             {
                 const auto resolved =
-                    assembly::M2MaterialResolver::resolve(
+                    wow::rendering::m2::M2MaterialResolver::resolve(
                         materials[i]);
 
                 const auto& state = resolved.state;
@@ -1198,7 +1198,7 @@ namespace wow::tools
         }
 
         void printResolvedTextureInfo(
-            std::span<const assembly::ResolvedM2Texture> textures)
+            std::span<const wow::rendering::m2::ResolvedM2Texture> textures)
         {
             std::cout
                 << "\n========================================\n"
@@ -1569,7 +1569,7 @@ namespace wow::tools
         }
 
         auto resolvedTextureResult =
-            assembly::M2TextureResolver::resolveAll(
+            wow::rendering::m2::M2TextureResolver::resolveAll(
                 textureResult.value(),
                 container.textureFileIds());
 

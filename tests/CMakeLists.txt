@@ -30,8 +30,9 @@ add_executable(wow_asset_tests
     assets/ModelAssetTests.cpp
     assembly/M2MeshAssemblerTests.cpp
     assembly/M2SectionAssemblerTests.cpp
-    assembly/M2MaterialResolverTests.cpp
-    assembly/M2TextureResolverTests.cpp
+    rendering/m2/M2MaterialResolverTests.cpp
+    rendering/m2/M2TextureResolverTests.cpp
+    rendering/m2/M2CommonShaderResolverTests.cpp
     rendering/m2/M2ShaderResolverTests.cpp
     rendering/m2/M2ShaderNamesTests.cpp
     rendering/m2/M2VertexCoordinateLayoutTests.cpp

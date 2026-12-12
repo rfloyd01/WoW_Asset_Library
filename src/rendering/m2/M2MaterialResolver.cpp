@@ -1,6 +1,6 @@
-#include "wow/assembly/M2MaterialResolver.h"
+#include "wow/rendering/m2/M2MaterialResolver.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

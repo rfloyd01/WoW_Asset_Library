@@ -192,8 +192,8 @@ Exit gate: Atomicity, dataset scope and reuse tested.
 
 ### W7 — Loaders and sources
 
-- [ ] W7.1 — Simplify M2 loader
-- [ ] W7.2 — Dependency discovery/selection
+- [x] W7.1 — Simplify M2 loader
+- [x] W7.2 — Dependency discovery/selection
 - [ ] W7.3 — TextureLoader
 - [ ] W7.4 — AssetLoadingContext
 - [ ] W7.5 — Relocate wow.export adapter
@@ -443,3 +443,8 @@ W6.1–W6.10 accepted for scheduled scope. User confirmed 1,893 passing tests in
 ### W7.1–W7.2 candidate
 
 Source-independent parsed M2 loading is exposed without friendship; callers must supply the header parsed from the same container. Native primary SKIN selection and ordered physical TXID discovery are separated from manifest membership checks. Zero TXID slots remain unresolved; duplicate IDs retain slot provenance. Existing diagnostic contexts and single-pass header parsing are retained. F-006/F-052 W7.1 scope addressed in candidate; F-053 native selection scope addressed, W7.7 remains. F-005/F-056/F-061 remain open. Three additional tests expected (1,896 total); Debug validation pending, Release/regression/visual checks deferred to W7 exit. No benchmark or commit claimed.
+
+
+### W7.3–W7.4 candidate
+
+W7.1–W7.2 Debug validation passed per user report. TextureLoader owns BLP acquisition, parsing and complete mip decoding; TextureCache delegates reconstruction. AssetLoadingContext owns a shared index, provider and texture cache; manifest-aware loading accepts a session while preserving the legacy overload. Custom providers must match the index dataset. F-005/F-056 partially addressed; model cache session integration and cross-model reuse remain W7.8, exporter migration remains W8; F-061 remains open. Three additional tests expected (1,899 assuming prior expected count); local Debug validation pending. Release/regression/visual validation deferred to W7 exit. No benchmark or commit claimed.

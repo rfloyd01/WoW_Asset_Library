@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "wow/core/Error.h"
-#include "wow/resource_management/FilesystemResourceProvider.h"
+#include "wow/loaders/AssetLoadingContext.h"
 
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
@@ -103,6 +103,16 @@ namespace wow::loaders
             const std::filesystem::path& exportRoot,
             std::shared_ptr<resource_management::AssetResourceIndex> resourceIndex)
     {
+        AssetLoadingContext context(std::move(resourceIndex));
+        return load(m2Path, manifestPath, exportRoot, context);
+    }
+
+    core::Result<WowExportLoadedModel> WowExportModelLoader::load(
+        const std::filesystem::path& m2Path, const std::filesystem::path& manifestPath,
+        const std::filesystem::path& exportRoot, AssetLoadingContext& context)
+    {
+        auto resourceIndex = context.index();
+        const auto& provider = *context.provider();
         if (m2Path.empty())
         {
             return LoadResult::failure({
@@ -122,9 +132,6 @@ namespace wow::loaders
             return LoadResult::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
         }
 
-        if (!resourceIndex)
-            resourceIndex = std::make_shared<resource_management::AssetResourceIndex>();
-        resource_management::FilesystemResourceProvider provider(resourceIndex);
 
         auto registration =
             resource_management::WowExportManifestLoader::

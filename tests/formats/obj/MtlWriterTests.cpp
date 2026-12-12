@@ -1168,4 +1168,34 @@ namespace wow::formats::obj
             readTextFile(path),
             "Existing MTL content");
     }
+
+    TEST(MtlWriterTests, ValidationMatchesWriteRejection)
+    {
+        auto mapping = makeMapping();
+        ASSERT_TRUE(MtlWriter::validate(mapping));
+        mapping.materials[0].diffuseTextureIndex = mapping.textureCount();
+        const auto validation = MtlWriter::validate(mapping);
+        std::ostringstream output;
+        const auto written = MtlWriter::write(output, mapping);
+        ASSERT_FALSE(validation);
+        ASSERT_FALSE(written);
+        EXPECT_EQ(validation.error().code, written.error().code);
+        EXPECT_EQ(validation.error().message, written.error().message);
+        EXPECT_TRUE(output.str().empty());
+    }
+
+    TEST(MtlWriterTests, RejectsNonportableTexturePathComponents)
+    {
+        auto mapping = makeMapping();
+        for (const auto* name : {"textures/CON.tga", "aux/100.tga", "textures./100.tga", "textures/100.tga."})
+        {
+            SCOPED_TRACE(name);
+            mapping.textures[0].relativePath = name;
+            std::ostringstream output;
+            const auto result = MtlWriter::write(output, mapping);
+            ASSERT_FALSE(result);
+            EXPECT_EQ(result.error().code, core::ErrorCode::InvalidData);
+            EXPECT_TRUE(output.str().empty());
+        }
+    }
 }

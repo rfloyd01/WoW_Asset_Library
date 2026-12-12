@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
+#include "wow/formats/obj/ObjTokenValidation.h"
 #include "wow/io/PathUtils.h"
 #include "wow/formats/tga/TgaWriter.h"
 #include "wow/loaders/AssetLoadingContext.h"
@@ -47,78 +48,10 @@ namespace wow::exporters
             return core::withContext(std::move(error), "Texture FileDataID " + std::to_string(fileDataId) + " [" + std::string(operation) + "]");
         }
 
-        bool isSafePathCharacter(
-            char character) noexcept
+        bool isSafeTexturePath(std::string_view path)
         {
-            return
-                (character >= 'a' &&
-                    character <= 'z') ||
-
-                (character >= 'A' &&
-                    character <= 'Z') ||
-
-                (character >= '0' &&
-                    character <= '9') ||
-
-                character == '_' ||
-                character == '-' ||
-                character == '.';
-        }
-
-        bool isSafeTexturePath(
-            std::string_view path)
-        {
-            if (path.empty())
-            {
-                return false;
-            }
-
-            std::size_t start = 0;
-
-            while (start < path.size())
-            {
-                const auto separator =
-                    path.find('/', start);
-
-                const auto component =
-                    path.substr(
-                        start,
-                        separator == std::string_view::npos
-                        ? std::string_view::npos
-                        : separator - start);
-
-                if (component.empty() ||
-                    component == "." ||
-                    component == ".." ||
-                    component.front() == '-' ||
-                    component.back() == '.')
-                {
-                    return false;
-                }
-
-                if (!std::all_of(
-                    component.begin(),
-                    component.end(),
-                    isSafePathCharacter))
-                {
-                    return false;
-                }
-
-                if (separator ==
-                    std::string_view::npos)
-                {
-                    break;
-                }
-
-                start = separator + 1;
-
-                if (start == path.size())
-                {
-                    return false;
-                }
-            }
-
-            return Path{ path }.extension() == ".tga";
+            return formats::obj::isSafeRelativePath(path) &&
+                Path{path}.extension() == ".tga";
         }
 
         std::string destinationKey(

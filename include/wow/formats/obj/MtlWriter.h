@@ -11,6 +11,9 @@ namespace wow::formats::obj
     class MtlWriter
     {
     public:
+        [[nodiscard]] static core::Result<void> validate(
+            const ObjMaterialMapping& mapping);
+
         [[nodiscard]]
         static core::Result<void> write(
             std::ostream& output,

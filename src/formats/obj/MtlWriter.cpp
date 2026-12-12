@@ -12,6 +12,7 @@
 #include <unordered_set>
 
 #include "wow/core/Error.h"
+#include "wow/formats/obj/ObjTokenValidation.h"
 #include "wow/assets/BlendMode.h"
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/assets/TextureCoordinateBinding.h"
@@ -20,98 +21,6 @@ namespace wow::formats::obj
 {
     namespace
     {
-        bool isSafeTokenCharacter(
-            unsigned char character) noexcept
-        {
-            const bool isLetter =
-                (character >= 'a' &&
-                    character <= 'z') ||
-                (character >= 'A' &&
-                    character <= 'Z');
-
-            const bool isDigit =
-                character >= '0' &&
-                character <= '9';
-
-            return isLetter ||
-                isDigit ||
-                character == '_' ||
-                character == '-' ||
-                character == '.';
-        }
-
-        bool isSafeMaterialName(
-            std::string_view name) noexcept
-        {
-            if (name.empty())
-            {
-                return false;
-            }
-
-            for (const unsigned char character : name)
-            {
-                if (!isSafeTokenCharacter(character))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        bool isSafeRelativeTexturePath(
-            std::string_view path) noexcept
-        {
-            if (path.empty())
-            {
-                return false;
-            }
-
-            std::size_t componentStart = 0;
-
-            while (componentStart < path.size())
-            {
-                const auto separator =
-                    path.find('/', componentStart);
-
-                const auto componentEnd =
-                    separator == std::string_view::npos
-                    ? path.size()
-                    : separator;
-
-                const auto component =
-                    path.substr(
-                        componentStart,
-                        componentEnd - componentStart);
-
-                if (component.empty() ||
-                    component == "." ||
-                    component == ".." ||
-                    component.front() == '-')
-                {
-                    return false;
-                }
-
-                for (const unsigned char character :
-                component)
-                {
-                    if (!isSafeTokenCharacter(character))
-                    {
-                        return false;
-                    }
-                }
-
-                if (separator == std::string_view::npos)
-                {
-                    return true;
-                }
-
-                componentStart = separator + 1;
-            }
-
-            return false;
-        }
-
         bool isKnownAddressMode(
             assets::TextureAddressMode mode) noexcept
         {
@@ -144,7 +53,7 @@ namespace wow::formats::obj
                 const auto& texture =
                     mapping.textures[i];
 
-                if (!isSafeRelativeTexturePath(
+                if (!isSafeRelativePath(
                     texture.relativePath))
                 {
                     return core::Result<void>::failure({
@@ -165,7 +74,7 @@ namespace wow::formats::obj
                 const auto& material =
                     mapping.materials[i];
 
-                if (!isSafeMaterialName(material.name))
+                if (!isSafeToken(material.name))
                 {
                     return core::Result<void>::failure({
                         core::ErrorCode::InvalidData,
@@ -369,6 +278,11 @@ namespace wow::formats::obj
 
             return core::Result<void>::success();
         }
+    }
+
+    core::Result<void> MtlWriter::validate(const ObjMaterialMapping& mapping)
+    {
+        return validateMapping(mapping);
     }
 
     core::Result<void> MtlWriter::write(

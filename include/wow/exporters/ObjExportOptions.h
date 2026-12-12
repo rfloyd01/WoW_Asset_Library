@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "wow/formats/obj/ObjWriter.h"
+#include "wow/formats/obj/ObjWriteOptions.h"
 
 namespace wow::exporters
 {

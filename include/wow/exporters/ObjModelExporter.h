@@ -4,8 +4,8 @@
 
 #include "wow/core/Result.h"
 #include "wow/assets/ModelAsset.h"
-#include "wow/exporters/ObjModelExportOptions.h"
-#include "wow/exporters/ObjModelExportReport.h"
+#include "wow/exporters/ObjExportOptions.h"
+#include "wow/exporters/ObjExportReport.h"
 
 namespace wow::loaders { class AssetLoadingContext; }
 
@@ -14,6 +14,8 @@ namespace wow::exporters
     class ObjModelExporter
     {
     public:
+        // The destination must be absent or empty and exclusively owned by the caller
+        // during export. A complete package is published after all staged writes succeed.
 
         [[nodiscard]]
         static core::Result<ObjModelExportReport>

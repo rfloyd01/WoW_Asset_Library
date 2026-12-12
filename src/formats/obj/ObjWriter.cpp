@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "wow/core/Error.h"
+#include "wow/formats/obj/ObjTokenValidation.h"
 
 namespace wow::formats::obj
 {
@@ -118,51 +119,6 @@ namespace wow::formats::obj
             std::size_t materialIndex = 0;
         };
 
-        bool isSafeObjToken(
-            std::string_view value) noexcept
-        {
-            if (value.empty())
-            {
-                return false;
-            }
-
-            for (const unsigned char character : value)
-            {
-                const bool isLetter =
-                    (character >= 'a' &&
-                        character <= 'z') ||
-                    (character >= 'A' &&
-                        character <= 'Z');
-
-                const bool isDigit =
-                    character >= '0' &&
-                    character <= '9';
-
-                if (!isLetter &&
-                    !isDigit &&
-                    character != '_' &&
-                    character != '-' &&
-                    character != '.')
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        bool isSafeMaterialLibrary(
-            std::string_view value) noexcept
-        {
-            if (!isSafeObjToken(value))
-            {
-                return false;
-            }
-
-            return value != "." &&
-                value != "..";
-        }
-
         core::Result<std::vector<ObjFaceGroup>>
             validateModelExport(
                 const assets::ModelAsset& model,
@@ -193,7 +149,7 @@ namespace wow::formats::obj
                     });
             }
 
-            if (!isSafeMaterialLibrary(materialLibrary))
+            if (!isSafeFilename(materialLibrary))
             {
                 return ValidationResult::failure({
                     core::ErrorCode::InvalidArgument,
@@ -229,7 +185,7 @@ namespace wow::formats::obj
                 const auto& material =
                     mapping.materials[i];
 
-                if (!isSafeObjToken(material.name))
+                if (!isSafeToken(material.name))
                 {
                     return ValidationResult::failure({
                         core::ErrorCode::InvalidData,
@@ -657,6 +613,18 @@ namespace wow::formats::obj
                 });
         }
 
+        return core::Result<void>::success();
+    }
+
+    core::Result<void> ObjWriter::validate(
+        const assets::ModelAsset& model,
+        const ObjMaterialMapping& mapping,
+        const std::string& materialLibrary,
+        const ObjWriteOptions& options)
+    {
+        auto result = validateModelExport(model, mapping, materialLibrary, options);
+        if (!result)
+            return core::Result<void>::failure(std::move(result).error());
         return core::Result<void>::success();
     }
 

@@ -1426,4 +1426,39 @@ namespace wow::exporters
             readTextFile(path),
             "Existing OBJ content");
     }
+
+    TEST(ObjMaterialWriterTests, ValidationMatchesWriteRejection)
+    {
+        const auto model = makeModel();
+        ASSERT_TRUE(model);
+        auto mapping = ObjMaterialMapper::map(model.value());
+        ASSERT_TRUE(mapping);
+        ASSERT_TRUE(formats::obj::ObjWriter::validate(model.value(), mapping.value(), "sample.mtl"));
+        mapping.value().sectionAssignments.clear();
+        const auto validation = formats::obj::ObjWriter::validate(model.value(), mapping.value(), "sample.mtl");
+        std::ostringstream output;
+        const auto written = formats::obj::ObjWriter::write(output, model.value(), mapping.value(), "sample.mtl");
+        ASSERT_FALSE(validation);
+        ASSERT_FALSE(written);
+        EXPECT_EQ(validation.error().code, written.error().code);
+        EXPECT_EQ(validation.error().message, written.error().message);
+        EXPECT_TRUE(output.str().empty());
+    }
+
+    TEST(ObjMaterialWriterTests, RejectsUnsafeMaterialLibraryFilenames)
+    {
+        const auto model = makeModel();
+        ASSERT_TRUE(model);
+        const auto mapping = ObjMaterialMapper::map(model.value());
+        ASSERT_TRUE(mapping);
+        for (const auto* name : {"-sample.mtl", "CON.mtl", "lPt9.mtl", "sample.mtl."})
+        {
+            SCOPED_TRACE(name);
+            std::ostringstream output;
+            const auto result = formats::obj::ObjWriter::write(output, model.value(), mapping.value(), name);
+            ASSERT_FALSE(result);
+            EXPECT_EQ(result.error().code, core::ErrorCode::InvalidArgument);
+            EXPECT_TRUE(output.str().empty());
+        }
+    }
 }

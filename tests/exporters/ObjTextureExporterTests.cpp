@@ -801,7 +801,9 @@ namespace wow::exporters
             "textures/-100.tga",
             "textures/100\n.tga",
             "textures/#100.tga",
-            "textures./100.tga"));
+            "textures./100.tga",
+            "textures/CON.tga",
+            "aux/100.tga"));
 
     class TextureDestinationConflictTests
         : public ::testing::TestWithParam<std::string>

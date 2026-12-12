@@ -4,7 +4,7 @@
 
 #include "wow/core/Result.h"
 #include "wow/formats/obj/ObjMaterialMapping.h"
-#include "wow/exporters/ObjTextureExportReport.h"
+#include "wow/exporters/ObjExportReport.h"
 #include "wow/resource_management/AssetResourceIndex.h"
 
 namespace wow::loaders

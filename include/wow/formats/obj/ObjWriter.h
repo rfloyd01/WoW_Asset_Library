@@ -10,25 +10,10 @@
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/ModelAsset.h"
 #include "wow/formats/obj/ObjMaterialMapping.h"
+#include "wow/formats/obj/ObjWriteOptions.h"
 
 namespace wow::formats::obj
 {
-    enum class ObjCoordinateSystem : std::uint8_t
-    {
-        Native,
-        YUp
-    };
-
-    struct ObjWriteOptions
-    {
-        ObjCoordinateSystem coordinateSystem =
-            ObjCoordinateSystem::YUp;
-
-        std::size_t uvChannel = 0;
-
-        bool flipV = true;
-    };
-
     class ObjWriter
     {
     public:
@@ -44,6 +29,13 @@ namespace wow::formats::obj
         static core::Result<void> write(
             const std::filesystem::path& path,
             const assets::StaticMesh& mesh,
+            const ObjWriteOptions& options = {});
+
+        // Validate without serializing or touching the destination.
+        [[nodiscard]] static core::Result<void> validate(
+            const assets::ModelAsset& model,
+            const ObjMaterialMapping& mapping,
+            const std::string& materialLibrary,
             const ObjWriteOptions& options = {});
 
         // Material-aware export

@@ -278,22 +278,7 @@ namespace wow::exporters
             const assets::TextureReference& lhs,
             const assets::TextureReference& rhs) noexcept
         {
-            if (lhs.hasFileDataId() &&
-                rhs.hasFileDataId())
-            {
-                return lhs.fileDataId ==
-                    rhs.fileDataId;
-            }
-
-            if (lhs.hasFileDataId() ||
-                rhs.hasFileDataId())
-            {
-                return false;
-            }
-
-            return lhs.hasFilename() &&
-                rhs.hasFilename() &&
-                lhs.filename == rhs.filename;
+            return assets::sameResourceKey(lhs.fileDataId, lhs.filename, rhs.fileDataId, rhs.filename);
         }
 
         std::string makeTexturePath(

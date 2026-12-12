@@ -1,3 +1,6 @@
+#include "wow/loaders/CachedModelLoader.h"
+#include "wow/resource_management/TextureCache.h"
+#include "wow/resource_management/FilesystemResourceProvider.h"
 #include "IntegrationPaths.h"
 #include "SnapshotCapture.h"
 #include "SnapshotComparison.h"
@@ -73,4 +76,39 @@ namespace wow::regression
         verifyModel("world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree02",
             "SwampSorrowCanopyTree02.json");
     }
+}
+
+TEST(ResourceCacheIntegrationTests, RealModelAndTextureReuse)
+{
+    namespace fs = std::filesystem;
+    using namespace wow;
+    const fs::path root = wow::regression::config::assetRoot;
+    const auto stem = root / "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01";
+    auto model = stem; model += ".m2";
+    auto manifest = stem; manifest += ".manifest.json";
+    auto index = std::make_shared<resource_management::AssetResourceIndex>();
+    loaders::CachedModelLoader models(index);
+    auto a = models.load(model, manifest, root);
+    ASSERT_TRUE(a);
+    const auto id = a.value()->manifest.fileDataId;
+    const resource_management::AssetResourceIndex::Registration alias{id, model, "model-alias"};
+    ASSERT_TRUE(index->registerBatch(std::span(&alias,1)));
+    auto b = models.loadIdentity(assets::ResourceIdentity{index->dataset(),{},"model-alias"},manifest,root);
+    ASSERT_TRUE(b); EXPECT_EQ(a.value(),b.value());
+    EXPECT_FALSE(models.load(root / "wrong.m2",manifest,root));
+    EXPECT_FALSE(models.loadIdentity({"other",id,{}},manifest,root));
+    models.clear();
+    auto c = models.load(model,manifest,root);
+    ASSERT_TRUE(c); EXPECT_NE(a.value(),c.value());
+    EXPECT_EQ(a.value()->resolvedModel.model.triangleCount(),c.value()->resolvedModel.model.triangleCount());
+    ASSERT_FALSE(a.value()->manifest.textures.empty());
+    const auto& texture = a.value()->manifest.textures.front();
+    resource_management::TextureCache textures(index,std::make_shared<resource_management::FilesystemResourceProvider>(index));
+    auto t = textures.load({index->dataset(),texture.fileDataId,{}});
+    auto u = textures.load({index->dataset(),{},texture.relativePath});
+    ASSERT_TRUE(t); ASSERT_TRUE(u); EXPECT_EQ(t.value(),u.value());
+    textures.clear();
+    auto v = textures.load({index->dataset(),texture.fileDataId,{}});
+    ASSERT_TRUE(v); EXPECT_NE(t.value(),v.value());
+    EXPECT_GT(t.value()->mipmapCount(),0u);
 }

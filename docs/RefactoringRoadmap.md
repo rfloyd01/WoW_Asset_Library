@@ -181,12 +181,12 @@ Exit gate: Authoritative common reconstruction with temporary compatibility only
 - [x] W6.2 — Identity/path policy
 - [x] W6.3 — Atomic batch registration
 - [x] W6.4 — Index primary models
-- [ ] W6.5 — Binary resource ownership
-- [ ] W6.6 — Provider interface
-- [ ] W6.7 — Filesystem provider
-- [ ] W6.8 — Shared index ownership
-- [ ] W6.9 — Model/texture caching
-- [ ] W6.10 — Central identity comparisons
+- [x] W6.5 — Binary resource ownership
+- [x] W6.6 — Provider interface
+- [x] W6.7 — Filesystem provider
+- [x] W6.8 — Shared index ownership
+- [x] W6.9 — Model/texture caching
+- [x] W6.10 — Central identity comparisons
 
 Exit gate: Atomicity, dataset scope and reuse tested.
 
@@ -423,3 +423,18 @@ Module renamed to `wow::resource_management` (source, headers, tests and consume
 ## W6.5–W6.8 implementation checkpoint
 
 W6.1–W6.4 accepted by user following local validation and commit. W6.5–W6.8 candidate: move-only BinaryResource transfers vector storage from BinaryFile to owning parsers without copying. ResourceProvider exposes synchronous identity-based acquisition; FilesystemResourceProvider canonicalizes identities through a shared const index, resolves regular files and returns owning bytes. Explicit path acquisition remains available for existing path-based consumers. Manifest-aware loading accepts an optional caller-owned mutable index and returns shared const ownership; default calls create an isolated index. Registration is atomic, but successful registration remains visible even if subsequent parsing fails. No concurrent mutation is supported. Existing diagnostic assembly remains intact. F-005 partially addressed; cache and loading-context work remain W6.9/W7. F-056/F-061 remain open. Expected four additional tests; full Debug validation pending. Release, regression and visual checks deferred to W6 exit; routine benchmarks deferred. No new milestone tag.
+
+
+## W6.9–W6.10 implementation checkpoint
+
+W6.5–W6.8 accepted by user after Debug validation and commit. Candidate adds caller-owned immutable caches: registered canonical numeric identity for decoded complete texture chains, and normalized model/manifest/root request tuple for diagnostic model results within one shared index session. The model request tuple deliberately preserves manifest provenance; canonical model identity reuse across distinct manifests remains outstanding. Clear caches before changing source files or index registrations; no automatic invalidation, eviction or concurrent access. Failures are not cached and existing shared handles survive clearing. Existing exporters remain on their prior acquisition path pending W7/W8 integration. Central numeric/filename comparison is shared by ResourceIdentity and OBJ material mapping; structural equality is unchanged. F-005/F-056/F-061 remain partial pending integration and validation. Four new tests expected (1,892 if prior baseline was 1,888); full Debug/Release, regression and visual validation pending. Routine benchmarks deferred. W6 acceptance and milestone decision pending final audit.
+
+
+## W6.9–W6.10 corrective implementation checkpoint
+
+The user confirmed 1,892 passing Debug tests for the initial candidate. This follow-up keys diagnostic model cache entries by dataset, primary FileDataID, normalized manifest path and export root. Registered aliases resolve through the shared index; conflicting model paths and mismatched manifest IDs are rejected. Distinct manifest provenance deliberately remains distinct. Manifest metadata is read on lookup; reconstruction is skipped on a hit. Caches are session-owned, single-threaded and require explicit clearing before source or index changes. Existing handles survive clearing. Manifest dependency membership now uses the shared numeric identity comparison; structural record equality and index consistency checks remain unchanged. One opt-in real-asset integration test exercises model alias reuse, texture alias reuse, invalidation and retained handles. Expected count 1,893 if integration tests are enabled as in the previous baseline; otherwise no change. GCC syntax checks of changed production code passed using local case-compatible header aliases; Windows build and real-asset execution pending. F-005/F-056/F-061 retain downstream W7/W8 responsibilities. W6.9/W6.10 acceptance remains conditional on Debug/Release, regression and visual verification; no new milestone tag or benchmark result claimed.
+
+
+## W6 final acceptance — 2026-12-11
+
+W6.1–W6.10 accepted for scheduled scope. User confirmed 1,893 passing tests in Debug and Release and correct Blender appearance for all four reference exports. ValidationResults(6).log records 42 passed checks, one expected failure (Waterfall textured export), zero unexpected failures, one intentional skip (benchmarks), zero missing prerequisites, unchanged committed snapshots and successful whitespace checks. Run duration 34.026 seconds; run ID 20261211-210542-09db6ff8. These are user-run results, not independently executed Windows tests. Earlier candidate checkpoints are historical and superseded by this acceptance. F-005/F-056/F-061 retain downstream W7/W8 responsibilities; cache lifetime and manifest provenance policies remain unchanged. No new performance baseline or commit hash is claimed. Formal M4 and tag refactor-resource-loading remain reserved for W7 completion. W7 is next.

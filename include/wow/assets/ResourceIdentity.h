@@ -2,9 +2,19 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace wow::assets
 {
+    [[nodiscard]] inline bool sameResourceKey(
+        std::optional<std::uint32_t> a, std::string_view aName,
+        std::optional<std::uint32_t> b, std::string_view bName) noexcept
+    {
+        const bool an = a && *a != 0;
+        const bool bn = b && *b != 0;
+        return an == bn && (an ? a == b : !aName.empty() && aName == bName);
+    }
+
     // Dataset is a caller-supplied logical namespace, never a filesystem root.
     struct ResourceIdentity
     {
@@ -23,10 +33,7 @@ namespace wow::assets
         {
             if (!valid() || !other.valid() || dataset != other.dataset)
                 return false;
-            const bool numeric = fileDataId && *fileDataId != 0;
-            const bool otherNumeric = other.fileDataId && *other.fileDataId != 0;
-            if (numeric != otherNumeric) return false;
-            return numeric ? fileDataId == other.fileDataId : filename == other.filename;
+            return sameResourceKey(fileDataId, filename, other.fileDataId, other.filename);
         }
         bool operator==(const ResourceIdentity&) const = default;
     };

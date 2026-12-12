@@ -40,8 +40,7 @@ namespace wow::loaders
                 [fileDataId](
                     const ResourceReference& resource)
                 {
-                    return resource.fileDataId ==
-                        fileDataId;
+                    return assets::sameResourceKey(resource.fileDataId, {}, fileDataId, {});
                 });
         }
 

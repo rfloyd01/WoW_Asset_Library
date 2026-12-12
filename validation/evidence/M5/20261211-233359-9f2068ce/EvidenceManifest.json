@@ -1,0 +1,57 @@
+﻿{
+    "BenchmarkWaiver":  false,
+    "Runs":  [
+                 {
+                     "Run":  "20261211-232324-9a1efdae",
+                     "Status":  "Passed"
+                 }
+             ],
+    "CleanupHead":  "b012eda3b7a3d08af71f3dffe6ecd3774e33c7f8",
+    "CleanupGitStatus":  [
+                             " M docs/ArchitecturalFindings.md",
+                             " M docs/Architecture.md",
+                             " M docs/RefactoringRoadmap.md",
+                             " M docs/RegressionBaseline.md"
+                         ],
+    "Files":  [
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "D9C441B41580AF66216922CCF4487ADB12F78CB23FEB8F49B94DCDB6262DFE01"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "2AFFF09C832373782AB84B476260742FCAAE93812EF1448EECC0157AD2A66B1A"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "0EEAE315F0C7025236EA3F5D388E2AE4AC709C77F74CA8812099DD55BF82DBD0"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "013F0EB50643630F38BD314A7169557FC0906A382DC634D98C3D47AD1FA181B8"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "FADF342B3A60298744A0640C57A68A4F79F1513B7D7C7FFE80F0AFBAC9711265"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/BenchmarkSummary.csv",
+                      "SHA256":  "0DF461F3794B47A82C83F56127DE5CB0E7802B3345696D9F4502EB3C4218583F"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/Summary.txt",
+                      "SHA256":  "A89085DF5C33910ABE05C9E107C4C824E40BDD0CD3E4CA401C08DA93750A2424"
+                  },
+                  {
+                      "Path":  "runs/20261211-232324-9a1efdae/ValidationResults.txt",
+                      "SHA256":  "F2A05ADFE90AF6D1D7DCC66DABBFE55B38F0E663179121810FDA26FE043035F5"
+                  },
+                  {
+                      "Path":  "LatestValidation.txt",
+                      "SHA256":  "F2A05ADFE90AF6D1D7DCC66DABBFE55B38F0E663179121810FDA26FE043035F5"
+                  }
+              ],
+    "Note":  "Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.",
+    "Milestone":  "M5",
+    "PreservedAt":  "2026-12-11T23:33:59.8232638-05:00"
+}

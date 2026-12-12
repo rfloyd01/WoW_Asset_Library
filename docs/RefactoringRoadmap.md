@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0–W8 accepted for scheduled scope; W9 final cleanup next. Formal M5 remains pending W9 acceptance.
+Status: W0–W9 implementation and functional validation accepted for scheduled scope; final performance disposition and M5 tag pending owner approval.
 
 ## Baseline and milestones
 
@@ -223,18 +223,18 @@ Exit gate: Both models export, unsupported materials rejected, CLI preserved.
 
 ### W9 — Final cleanup
 
-- [ ] W9.1 — Remove compatibility (candidate delivered; acceptance pending)
-- [ ] W9.2 — Directory/namespace audit (candidate delivered; acceptance pending)
-- [ ] W9.3 — Dependency audit (candidate delivered; acceptance pending)
-- [ ] W9.4 — Public/private headers (candidate delivered; acceptance pending)
-- [ ] W9.5 — Binary fixtures (candidate delivered; acceptance pending)
-- [ ] W9.6 — Filesystem fixtures (candidate delivered; acceptance pending)
-- [ ] W9.7 — Coverage audit (candidate delivered; acceptance pending)
-- [ ] W9.8 — CMake completeness (candidate delivered; acceptance pending)
-- [ ] W9.9 — Warnings/sanitizers (candidate delivered; acceptance pending)
-- [ ] W9.10 — Casing/portability (candidate delivered; acceptance pending)
-- [ ] W9.11 — Documentation
-- [ ] W9.12 — Final regression/performance
+- [x] W9.1 — Remove compatibility (accepted for scheduled scope; see final limitations)
+- [x] W9.2 — Directory/namespace audit (accepted for scheduled scope; see final limitations)
+- [x] W9.3 — Dependency audit (accepted for scheduled scope; see final limitations)
+- [x] W9.4 — Public/private headers (accepted for scheduled scope; see final limitations)
+- [x] W9.5 — Binary fixtures (accepted for scheduled scope; see final limitations)
+- [x] W9.6 — Filesystem fixtures (accepted for scheduled scope; see final limitations)
+- [x] W9.7 — Coverage audit (accepted for scheduled scope; see final limitations)
+- [x] W9.8 — CMake completeness (accepted for scheduled scope; see final limitations)
+- [x] W9.9 — Warnings/sanitizers (accepted for scheduled scope; see final limitations)
+- [x] W9.10 — Casing/portability (accepted for scheduled scope; see final limitations)
+- [x] W9.11 — Documentation (final acceptance package prepared)
+- [ ] W9.12 — Final regression/performance (functional and timing checks passed; owner performance disposition pending)
 
 Exit gate: All gates passed; no obsolete compatibility or prohibited dependencies.
 
@@ -536,3 +536,34 @@ Directory/namespace audit: source paths and definitions agree, except intentiona
 Tests: shared BinaryFixture primitives reused by M2 and BLP fixtures; all local TemporaryDirectory classes consolidated on one RAII fixture, which now fails explicitly if no directory can be allocated. Literal TEST/TEST_F/TEST_P declaration audit against the W8 archive found no removals and one addition for retained binding provenance. This is a declaration inventory, not exhaustive behavioral or parameterized-test coverage. Expected 1,955 tests per configuration if the W8 count and integration configuration are unchanged. Removed empty unregistered RegressionSnapshot.cpp; all 145 C++ translation units in src/tools/tests have explicit CMake registrations (including optional integration targets). Opt-in WOW_ENABLE_WARNINGS enables /W4 on MSVC and -Wall -Wextra -Wpedantic on GNU/Clang; WOW_ENABLE_SANITIZERS enables ASan+UBSan on non-MSVC GNU/Clang, rejects unsupported frontend explicitly. The one observed GCC signedness warning in BLP mip count is corrected. No default compiler flag change or new performance claim.
 
 Verification status: static source/registration/case/dependency/test-declaration audits passed. GCC C++20 syntax checks passed for production library/inspector translation units excluding JSON-dependent WowExportManifestLoader.cpp; the available environment lacks nlohmann/json and GoogleTest, so full CMake configure/build, Windows MSVC, real-asset/CLI behavior, warning-enabled full build, sanitizer suite, memory profiling and five-run benchmarks remain local verification obligations. The roadmap items remain candidate pending that evidence; W9.11/W9.12 and M5 closure are not accepted. No snapshot regeneration or test removal intended.
+
+## M5 final acceptance — 2026-12-11
+
+Validated production revision: `b012eda3b7a3d08af71f3dffe6ecd3774e33c7f8` on `feature/refactor`. The final supplied validation log and archive manifest identify the same clean revision. All 406 manifest file SHA-256 hashes match. The log records 47 passed checks, one expected Waterfall textured-export failure, zero unexpected failures, zero intentional skips and zero missing prerequisites (84.518 seconds). Debug and Release each pass 1,952 unit and 3 integration tests (1,955 total). User confirms four visual asset checks in Blender and no observed compiler warnings. The two committed regression JSON snapshots are byte-identical to the W8 archive, and integration tests and reference package hash checks passed. No snapshot regeneration is required.
+
+Independent final static checks: 145 C++ translation units under src/tools/tests have their filenames present in CMake registration text; zero missing or mis-cased literal wow includes; direct module include graph acyclic; old M2ObjExportCompatibility file absent. This is a static inventory, not an exhaustive semantic or cross-platform audit. The Windows build and runtime results are from the supplied log, not independently rerun here. No sanitizer execution or memory profile is evidenced. Warning-free observation is user-reported, not proof of a warning-free clean build on all toolchains.
+
+### Performance acceptance recommendation
+
+Five independent Release runs, warm cache, three warmups and twenty measured iterations per operation per run. All five completed. Values below are milliseconds; baseline is the documented W3 five-run mean of medians; final is W9 mean of medians; SD is final sample standard deviation. Positive change means slower. No runs excluded.
+
+| Asset | Operation | W3 | W9 | W9 SD | Change |
+|---|---|---:|---:|---:|---:|
+| DesolaceRock01 | M2_SKIN_read | 0.17677 | 0.17979 | 0.01729 | +1.71% |
+| DesolaceRock01 | M2_SKIN_parse_and_assemble_memory | 0.04498 | 0.04921 | 0.01407 | +9.40% |
+| DesolaceRock01 | manifest_aware_load | 0.40719 | 0.53218 | 0.01796 | +30.70% |
+| DesolaceRock01 | BLP_read_parse_decode_all_mips | 4.71092 | 4.75943 | 0.10858 | +1.03% |
+| DesolaceRock01 | OBJ_MTL_TGA_export | 13.24417 | 13.44241 | 0.33074 | +1.50% |
+| DesolaceRock01 | load_and_export | 13.82907 | 14.14864 | 0.09244 | +2.31% |
+| SwampSorrowCanopyTree02 | M2_SKIN_read | 0.17151 | 0.16960 | 0.00207 | -1.11% |
+| SwampSorrowCanopyTree02 | M2_SKIN_parse_and_assemble_memory | 0.03522 | 0.03819 | 0.00606 | +8.43% |
+| SwampSorrowCanopyTree02 | manifest_aware_load | 0.42702 | 0.55408 | 0.03921 | +29.76% |
+| SwampSorrowCanopyTree02 | BLP_read_parse_decode_all_mips | 26.15364 | 25.69434 | 0.23600 | -1.76% |
+| SwampSorrowCanopyTree02 | OBJ_MTL_TGA_export | 37.40197 | 36.82201 | 0.26281 | -1.55% |
+| SwampSorrowCanopyTree02 | load_and_export | 37.68403 | 38.60855 | 0.73566 | +2.45% |
+
+Compared with the W0 single-run medians (indicative only, not equivalent protocols), end-to-end export changes from 14.06805 to 14.14864 ms for rock (+0.57%) and 38.29860 to 38.60855 ms for tree (+0.81%). Compared with W3, end-to-end export increases 2.31% and 2.45%. Manifest-aware loading increases 30.70% and 29.76% (about 0.125 and 0.127 ms per model). This is a real observed stage-level slowdown, not explained by this audit; do not infer causation or extrapolate to large scenes without measurement. In-memory assembly also increases modestly in absolute terms. Recommend accepting current small-asset end-to-end performance for M5 while explicitly retaining manifest load profiling as a follow-up before large-scale imports. No formal threshold was previously established. Final user approval of this tradeoff is required before tagging. Memory profiling and sanitizer execution remain deferred verification, not passed checks. No new implementation is required by this recommendation.
+
+### Final scope and remaining obligations
+
+W9.1–W9.10 implementation accepted for scheduled scope, with W9.9/10 verification limited as noted above. W9.11 documentation prepared; W9.12 functional and timing evidence verified, performance disposition recommended subject to owner acceptance. Formal M5 tag not yet created. Preserve validation evidence before tagging. Future work includes full shader expressions, source coordinate convention verification, consumer packaging/install, cache eviction/concurrency, memory profiling, sanitizer execution and larger-scale load performance. No claim of universal parsing coverage or exhaustive Result-access safety. Historical checkpoint status statements remain historical, not the current status.

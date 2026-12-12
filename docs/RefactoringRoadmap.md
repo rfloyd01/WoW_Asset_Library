@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: W0 complete; M0 and M1 established. W1 complete at `da8ae09` (user-reported committed and pushed). W2.2 validated and committed; W2.3 acceptance record prepared. Historical package evidence below records status at each checkpoint.
+Status: W0–W8 accepted for scheduled scope; W9 final cleanup next. Formal M5 remains pending W9 acceptance.
 
 ## Baseline and milestones
 
@@ -217,7 +217,7 @@ Exit gate: One parse per uncached reconstruction; inputs can be destroyed.
 - [x] W8.9 — Options/reports consolidation
 - [x] W8.10 — Inspector parsing workflows
 - [x] W8.11 — CLI processing
-- [x] W8.12 — Diagnostic formatting (implementation; exit validation pending)
+- [x] W8.12 — Diagnostic formatting (accepted)
 
 Exit gate: Both models export, unsupported materials rejected, CLI preserved.
 
@@ -522,3 +522,7 @@ W8.6–W8.9 accepted and pushed per user; 1,947 Debug tests passing. Candidate W
 ## W8.12 — Diagnostic formatting
 
 W8.10–W8.11 accepted and committed per user; expected baseline 1,952 Debug tests. Shared inspector-local stream formatter consolidates structured core errors across seven consumers, preserving legacy labels, ordering, optional offsets and hexadecimal presentation. Stage headings and simple operation-specific messages remain at call sites. F-064 candidate resolved; F-034 remains W9.1. Two additional tests expected (1,954 total). W8 exit requires Debug and Release tests, regression and CLI validation, four reference asset visual checks, and architectural audit. Routine benchmarks deferred. No Windows test results or new commit recorded yet.
+
+## W8 final acceptance
+
+W8.1–W8.12 accepted for scheduled scope. User reported all local validations passed (Debug and Release, expected 1,954 tests per configuration, regression/CLI and four reference asset visual checks including expected Waterfall textured rejection). Exact log totals and tested revision were not independently inspected. Condensed source archive identifies commit 2f4f994e6a80b8597876884ba97cbd03a9bd6322; all 401 manifest file hashes verified. Targeted source audit confirmed independent format writers, common ModelAsset export with caller-owned context, canonical texture mapping and shared texture loading, validation-only preflight, staged package publication, consolidated contracts, inspector parsing/CLI helpers and shared diagnostics. No blocking defect identified in reviewed scope. F-058–F-065 resolved for scheduled W8 scope; F-034/F-044/F-045 compatibility review remains W9.1. Existing staging ownership and cleanup limitations remain. No new benchmark measurements; final performance gate and formal M5 tag remain W9. Preserve local validation evidence before cleanup.

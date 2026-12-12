@@ -48,7 +48,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
 | F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Resolved for W4/W5 scope |
 | F-044 | P2 | Redundant dependency information | W4.7–10 | Partial; retained aggregates removed; residual duplication review W9.1 |
-| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; common-only loading established; W8.5 common export candidate; W9.1 remains |
+| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; common-only loading established; W8.5 common export accepted; W9.1 remains |
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved |
 | F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
 | F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved for scheduled native input scope |
@@ -61,14 +61,14 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-055 | P2 | Index primary model resources | W6.4 | Resolved for W6 primary model indexing scope |
 | F-056 | P1 | Reusable texture loading and caching | W3.11/W6.9/W7.3/W8.4 | Resolved for scheduled scope; shared model export accepted |
 | F-057 | P2 | Isolate wow.export adapter | W7.5–6 | Resolved for physical source isolation; namespace cleanup W9 |
-| F-058 | P2 | Token/path validation overlap | W8.6 | Candidate resolved; local Debug validation pending |
-| F-059 | P2 | Repeated serialization | W8.7 | Candidate resolved; local Debug validation pending |
-| F-060 | P2 | Incomplete export packages on failure | W8.8 | Candidate resolved for model packages; local Debug validation pending |
-| F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Resolved for scheduled scope; index-aware export accepted |
-| F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Candidate addressed; W8.10 validation pending |
-| F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Candidate addressed; W8.10 validation pending |
-| F-064 | P3 | CLI diagnostic formatting | W8.12 | Candidate resolved; exit validation pending |
-| F-065 | P3 | CLI dispatch/argument validation | W8.11 | Candidate addressed; validation pending |
+| F-058 | P2 | Token/path validation overlap | W8.6 | Resolved for scheduled W8 scope |
+| F-059 | P2 | Repeated serialization | W8.7 | Resolved for scheduled W8 scope |
+| F-060 | P2 | Incomplete export packages on failure | W8.8 | Resolved for scheduled W8 scope |
+| F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Resolved for scheduled W8 scope |
+| F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Resolved for scheduled W8 scope |
+| F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Resolved for scheduled W8 scope |
+| F-064 | P3 | CLI diagnostic formatting | W8.12 | Resolved for scheduled W8 scope |
+| F-065 | P3 | CLI dispatch/argument validation | W8.11 | Resolved for scheduled W8 scope |
 | F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
 | F-067 | P2 | Filesystem fixtures | W9.6 (incremental) | Open |
 | F-068 | P2 | Preserve behavioral coverage | W9.7 (throughout) | Open |
@@ -455,3 +455,7 @@ W8.6–W8.9 accepted and pushed per user; 1,947 Debug tests passing. Candidate W
 ## W8.12 — Diagnostic formatting
 
 W8.10–W8.11 accepted and committed per user; expected baseline 1,952 Debug tests. Shared inspector-local stream formatter consolidates structured core errors across seven consumers, preserving legacy labels, ordering, optional offsets and hexadecimal presentation. Stage headings and simple operation-specific messages remain at call sites. F-064 candidate resolved; F-034 remains W9.1. Two additional tests expected (1,954 total). W8 exit requires Debug and Release tests, regression and CLI validation, four reference asset visual checks, and architectural audit. Routine benchmarks deferred. No Windows test results or new commit recorded yet.
+
+## W8 final acceptance
+
+W8.1–W8.12 accepted for scheduled scope. User reported all local validations passed (Debug and Release, expected 1,954 tests per configuration, regression/CLI and four reference asset visual checks including expected Waterfall textured rejection). Exact log totals and tested revision were not independently inspected. Condensed source archive identifies commit 2f4f994e6a80b8597876884ba97cbd03a9bd6322; all 401 manifest file hashes verified. Targeted source audit confirmed independent format writers, common ModelAsset export with caller-owned context, canonical texture mapping and shared texture loading, validation-only preflight, staged package publication, consolidated contracts, inspector parsing/CLI helpers and shared diagnostics. No blocking defect identified in reviewed scope. F-058–F-065 resolved for scheduled W8 scope; F-034/F-044/F-045 compatibility review remains W9.1. Existing staging ownership and cleanup limitations remain. No new benchmark measurements; final performance gate and formal M5 tag remain W9. Preserve local validation evidence before cleanup.

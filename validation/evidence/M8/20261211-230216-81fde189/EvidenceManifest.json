@@ -1,0 +1,33 @@
+﻿{
+    "BenchmarkWaiver":  true,
+    "Runs":  [
+                 {
+                     "Run":  "20261211-225735-ca20576e",
+                     "Status":  "Passed"
+                 }
+             ],
+    "CleanupHead":  "2f4f994e6a80b8597876884ba97cbd03a9bd6322",
+    "CleanupGitStatus":  [
+                             " M docs/ArchitecturalFindings.md",
+                             " M docs/Architecture.md",
+                             " M docs/RefactoringRoadmap.md",
+                             " M docs/RegressionBaseline.md"
+                         ],
+    "Files":  [
+                  {
+                      "Path":  "runs/20261211-225735-ca20576e/Summary.txt",
+                      "SHA256":  "8BF67FA0E71B21786D7763297DF756BDC6EF2AD8B67AE1FA5AD98765C4666D51"
+                  },
+                  {
+                      "Path":  "runs/20261211-225735-ca20576e/ValidationResults.txt",
+                      "SHA256":  "F5B3F242BF8DE648879CD2C43BB1EBA556C711834BED7BAD56DF6416E74E7607"
+                  },
+                  {
+                      "Path":  "LatestValidation.txt",
+                      "SHA256":  "F5B3F242BF8DE648879CD2C43BB1EBA556C711834BED7BAD56DF6416E74E7607"
+                  }
+              ],
+    "Note":  "Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.",
+    "Milestone":  "M8",
+    "PreservedAt":  "2026-12-11T23:02:16.6494301-05:00"
+}

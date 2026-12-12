@@ -83,14 +83,8 @@ namespace wow::loaders
         // 11. Construct the assembly input.
         const assembly::M2ModelAssemblyInput input
         {
-            m.header,
-            m.vertices,
-            k.topology,
-            k.submeshes,
-            k.textureUnits,
-            m.materials,
-            m.textures,
-            m.textureLookup,
+            m,
+            k,
             container.textureFileIds()
         };
 

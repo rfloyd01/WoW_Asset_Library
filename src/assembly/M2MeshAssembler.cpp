@@ -1,5 +1,8 @@
 #include "wow/assembly/M2MeshAssembler.h"
 
+#include "wow/assembly/M2SectionAssembler.h"
+#include "wow/core/Error.h"
+
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -43,20 +46,36 @@ namespace wow::assembly
             meshVertices.push_back(meshVertex);
         }
 
-        const auto resolvedIndices =
-            topology.resolveTriangleIndices();
+        const auto lookup = topology.vertexLookup();
 
         std::vector<std::uint32_t> meshIndices;
 
-        meshIndices.reserve(resolvedIndices.size());
+        meshIndices.reserve(topology.triangleIndexCount());
 
-        for (const auto index : resolvedIndices)
+        for (const auto index : topology.triangleIndices())
         {
-            meshIndices.push_back(index);
+            meshIndices.push_back(lookup[index]);
         }
 
         return assets::StaticMesh::create(
             std::move(meshVertices),
             std::move(meshIndices));
+    }
+    core::Result<assets::StaticMesh> M2MeshAssembler::assembleSectioned(
+        std::span<const formats::m2::M2Vertex> vertices,
+        const formats::m2::skin::SkinTopology& topology,
+        std::span<const formats::m2::skin::SkinSubmesh> submeshes)
+    {
+        using Result = core::Result<assets::StaticMesh>;
+        auto mesh = assemble(vertices, topology);
+        if (!mesh)
+            return Result::failure(withContext(std::move(mesh).error(), "M2 mesh assembly"));
+        auto sections = M2SectionAssembler::assemble(mesh.value(), submeshes);
+        if (!sections)
+            return Result::failure(withContext(std::move(sections).error(), "M2 section assembly"));
+        auto result = std::move(mesh).value().withSections(std::move(sections).value());
+        if (!result)
+            return Result::failure(withContext(std::move(result).error(), "M2 section assembly"));
+        return result;
     }
 }

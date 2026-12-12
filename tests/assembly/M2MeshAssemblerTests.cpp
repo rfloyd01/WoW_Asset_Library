@@ -381,4 +381,33 @@ namespace wow::assembly
             result.error().code,
             core::ErrorCode::InvalidData);
     }
+    TEST(M2MeshAssemblerTests, AssemblesSectionedGeometryWithRemappedIndices)
+    {
+        const auto topology = makeTopology({2, 0, 1}, {0, 1, 2});
+        ASSERT_TRUE(topology);
+        const auto vertices = makeVertices();
+        formats::m2::skin::SkinSubmesh section{};
+        section.triangleCount = 3;
+        const auto result = M2MeshAssembler::assembleSectioned(vertices, topology.value(),
+            std::span{&section, 1});
+        ASSERT_TRUE(result);
+        ASSERT_EQ(result.value().sections().size(), 1u);
+        EXPECT_EQ(result.value().sections()[0].indexCount, 3u);
+        EXPECT_EQ((std::vector<std::uint32_t>{result.value().indices().begin(),
+            result.value().indices().end()}), (std::vector<std::uint32_t>{2, 0, 1}));
+    }
+
+    TEST(M2MeshAssemblerTests, SectionedGeometryRejectsUnsupportedLevel)
+    {
+        const auto topology = makeTopology({0, 1, 2}, {0, 1, 2});
+        ASSERT_TRUE(topology);
+        const auto vertices = makeVertices();
+        formats::m2::skin::SkinSubmesh section{};
+        section.level = 1;
+        section.triangleCount = 3;
+        const auto result = M2MeshAssembler::assembleSectioned(vertices, topology.value(),
+            std::span{&section, 1});
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::UnsupportedFormat);
+    }
 }

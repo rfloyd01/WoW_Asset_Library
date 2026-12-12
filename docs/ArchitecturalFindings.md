@@ -31,7 +31,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-025 | P2 | Shared BC size calculations | W2.1–2 | Resolved by W2.2 |
 | F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | BLP and M2 container addressed; W5.8 open |
 | F-027 | P2 | Vertex attribute validation | W3.2 | Resolved |
-| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | W3.3 resolved; W5.1 open |
+| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Resolved on W5.1 acceptance |
 | F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 and W3.2 resolved |
 | F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | W3.6–7 established; W4.6–10 open | Partial; complete expressions future functionality |
 | F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | W3.7–9 ownership resolved; W5.5 open |
@@ -49,9 +49,9 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open | W4 projection resolved; W5.4 integration open |
 | F-044 | P2 | Redundant dependency information | W4.7–10 | Open | Partial; review W5.7–8 |
 | F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Open |
-| F-046 | P3 | Intermediate index allocation | W5.1–2 | Open |
+| F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved on acceptance |
 | F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
-| F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Native representations addressed; W5.3 open |
+| F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved on W5.3 acceptance |
 | F-049 | P3 | Filesystem normalization | W1.9 | Resolved |
 | F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
 | F-051 | P1 | Quadratic index registration copying | W6.3 | Open |
@@ -321,3 +321,7 @@ User reports successful Debug/Release tests, validation script execution and vis
 Finding dispositions: F-033, F-038–42 and F-047 resolved for scheduled W4 scope. F-043 rendering projection resolved; W5.4 integration remains. F-030 partial: complete shader expressions are future functionality, not inferred from recognition. F-044 partial: native/common dependency aggregation and stored all/effective-preview diagnostic masks remain; review during W5.7–8 optional diagnostics and retained-copy reduction. Existing diagnostic consumers and compatibility wrappers remain transitional. Other findings unchanged.
 
 Validation policy superseding earlier prospective requirements: normalize delivered non-Markdown source/build file timestamps per package; run full Debug tests per package. At each workstream exit run Debug and Release tests, automated regression and four-reference-asset checks, Blender review, architectural audit and documentation reconciliation. Use `validation/RunValidation.ps1 -SkipBenchmarks` for routine workstream acceptance. Routine five-run benchmarks are deferred by user; retain existing infrastructure and historical W3 accepted performance baseline. Revisit on material slowdown, algorithmic/resource-management risk or representative post-refactor workloads. No new performance acceptance or timing claims. Cleanup must preserve successful validation evidence; explicit benchmark waiver permits cleanup without a complete benchmark set but never permits partial benchmark artifacts or failed runs. Cleanup script change is a local validation candidate, not independently executed.
+
+## W5.1–W5.3 — Geometry and cohesive native inputs
+
+Conditional implementation record: apply after local Debug acceptance. Complete model geometry reconstruction is orchestrated by M2MeshAssembler::assembleSectioned, retaining geometry-first validation, section-specific error context and zero-copy section attachment. The geometry-only assembler and section helper remain for inspector compatibility. Direct lookup into validated SKIN topology populates the final uint32 index vector without a temporary uint16 vector; native inspector resolution remains available. M2ModelAssemblyInput borrows M2NativeData and SkinNativeData plus container texture IDs; loader and test consumers migrate. No native parsing, material interpretation or output ordering changes. F-028, F-046 and F-048 addressed for scheduled W5 scope, conditional on acceptance. Expected Debug count 1,876 (+2); not independently verified. Release, full regression and visual validation deferred to W5 exit; no routine benchmarks or snapshot regeneration. M3 remains reserved for W5 completion.

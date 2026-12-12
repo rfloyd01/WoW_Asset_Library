@@ -13,7 +13,6 @@
 #include "wow/assets/RenderBatch.h"
 
 #include "wow/assembly/M2MeshAssembler.h"
-#include "wow/assembly/M2SectionAssembler.h"
 #include "wow/rendering/m2/M2MaterialResolver.h"
 #include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/assembly/M2RenderBatchResolver.h"
@@ -54,8 +53,8 @@ namespace wow::assembly
         {
             auto result = validateCount(
                 "vertex",
-                input.header.vertices.count,
-                input.vertices.size());
+                input.model.header.vertices.count,
+                input.model.vertices.size());
 
             if (!result)
             {
@@ -64,8 +63,8 @@ namespace wow::assembly
 
             result = validateCount(
                 "material",
-                input.header.materials.count,
-                input.materials.size());
+                input.model.header.materials.count,
+                input.model.materials.size());
 
             if (!result)
             {
@@ -74,8 +73,8 @@ namespace wow::assembly
 
             result = validateCount(
                 "texture",
-                input.header.textures.count,
-                input.textures.size());
+                input.model.header.textures.count,
+                input.model.textures.size());
 
             if (!result)
             {
@@ -84,8 +83,8 @@ namespace wow::assembly
 
             result = validateCount(
                 "texture lookup",
-                input.header.textureLookup.count,
-                input.textureLookup.size());
+                input.model.header.textureLookup.count,
+                input.model.textureLookup.size());
 
             if (!result)
             {
@@ -110,47 +109,19 @@ namespace wow::assembly
                 std::move(validationResult).error());
         }
 
-        // 2. Assemble static mesh.
-        auto meshResult =
-            M2MeshAssembler::assemble(
-                input.vertices,
-                input.topology);
-
+        // Reconstruct complete geometry before interpreting rendering records.
+        auto meshResult = M2MeshAssembler::assembleSectioned(
+            input.model.vertices, input.skin.topology, input.skin.submeshes);
         if (!meshResult)
-        {
-            return Result::failure(withContext(std::move(meshResult).error(), "M2 mesh assembly"));
-        }
-
-        auto mesh =
-            std::move(meshResult).value();
-
-        // 3. Assemble mesh sections.
-        auto sectionResult =
-            M2SectionAssembler::assemble(
-                mesh,
-                input.submeshes);
-
-        if (!sectionResult)
-        {
-            return Result::failure(withContext(std::move(sectionResult).error(), "M2 section assembly"));
-        }
-
-        auto sections =
-            std::move(sectionResult).value();
-
-        auto sectionedMesh = std::move(mesh).withSections(std::move(sections));
-        if (!sectionedMesh)
-        {
-            return Result::failure(withContext(std::move(sectionedMesh).error(), "M2 section assembly"));
-        }
-        mesh = std::move(sectionedMesh).value();
+            return Result::failure(std::move(meshResult).error());
+        auto mesh = std::move(meshResult).value();
 
         // 4. Resolve model-level materials.
         std::vector<wow::rendering::m2::ResolvedM2Material> materials;
 
-        materials.reserve(input.materials.size());
+        materials.reserve(input.model.materials.size());
 
-        for (const auto& material : input.materials)
+        for (const auto& material : input.model.materials)
         {
             materials.push_back(
                 wow::rendering::m2::M2MaterialResolver::resolve(material));
@@ -159,7 +130,7 @@ namespace wow::assembly
         // 5. Resolve model-level textures.
         auto textureResult =
             wow::rendering::m2::M2TextureResolver::resolveAll(
-                input.textures,
+                input.model.textures,
                 input.textureFileIds);
 
         if (!textureResult)
@@ -173,10 +144,10 @@ namespace wow::assembly
         // 6. Resolve rendering batches.
         auto batchResult =
             M2RenderBatchResolver::resolveAll(
-                input.textureUnits,
+                input.skin.textureUnits,
                 mesh.sections(),
                 materials,
-                input.textureLookup,
+                input.model.textureLookup,
                 textures);
 
         if (!batchResult)
@@ -200,7 +171,7 @@ namespace wow::assembly
         // 8. Construct validated generic model.
         auto modelResult =
             assets::ModelAsset::createFromDrafts(
-                input.header.name,
+                input.model.header.name,
                 std::move(mesh),
                 std::move(batches));
 
@@ -215,19 +186,19 @@ namespace wow::assembly
             {
                 std::move(modelResult).value(),
 
-                input.header,
+                input.model.header,
 
                 std::vector<formats::m2::skin::SkinSubmesh>(
-                    input.submeshes.begin(),
-                    input.submeshes.end()),
+                    input.skin.submeshes.begin(),
+                    input.skin.submeshes.end()),
 
                 std::move(materials),
 
                 std::move(textures),
 
                 std::vector<std::uint16_t>(
-                    input.textureLookup.begin(),
-                    input.textureLookup.end()),
+                    input.model.textureLookup.begin(),
+                    input.model.textureLookup.end()),
 
                 std::vector<std::uint32_t>(
                     input.textureFileIds.begin(),

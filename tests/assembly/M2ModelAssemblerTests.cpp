@@ -262,31 +262,14 @@ namespace wow::assembly
                         textureLookup.size());
             }
 
-            M2ModelAssemblyInput input(
-                const formats::m2::skin::SkinTopology&
-                topology) const
+            core::Result<ResolvedM2Model> assemble(
+                const formats::m2::skin::SkinTopology& topology) const
             {
-                return M2ModelAssemblyInput
-                {
-                    header,
-                    vertices,
-                    topology,
-                    submeshes,
-                    textureUnits,
-                    materials,
-                    textures,
-                    textureLookup,
-                    textureFileIds
-                };
-            }
-
-            core::Result<ResolvedM2Model>
-                assemble(
-                    const formats::m2::skin::SkinTopology&
-                    topology) const
-            {
-                return M2ModelAssembler::assemble(
-                    input(topology));
+                const formats::m2::M2NativeData model{
+                    header, vertices, materials, textures, textureLookup};
+                const formats::m2::skin::SkinNativeData skin{
+                    {}, topology, submeshes, textureUnits};
+                return M2ModelAssembler::assemble({model, skin, textureFileIds});
             }
 
             core::Result<ResolvedM2Model>

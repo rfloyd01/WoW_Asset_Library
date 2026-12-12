@@ -90,13 +90,15 @@ namespace wow::loaders
         return load(m2Path, manifestPath, exportRoot, context);
     }
 
-    core::Result<WowExportLoadedModel> WowExportModelLoader::load(
+    namespace {
+    template<class Loaded, class Reconstruct>
+    core::Result<Loaded> loadFromPath(
         const std::filesystem::path& m2Path, const std::filesystem::path& manifestPath,
-        const std::filesystem::path& exportRoot, AssetLoadingContext& context)
+        const std::filesystem::path& exportRoot, AssetLoadingContext& context, Reconstruct reconstruct)
     {
         if (m2Path.empty())
         {
-            return LoadResult::failure({
+            return core::Result<Loaded>::failure({
                 core::ErrorCode::InvalidArgument,
                 "M2 path is empty.",
                 std::nullopt
@@ -110,21 +112,22 @@ namespace wow::loaders
 
         if (!manifest)
         {
-            return LoadResult::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
         }
 
 
-        return loadManifest(m2Path, std::move(manifest).value(), context);
+        return reconstruct(m2Path, std::move(manifest).value(), context);
     }
 
-    core::Result<WowExportLoadedModel> WowExportModelLoader::loadManifest(
+    template<class Loaded, class Assemble>
+    core::Result<Loaded> reconstructManifest(
         const std::filesystem::path& m2Path,
-        resource_management::WowExportManifest manifest, AssetLoadingContext& context)
+        resource_management::WowExportManifest manifest, AssetLoadingContext& context, Assemble assemble)
     {
         auto resourceIndex = context.index();
         const auto& provider = *context.provider();
         if (m2Path.empty())
-            return LoadResult::failure({core::ErrorCode::InvalidArgument, "M2 path is empty.", std::nullopt});
+            return core::Result<Loaded>::failure({core::ErrorCode::InvalidArgument, "M2 path is empty.", std::nullopt});
         auto registration =
             resource_management::WowExportManifestLoader::
             registerResources(
@@ -133,14 +136,14 @@ namespace wow::loaders
 
         if (!registration)
         {
-            return LoadResult::failure(core::withContext(std::move(registration).error(), "Model loading [resource registration]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(registration).error(), "Model loading [resource registration]"));
         }
 
         auto m2File = provider.read({resourceIndex->dataset(), manifest.fileDataId, {}});
 
         if (!m2File)
         {
-            return LoadResult::failure(core::withContext(std::move(m2File).error(), "Model loading [M2 file loading]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(m2File).error(), "Model loading [M2 file loading]"));
         }
 
         auto container = formats::m2::M2ContainerParser::parseOwned(
@@ -148,7 +151,7 @@ namespace wow::loaders
 
         if (!container)
         {
-            return LoadResult::failure(core::withContext(
+            return core::Result<Loaded>::failure(core::withContext(
                 std::move(container).error(), "Model loading [M2 container parsing]"));
         }
 
@@ -157,7 +160,7 @@ namespace wow::loaders
 
         if (!header)
         {
-            return LoadResult::failure(core::withContext(
+            return core::Result<Loaded>::failure(core::withContext(
                 core::rebaseError(std::move(header).error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
         }
 
@@ -167,7 +170,7 @@ namespace wow::loaders
 
         if (!primarySkin)
         {
-            return LoadResult::failure(core::withContext(
+            return core::Result<Loaded>::failure(core::withContext(
                 std::move(primarySkin).error(), "Model loading [primary SKIN selection]"));
         }
 
@@ -176,7 +179,7 @@ namespace wow::loaders
 
         if (!textures)
         {
-            return LoadResult::failure(core::withContext(
+            return core::Result<Loaded>::failure(core::withContext(
                 std::move(textures).error(), "Model loading [texture dependency validation]"));
         }
 
@@ -184,28 +187,28 @@ namespace wow::loaders
 
         if (!skinPath)
         {
-            return LoadResult::failure(core::withContext(std::move(skinPath).error(), "Model loading [primary SKIN resolution]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(skinPath).error(), "Model loading [primary SKIN resolution]"));
         }
 
         auto skinFile = provider.read({resourceIndex->dataset(), primarySkin.value(), {}});
 
         if (!skinFile)
         {
-            return LoadResult::failure(core::withContext(std::move(skinFile).error(), "Model loading [SKIN file loading]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(skinFile).error(), "Model loading [SKIN file loading]"));
         }
 
         auto resolvedModel =
-            M2ModelLoader::loadParsed(
+            assemble(
                 container.value(),
                 header.value(),
                 skinFile.value().data());
 
         if (!resolvedModel)
         {
-            return LoadResult::failure(core::withContext(std::move(resolvedModel).error(), "Model loading [model assembly]"));
+            return core::Result<Loaded>::failure(core::withContext(std::move(resolvedModel).error(), "Model loading [model assembly]"));
         }
 
-        return LoadResult::success({
+        return core::Result<Loaded>::success({
             std::move(resolvedModel).value(),
             std::move(manifest),
             std::move(resourceIndex),
@@ -213,5 +216,30 @@ namespace wow::loaders
             std::move(skinPath).value(),
             primarySkin.value()
             });
+    }
+    }
+    core::Result<WowExportLoadedModel> WowExportModelLoader::load(
+        const std::filesystem::path& m2Path, const std::filesystem::path& manifestPath,
+        const std::filesystem::path& exportRoot, AssetLoadingContext& context)
+    {
+        return loadFromPath<WowExportLoadedModel>(m2Path, manifestPath, exportRoot, context, loadManifest);
+    }
+    core::Result<WowExportLoadedModel> WowExportModelLoader::loadManifest(
+        const std::filesystem::path& m2Path, resource_management::WowExportManifest manifest,
+        AssetLoadingContext& context)
+    {
+        return reconstructManifest<WowExportLoadedModel>(m2Path, std::move(manifest), context, M2ModelLoader::loadParsed);
+    }
+    core::Result<WowExportLoadedAsset> WowExportModelLoader::loadAsset(
+        const std::filesystem::path& m2Path, const std::filesystem::path& manifestPath,
+        const std::filesystem::path& exportRoot, AssetLoadingContext& context)
+    {
+        return loadFromPath<WowExportLoadedAsset>(m2Path, manifestPath, exportRoot, context, loadAssetManifest);
+    }
+    core::Result<WowExportLoadedAsset> WowExportModelLoader::loadAssetManifest(
+        const std::filesystem::path& m2Path, resource_management::WowExportManifest manifest,
+        AssetLoadingContext& context)
+    {
+        return reconstructManifest<WowExportLoadedAsset>(m2Path, std::move(manifest), context, M2ModelLoader::loadAssetParsed);
     }
 }

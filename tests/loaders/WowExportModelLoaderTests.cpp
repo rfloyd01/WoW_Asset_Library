@@ -3,6 +3,8 @@
 #include "../fixtures/FilesystemFixture.h"
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
+#include "wow/loaders/AssetLoadingContext.h"
+#include "wow/loaders/CachedModelLoader.h"
 #include "wow/core/Error.h"
 #include <algorithm>
 #include <initializer_list>
@@ -331,5 +333,70 @@ namespace wow::loaders
         EXPECT_EQ(second.value().resourceIndex.get(), index.get());
         index.reset();
         EXPECT_EQ(first.value().resourceIndex->size(), 3u);
+    }
+
+    TEST_F(WowExportModelLoaderTests, CommonSourceResultMatchesDiagnosticsAndOwnsData)
+    {
+        auto expected = load(); ASSERT_TRUE(expected);
+        auto actual = [&] {
+            AssetLoadingContext context;
+            return WowExportModelLoader::loadAsset(m2Path, manifestPath, directory.path(), context);
+        }();
+        ASSERT_TRUE(actual);
+        const auto& a = actual.value();
+        const auto& b = expected.value();
+        EXPECT_EQ(a.model.name(), b.resolvedModel.model.name());
+        EXPECT_TRUE(std::ranges::equal(a.model.mesh().vertices(), b.resolvedModel.model.mesh().vertices()));
+        EXPECT_TRUE(std::ranges::equal(a.model.mesh().indices(), b.resolvedModel.model.mesh().indices()));
+        EXPECT_TRUE(std::ranges::equal(a.model.materials(), b.resolvedModel.model.materials()));
+        EXPECT_EQ(a.manifest.fileDataId, b.manifest.fileDataId);
+        EXPECT_EQ(a.skinFileDataId, b.skinFileDataId);
+        EXPECT_EQ(a.skinPath, b.skinPath);
+        EXPECT_TRUE(a.resourceIndex->contains(100));
+    }
+
+    TEST_F(WowExportModelLoaderTests, CommonSourceFailureMatchesDiagnostics)
+    {
+        ASSERT_TRUE(writeManifest(extraTexture));
+        auto expected = load(); ASSERT_FALSE(expected);
+        AssetLoadingContext context;
+        auto actual = WowExportModelLoader::loadAsset(m2Path, manifestPath, directory.path(), context);
+        ASSERT_FALSE(actual);
+        EXPECT_EQ(actual.error().code, expected.error().code);
+        EXPECT_EQ(actual.error().message, expected.error().message);
+        EXPECT_EQ(actual.error().offset, expected.error().offset);
+    }
+
+    TEST_F(WowExportModelLoaderTests, DistinctModelsShareDecodedTexture)
+    {
+        Bytes blp(1176);
+        writeMagic(blp, 0, "BLP2");
+        writeUInt32(blp, 4, 1);
+        blp[8] = std::byte{3}; blp[9] = std::byte{8}; blp[10] = std::byte{8};
+        writeUInt32(blp, 12, 1); writeUInt32(blp, 16, 1);
+        writeUInt32(blp, 20, 1172); writeUInt32(blp, 84, 4);
+        ASSERT_TRUE(writeFile(directory.path() / "sample.blp", blp));
+        auto secondModel = directory.path() / "second.m2";
+        auto secondManifest = directory.path() / "second.manifest.json";
+        ASSERT_TRUE(writeFile(secondModel, makeModel({501})));
+        ASSERT_TRUE(writeFile(directory.path() / "second00.skin", makeSkin()));
+        const std::string json = R"({"fileDataID":901,"textures":[{"fileDataID":100,"file":"sample.blp"}],"skins":[{"fileDataID":501,"file":"second00.skin"}],"lodSkins":[]})";
+        ASSERT_TRUE(writeFile(secondManifest, std::as_bytes(std::span(json.data(), json.size()))));
+        auto index = std::make_shared<resource_management::AssetResourceIndex>();
+        CachedModelLoader session(index);
+        auto a = session.load(m2Path, manifestPath, directory.path()); ASSERT_TRUE(a);
+        const auto& ar = a.value()->resolvedModel.resolvedTextures.at(0).reference;
+        auto t = session.textures().load(ar.identity(index->dataset())); ASSERT_TRUE(t);
+        auto b = session.load(secondModel, secondManifest, directory.path()); ASSERT_TRUE(b);
+        EXPECT_NE(a.value(), b.value());
+        EXPECT_NE(a.value()->manifest.fileDataId, b.value()->manifest.fileDataId);
+        const auto& br = b.value()->resolvedModel.resolvedTextures.at(0).reference;
+        auto u = session.textures().load(br.identity(index->dataset())); ASSERT_TRUE(u);
+        EXPECT_EQ(t.value(), u.value());
+        EXPECT_EQ(session.textures().size(), 1u);
+        EXPECT_EQ(session.size(), 2u);
+        session.clear();
+        EXPECT_EQ(session.textures().size(), 0u);
+        EXPECT_GT(t.value()->mipmapCount(), 0u);
     }
 }

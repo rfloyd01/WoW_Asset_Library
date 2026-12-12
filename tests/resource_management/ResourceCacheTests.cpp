@@ -42,3 +42,13 @@ TEST(ResourceCacheTests, CentralIdentityRules)
     EXPECT_TRUE(assets::sameResourceKey(0,"a",{},"a"));
     EXPECT_FALSE(assets::sameResourceKey({},"",{},""));
 }
+
+TEST(ResourceCacheTests, NullModelIndexRemainsRejected)
+{
+    loaders::CachedModelLoader cache(nullptr);
+    auto result = cache.load("model.m2", "manifest.json", ".");
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code, core::ErrorCode::InvalidArgument);
+    EXPECT_EQ(result.error().message, "Invalid model cache inputs.");
+    EXPECT_FALSE(cache.loadIdentity({"wow.export", 42, {}}, "manifest.json", "."));
+}

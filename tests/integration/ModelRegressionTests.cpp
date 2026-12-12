@@ -103,11 +103,13 @@ TEST(ResourceCacheIntegrationTests, RealModelAndTextureReuse)
     EXPECT_EQ(a.value()->resolvedModel.model.triangleCount(),c.value()->resolvedModel.model.triangleCount());
     ASSERT_FALSE(a.value()->manifest.textures.empty());
     const auto& texture = a.value()->manifest.textures.front();
-    resource_management::TextureCache textures(index,std::make_shared<resource_management::FilesystemResourceProvider>(index));
+    auto& textures = models.textures();
     auto t = textures.load({index->dataset(),texture.fileDataId,{}});
     auto u = textures.load({index->dataset(),{},texture.relativePath});
     ASSERT_TRUE(t); ASSERT_TRUE(u); EXPECT_EQ(t.value(),u.value());
-    textures.clear();
+    models.clear();
+    EXPECT_EQ(models.size(),0u);
+    EXPECT_EQ(textures.size(),0u);
     auto v = textures.load({index->dataset(),texture.fileDataId,{}});
     ASSERT_TRUE(v); EXPECT_NE(t.value(),v.value());
     EXPECT_GT(t.value()->mipmapCount(),0u);

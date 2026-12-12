@@ -23,6 +23,31 @@ namespace wow::loaders
         using Result = core::Result<assembly::ResolvedM2Model>;
     }
 
+    core::Result<assets::ModelAsset> M2ModelLoader::loadAsset(
+        std::span<const std::byte> m2Data, std::span<const std::byte> skinData)
+    {
+        using R = core::Result<assets::ModelAsset>;
+        auto container = formats::m2::M2ContainerParser::parse(m2Data);
+        if (!container) return R::failure(withContext(std::move(container).error(), "M2 container parsing"));
+        auto header = formats::m2::M2HeaderParser::parse(container.value().modelData());
+        if (!header) return R::failure(withContext(core::rebaseError(std::move(header).error(), container.value().modelOffset()), "M2 header parsing"));
+        return loadAssetParsed(container.value(), header.value(), skinData);
+    }
+
+    core::Result<assets::ModelAsset> M2ModelLoader::loadAssetParsed(
+        const formats::m2::M2Container& container, const formats::m2::M2Header& header,
+        std::span<const std::byte> skinData)
+    {
+        using R = core::Result<assets::ModelAsset>;
+        auto native = formats::m2::parseM2NativeData(container, header);
+        if (!native) return R::failure(std::move(native).error());
+        auto skin = formats::m2::skin::parseSkinNativeData(skinData);
+        if (!skin) return R::failure(std::move(skin).error());
+        auto result = assembly::M2ModelAssembler::assembleAsset({native.value(), skin.value(), container.textureFileIds()});
+        if (!result) return R::failure(withContext(std::move(result).error(), "M2 model assembly"));
+        return result;
+    }
+
     core::Result<assembly::ResolvedM2Model>
         M2ModelLoader::load(
             std::span<const std::byte> m2Data,

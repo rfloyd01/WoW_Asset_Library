@@ -14,15 +14,18 @@ namespace wow::loaders
     {
         using Path = std::filesystem::path;
         using Key = std::tuple<std::string, std::uint32_t, Path, Path>;
-        std::shared_ptr<resource_management::AssetResourceIndex> m_index;
+        AssetLoadingContext m_context;
+        bool m_hasExplicitIndex;
         std::map<Key, std::shared_ptr<const WowExportLoadedModel>> m_models;
     public:
         using Result = core::Result<std::shared_ptr<const WowExportLoadedModel>>;
-        explicit CachedModelLoader(std::shared_ptr<resource_management::AssetResourceIndex> index)
-            : m_index(std::move(index)) {}
+        explicit CachedModelLoader(std::shared_ptr<resource_management::AssetResourceIndex> index,
+            std::shared_ptr<const resource_management::ResourceProvider> provider = {})
+            : m_context(index, std::move(provider)), m_hasExplicitIndex(static_cast<bool>(index)) {}
+        [[nodiscard]] auto& textures() noexcept { return m_context.textures(); }
         [[nodiscard]] Result load(const Path& model, const Path& manifest, const Path& root)
         {
-            if (!m_index || model.empty() || manifest.empty() || root.empty())
+            if (!m_hasExplicitIndex || model.empty() || manifest.empty() || root.empty())
                 return Result::failure({core::ErrorCode::InvalidArgument, "Invalid model cache inputs.", std::nullopt});
             std::error_code error;
             auto a = io::normalizeAbsolutePath(model, error);
@@ -33,15 +36,16 @@ namespace wow::loaders
             if (error) return invalidPath();
             auto metadata = resource_management::WowExportManifestLoader::load(b,c);
             if (!metadata) return Result::failure(std::move(metadata).error());
-            return loadCanonical({m_index->dataset(), metadata.value().fileDataId, {}}, a,b,c,std::move(metadata).value());
+            const assets::ResourceIdentity identity{m_context.index()->dataset(), metadata.value().fileDataId, {}};
+            return loadCanonical(identity, a,b,c,std::move(metadata).value());
         }
         [[nodiscard]] Result loadIdentity(const assets::ResourceIdentity& identity, const Path& manifest, const Path& root)
         {
-            if (!m_index || manifest.empty() || root.empty()) return invalidPath();
-            auto canonical = m_index->canonicalIdentity(identity);
+            if (!m_hasExplicitIndex || manifest.empty() || root.empty()) return invalidPath();
+            auto canonical = m_context.index()->canonicalIdentity(identity);
             if (!canonical) return Result::failure(std::move(canonical).error());
             if (!canonical.value().fileDataId) return invalidPath();
-            auto path = m_index->find(*canonical.value().fileDataId);
+            auto path = m_context.index()->find(*canonical.value().fileDataId);
             if (!path) return Result::failure(std::move(path).error());
             return load(path.value(), manifest, root, canonical.value());
         }
@@ -61,21 +65,20 @@ namespace wow::loaders
         Result loadCanonical(const assets::ResourceIdentity& id, const Path& a, const Path& b, const Path& c, resource_management::WowExportManifest metadata)
         {
             if (!id.valid() || !id.fileDataId || *id.fileDataId == 0) return invalidPath();
-            auto registered = m_index->find(*id.fileDataId);
+            auto registered = m_context.index()->find(*id.fileDataId);
             if (registered && registered.value() != a) return invalidPath();
             Key key{id.dataset,*id.fileDataId,b,c};
             if (auto it = m_models.find(key); it != m_models.end()) {
                 if (!registered || it->second->m2Path != a) return invalidPath();
                 return Result::success(it->second);
             }
-            AssetLoadingContext context(m_index);
-            auto loaded = WowExportModelLoader::loadManifest(a,std::move(metadata),context);
+            auto loaded = WowExportModelLoader::loadManifest(a,std::move(metadata),m_context);
             if (!loaded) return Result::failure(std::move(loaded).error());
             auto value = std::make_shared<const WowExportLoadedModel>(std::move(loaded).value());
             return Result::success(m_models.emplace(std::move(key), std::move(value)).first->second);
         }
         public:
-        void clear() noexcept { m_models.clear(); }
+        void clear() noexcept { m_models.clear(); m_context.clearCaches(); }
         [[nodiscard]] std::size_t size() const noexcept { return m_models.size(); }
     private:
         static Result invalidPath() { return Result::failure({core::ErrorCode::InvalidArgument, "Cannot normalize model cache path.", std::nullopt}); }

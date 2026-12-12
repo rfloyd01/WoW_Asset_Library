@@ -1,15 +1,15 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 11 resolved, 1 deferred, 60 open or partially addressed (including F-016 outside the validated scope).
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: see individual finding dispositions; historical checkpoints below are retained.
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
 | F-001 | P1 | MTL tests omitted from CMake | W0.1/W9.8 | Resolved |
-| F-002 | P1 | Filename case mismatch | W9.10 (early) | Open |
+| F-002 | P1 | Filename case mismatch | W9.10 (early) | Resolved for internal C++ include casing; full portability audit remains W9 |
 | F-003 | P1 | OBJ exporter depends on M2 | W8.1–5 | Open |
-| F-004 | P1 | Texture decoding inside exporter | W7.3/W8.4 | Open |
-| F-005 | P1 | Per-model resource index ownership | W6.6–9/W7.4–8 | Open |
-| F-006 | P2 | Repeated M2 parsing | W2.11–12/W7.1 | Loader scope addressed; W7.1 open |
+| F-004 | P1 | Texture decoding inside exporter | W7.3/W8.4 | Partial; reusable loader established; exporter migration W8.4 remains |
+| F-005 | P1 | Per-model resource index ownership | W6.6–9/W7.4–8 | Resolved for W6/W7 scope |
+| F-006 | P2 | Repeated M2 parsing | W2.11–12/W7.1 | Resolved for scheduled native loading scope |
 | F-007 | P2 | File cohesion and API visibility | W9.2–4 (throughout) | Open |
 | F-008 | P2 | Result access audit | W1.2 | Resolved (current production scope; E1) |
 | F-009 | P2 | Consumer build/package integration | Future | Deferred |
@@ -37,7 +37,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | Resolved for scheduled ownership and conservative sharing scope |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | W3.5 established; W6.2 open |
 | F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open | Resolved for W3/W4 scope |
-| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Partial; W7.9/W9.1 compatibility migration remains |
+| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Partial; common-only loading established; W9.1 compatibility cleanup remains |
 | F-035 | P2 | Common asset ownership contracts | W3.10 | Resolved |
 | F-036 | P2 | Canonical coordinates | W3.4 | Partially addressed; source convention evidence pending |
 | F-037 | P3 | Common asset header consolidation | W3.1 | Resolved |
@@ -48,24 +48,24 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
 | F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Resolved for W4/W5 scope |
 | F-044 | P2 | Redundant dependency information | W4.7–10 | Partial; retained aggregates removed; residual duplication review W9.1 |
-| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; authoritative model and optional assembly diagnostics established; W7.9/W9.1 remain |
+| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; W7 common-only source contract resolved; W9.1 remains |
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved |
 | F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
 | F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved for scheduled native input scope |
 | F-049 | P3 | Filesystem normalization | W1.9 | Resolved |
 | F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
 | F-051 | P1 | Quadratic index registration copying | W6.3 | Open |
-| F-052 | P2 | Cohesive native parsing orchestration | W2.11–12/W7.1 | Loader scope addressed; W7.1 open |
-| F-053 | P2 | Native dependency discovery vs manifest validation | W7.2/W7.7 | Open |
-| F-054 | P3 | Category-aware lookup efficiency | W7.7 | Open |
-| F-055 | P2 | Index primary model resources | W6.4 | Open |
-| F-056 | P1 | Reusable texture loading and caching | W3.11/W6.9/W7.3 | Open |
-| F-057 | P2 | Isolate wow.export adapter | W7.5–6 | Open |
+| F-052 | P2 | Cohesive native parsing orchestration | W2.11–12/W7.1 | Resolved for scheduled scope |
+| F-053 | P2 | Native dependency discovery vs manifest validation | W7.2/W7.7 | Resolved |
+| F-054 | P3 | Category-aware lookup efficiency | W7.7 | Resolved |
+| F-055 | P2 | Index primary model resources | W6.4 | Resolved for W6 primary model indexing scope |
+| F-056 | P1 | Reusable texture loading and caching | W3.11/W6.9/W7.3 | Partial; loading infrastructure resolved; W8.4 consumer migration remains |
+| F-057 | P2 | Isolate wow.export adapter | W7.5–6 | Resolved for physical source isolation; namespace cleanup W9 |
 | F-058 | P2 | Token/path validation overlap | W8.6 | Open |
 | F-059 | P2 | Repeated serialization | W8.7 | Open |
 | F-060 | P2 | Incomplete export packages on failure | W8.8 | Open |
-| F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Open |
-| F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Loader scope addressed; W8.10 open |
+| F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Partial; canonical shared texture reuse established; W8.3 remains |
+| F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Loader scope addressed; W8.10 remains |
 | F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Support classification shared; presentation follow-on W8.10 |
 | F-064 | P3 | CLI diagnostic formatting | W8.12 | Open |
 | F-065 | P3 | CLI dispatch/argument validation | W8.11 | Open |
@@ -386,3 +386,24 @@ W7.1–W7.2 Debug validation passed per user report. TextureLoader owns BLP acqu
 ### W7.5–W7.7 implementation candidate
 
 W7.3–W7.4 accepted by user after Debug validation and commit. Source-specific manifest records, parser and model adapter now reside under sources/wowexport; legacy type namespaces retained with source namespace aliases. Consumers use exact-case paths. Cached model reconstruction consumes the already parsed manifest rather than reading it again. Category membership is indexed independently for textures, primary SKINs and LOD SKINs, preserving diagnostic ordering and permissive missing unused physical files. F-053/F-054 candidate addressed; F-005/F-056/F-061 downstream scope remains. Two new tests expected (1,901 assuming 1,899 prior). Debug validation pending; Release, regression and Blender deferred to W7 exit; benchmarks deferred. No commit or runtime result claimed.
+
+
+### W7.8–W7.9 candidate
+
+W7.5–W7.7 accepted per user report. CachedModelLoader now retains a loading context and exposes its shared texture cache; clearing the session clears both caches, with existing immutable handles surviving. Common-only M2 loading delegates to asset-only assembly without retaining diagnostics. Existing source adapter diagnostic results remain for compatibility; common-only source acquisition and exporter migration remain follow-up scope. F-005 session scope addressed in candidate; F-056 reusable loading available, W8 consumer migration remains; F-061 W8.3 remains. F-045 common native loading scope addressed, compatibility migration remains. One additional unit test expected (1,902 total if prior count 1,901); existing integration test migrated to session cache. Full Windows Debug/Release, regression and visual validation pending. No benchmark or commit claimed. Roadmap checkmarks represent candidate implementation, not final acceptance.
+
+
+### W7 final corrective candidate (G1–G3)
+
+User reported successful W7.8–W7.9 validation and marked Debug, Release, regression and four visual checks complete. Final audit identified cross-model texture reuse coverage, source-level common-only loading and redundant cached-loader index ownership. Candidate adds a deterministic two-model shared-texture test, common-only source result with manifest/index/path provenance and shared acquisition/validation implementation, plus context-only index access with explicit null-index rejection preserved. Diagnostic compatibility remains. Four additional tests expected (1,906 if prior count was 1,902). Final Debug/Release, regression and visual validation pending for this correction; no snapshot changes intended. F-005, F-006, F-052–054 and F-057 candidate resolved for scheduled scope; F-045 W7 scope addressed, W9.1 remains; F-056 loading infrastructure addressed, W8 consumer migration remains; F-061 W8.3 remains. No benchmark, commit or milestone tag claimed.
+
+
+## W7 final acceptance — 2026-12-11
+
+W7.1–W7.9 and final corrections G1–G3 accepted following user-reported successful Debug and Release tests, full validation without benchmarks, unchanged regression snapshots and visual verification of all four reference assets. Accepted test count: 1,906 in each configuration (13 above W6), based on the user-confirmed checklist. Three existing real-asset integration tests remain in the baseline. Waterfall textured-export rejection remains expected. No new validation log, run identifier, check totals, timings or benchmark measurements were supplied for this acceptance; Windows tests were not independently executed here.
+
+The loading exit gate is accepted: parsed native inputs are reused during uncached reconstruction and common assets own their data. The shared acquisition path supports diagnostic and common-only source results with provenance. Cross-model decoded texture reuse and explicit invalidation are covered by the accepted corrective tests. CachedModelLoader accesses the index through its context; legacy null-index rejection is preserved. Cache state remains caller-owned and single-threaded. Internal include casing was checked during the audit; a full cross-platform build is not claimed.
+
+F-005, F-006, F-052–054 and F-057 are resolved for scheduled scope. F-045 common-only loading scope is resolved; W9.1 compatibility cleanup remains. F-056 loading infrastructure is resolved; W8.4 consumer migration remains. F-061 shared texture infrastructure is resolved; W8.3 material mapping remains. F-034 residual diagnostic cleanup remains W9.1. Historical candidate records above are superseded for W7 acceptance.
+
+M4 is ready for final documentation commit, push and annotated tag `refactor-resource-loading`; these Git operations and validation artifact cleanup are not yet confirmed. W8 — Exporters and inspector is next. Routine benchmarks remain deferred.

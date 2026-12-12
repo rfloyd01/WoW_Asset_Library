@@ -72,6 +72,14 @@ namespace wow::loaders
         EXPECT_EQ(result.value().model.vertexCount(), 3u);
     }
 
+    TEST(M2ModelLoaderTests, CommonOnlyResultOwnsInputs)
+    {
+        auto result = M2ModelLoader::loadAsset(makeChunkedM2(), makeSkin());
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().name(), "LoaderTest");
+        EXPECT_EQ(result.value().vertexCount(), 3u);
+    }
+
     TEST(M2ModelLoaderTests, LoadsLegacyModel)
     {
         const auto result =

@@ -10,6 +10,16 @@
 
 namespace wow::loaders
 {
+    struct WowExportLoadedAsset
+    {
+        assets::ModelAsset model;
+        resource_management::WowExportManifest manifest;
+        std::shared_ptr<const resource_management::AssetResourceIndex> resourceIndex;
+        std::filesystem::path m2Path;
+        std::filesystem::path skinPath;
+        std::uint32_t skinFileDataId = 0;
+    };
+
     struct WowExportLoadedModel
     {
         assembly::ResolvedM2Model resolvedModel;
@@ -25,5 +35,6 @@ namespace wow::loaders
 }
 namespace wow::sources::wowexport
 {
+    using WowExportLoadedAsset = loaders::WowExportLoadedAsset;
     using WowExportLoadedModel = loaders::WowExportLoadedModel;
 }

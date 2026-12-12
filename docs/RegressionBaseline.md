@@ -600,3 +600,24 @@ W7.1–W7.2 Debug validation passed per user report. TextureLoader owns BLP acqu
 ### W7.5–W7.7 implementation candidate
 
 W7.3–W7.4 accepted by user after Debug validation and commit. Source-specific manifest records, parser and model adapter now reside under sources/wowexport; legacy type namespaces retained with source namespace aliases. Consumers use exact-case paths. Cached model reconstruction consumes the already parsed manifest rather than reading it again. Category membership is indexed independently for textures, primary SKINs and LOD SKINs, preserving diagnostic ordering and permissive missing unused physical files. F-053/F-054 candidate addressed; F-005/F-056/F-061 downstream scope remains. Two new tests expected (1,901 assuming 1,899 prior). Debug validation pending; Release, regression and Blender deferred to W7 exit; benchmarks deferred. No commit or runtime result claimed.
+
+
+### W7.8–W7.9 candidate
+
+W7.5–W7.7 accepted per user report. CachedModelLoader now retains a loading context and exposes its shared texture cache; clearing the session clears both caches, with existing immutable handles surviving. Common-only M2 loading delegates to asset-only assembly without retaining diagnostics. Existing source adapter diagnostic results remain for compatibility; common-only source acquisition and exporter migration remain follow-up scope. F-005 session scope addressed in candidate; F-056 reusable loading available, W8 consumer migration remains; F-061 W8.3 remains. F-045 common native loading scope addressed, compatibility migration remains. One additional unit test expected (1,902 total if prior count 1,901); existing integration test migrated to session cache. Full Windows Debug/Release, regression and visual validation pending. No benchmark or commit claimed. Roadmap checkmarks represent candidate implementation, not final acceptance.
+
+
+### W7 final corrective candidate (G1–G3)
+
+User reported successful W7.8–W7.9 validation and marked Debug, Release, regression and four visual checks complete. Final audit identified cross-model texture reuse coverage, source-level common-only loading and redundant cached-loader index ownership. Candidate adds a deterministic two-model shared-texture test, common-only source result with manifest/index/path provenance and shared acquisition/validation implementation, plus context-only index access with explicit null-index rejection preserved. Diagnostic compatibility remains. Four additional tests expected (1,906 if prior count was 1,902). Final Debug/Release, regression and visual validation pending for this correction; no snapshot changes intended. F-005, F-006, F-052–054 and F-057 candidate resolved for scheduled scope; F-045 W7 scope addressed, W9.1 remains; F-056 loading infrastructure addressed, W8 consumer migration remains; F-061 W8.3 remains. No benchmark, commit or milestone tag claimed.
+
+
+## W7 final acceptance — 2026-12-11
+
+W7.1–W7.9 and final corrections G1–G3 accepted following user-reported successful Debug and Release tests, full validation without benchmarks, unchanged regression snapshots and visual verification of all four reference assets. Accepted test count: 1,906 in each configuration (13 above W6), based on the user-confirmed checklist. Three existing real-asset integration tests remain in the baseline. Waterfall textured-export rejection remains expected. No new validation log, run identifier, check totals, timings or benchmark measurements were supplied for this acceptance; Windows tests were not independently executed here.
+
+The loading exit gate is accepted: parsed native inputs are reused during uncached reconstruction and common assets own their data. The shared acquisition path supports diagnostic and common-only source results with provenance. Cross-model decoded texture reuse and explicit invalidation are covered by the accepted corrective tests. CachedModelLoader accesses the index through its context; legacy null-index rejection is preserved. Cache state remains caller-owned and single-threaded. Internal include casing was checked during the audit; a full cross-platform build is not claimed.
+
+F-005, F-006, F-052–054 and F-057 are resolved for scheduled scope. F-045 common-only loading scope is resolved; W9.1 compatibility cleanup remains. F-056 loading infrastructure is resolved; W8.4 consumer migration remains. F-061 shared texture infrastructure is resolved; W8.3 material mapping remains. F-034 residual diagnostic cleanup remains W9.1. Historical candidate records above are superseded for W7 acceptance.
+
+M4 is ready for final documentation commit, push and annotated tag `refactor-resource-loading`; these Git operations and validation artifact cleanup are not yet confirmed. W8 — Exporters and inspector is next. Routine benchmarks remain deferred.

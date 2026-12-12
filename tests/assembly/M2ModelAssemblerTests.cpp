@@ -291,6 +291,52 @@ namespace wow::assembly
         };
     }
 
+    TEST(M2ModelAssemblerTests, SharesResolvedIdenticalMaterialsInFirstOccurrenceOrder)
+    {
+        TestModel fixture;
+        fixture.materials[1] = fixture.materials[0];
+        fixture.textureUnits[1] = fixture.textureUnits[0];
+        fixture.textureUnits[1].skinSectionIndex = 1;
+        fixture.textureUnits[1].materialIndex = 1;
+        auto distinct = fixture.textureUnits[0];
+        distinct.materialLayer = 1;
+        fixture.textureUnits.insert(fixture.textureUnits.begin() + 1, distinct);
+        const auto result = fixture.assemble();
+        ASSERT_TRUE(result);
+        const auto& resolved = result.value();
+        ASSERT_TRUE(resolved.areAllRenderBatchesResolved());
+        ASSERT_EQ(resolved.model.materials().size(), 2u);
+        const auto batches = resolved.model.renderBatches();
+        ASSERT_EQ(batches.size(), 3u);
+        EXPECT_EQ(batches[0].materialIndex, 0u);
+        EXPECT_EQ(batches[1].materialIndex, 1u);
+        EXPECT_EQ(batches[2].materialIndex, 0u);
+        EXPECT_EQ(batches[2].sectionIndex, 1u);
+        EXPECT_EQ(resolved.resolvedRenderBatches[2].nativeMaterialIndex(), 1u);
+        EXPECT_EQ(resolved.model.textureBindingCount(), 3u);
+    }
+
+    TEST(M2ModelAssemblerTests, DoesNotShareUnresolvedIdenticalMaterials)
+    {
+        TestModel fixture;
+        fixture.materials[0].flags = 0x8000;
+        fixture.textureUnits[1] = fixture.textureUnits[0];
+        const auto result = fixture.assemble();
+        ASSERT_TRUE(result);
+        EXPECT_FALSE(result.value().areAllRenderBatchesResolved());
+        EXPECT_EQ(result.value().model.materials().size(), 2u);
+    }
+
+    TEST(M2ModelAssemblerTests, DoesNotShareDifferentNativeAnimationReferences)
+    {
+        TestModel fixture;
+        fixture.textureUnits[1] = fixture.textureUnits[0];
+        fixture.textureUnits[1].textureWeightComboIndex = 1;
+        const auto result = fixture.assemble();
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().model.materials().size(), 2u);
+    }
+
     TEST(M2ModelAssemblerTests, AssemblesValidModel)
     {
         const TestModel fixture;

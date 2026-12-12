@@ -7,11 +7,6 @@
 #include "wow/core/Error.h"
 #include "wow/rendering/m2/M2CommonMaterialResolver.h"
 
-#include "wow/rendering/m2/M2ShaderResolver.h"
-#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
-#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
-#include "wow/rendering/m2/M2TextureBindingResolver.h"
-
 namespace wow::assembly
 {
     core::Result<ResolvedM2RenderBatch>
@@ -68,43 +63,17 @@ namespace wow::assembly
         resolved.resolvedMaterial =
             materials[materialIndex];
 
-        // Resolve batch-specific shader selection.
-        resolved.shaderSelection =
-            wow::rendering::m2::M2ShaderResolver::resolve(
-                textureUnit.textureCount,
-                textureUnit.shaderId);
-
-        // Resolve vertex coordinate generation.
-        resolved.coordinateLayout =
-            wow::rendering::m2::M2VertexCoordinateResolver::resolve(
-                resolved.shaderSelection.vertexShader);
-
-        // Resolve pixel shader dependencies.
-        resolved.pixelTraits =
-            wow::rendering::m2::M2PixelShaderTraitsResolver::resolve(
-                resolved.shaderSelection.pixelShader);
-
-        // Resolve effective texture bindings.
-        auto textureResult =
-            wow::rendering::m2::M2TextureBindingResolver::resolve(
-                textureUnit,
-                textureLookup,
-                textures,
-                resolved.resolvedMaterial.state,
-                resolved.coordinateLayout,
-                resolved.pixelTraits);
-
-        if (!textureResult)
-        {
-            return Result::failure(withContext(std::move(textureResult).error(), std::string{ "M2 rendering batch " } + std::to_string(nativeBatchIndex)));
-        }
-
-        resolved.textureResolution = std::move(textureResult).value();
-
-        resolved.batch.sectionIndex = textureUnit.skinSectionIndex;
-        resolved.batch.material = wow::rendering::m2::M2CommonMaterialResolver::resolve(
-            resolved.resolvedMaterial.state, resolved.shaderSelection,
-            resolved.coordinateLayout, resolved.pixelTraits, resolved.textureResolution);
+        auto materialResult = rendering::m2::M2CommonMaterialResolver::resolveBatch(
+            textureUnit, textureLookup, textures, resolved.resolvedMaterial.state);
+        if (!materialResult)
+            return Result::failure(withContext(std::move(materialResult).error(),
+                std::string{"M2 rendering batch "} + std::to_string(nativeBatchIndex)));
+        auto material = std::move(materialResult).value();
+        resolved.shaderSelection = material.shaderSelection;
+        resolved.coordinateLayout = material.coordinateLayout;
+        resolved.pixelTraits = material.pixelTraits;
+        resolved.textureResolution = std::move(material.textureResolution);
+        resolved.batch = {textureUnit.skinSectionIndex, std::move(material.material)};
 
         return Result::success(std::move(resolved));
     }

@@ -158,22 +158,50 @@ namespace wow::assembly
         auto resolvedBatches =
             std::move(batchResult).value();
 
-        // 7. Extract generic rendering batches.
-        std::vector<assets::RenderBatchDraft> batches;
-
+        // Share only identical representations with matching native safeguards.
+        // First occurrence determines the table index; batches remain independent.
+        std::vector<assets::RenderBatch> batches;
+        std::vector<assets::Material> commonMaterials;
+        std::vector<std::size_t> representatives;
         batches.reserve(resolvedBatches.size());
-
-        for (const auto& resolved : resolvedBatches)
+        commonMaterials.reserve(resolvedBatches.size());
+        representatives.reserve(resolvedBatches.size());
+        for (std::size_t i = 0; i < resolvedBatches.size(); ++i)
         {
-            batches.push_back(resolved.batch);
+            const auto& current = resolvedBatches[i];
+            auto index = commonMaterials.size();
+            if (current.hasResolvedRenderingMetadata() && current.batch.material.shader.provenance)
+            {
+                for (std::size_t j = 0; j < representatives.size(); ++j)
+                {
+                    const auto& prior = resolvedBatches[representatives[j]];
+                    if (!prior.hasResolvedRenderingMetadata() ||
+                        current.batch.material != commonMaterials[j] ||
+                        current.resolvedMaterial != prior.resolvedMaterial ||
+                        current.textureResolution.bindings != prior.textureResolution.bindings)
+                        continue;
+                    // Retain unknown native distinctions, ignoring only section and
+                    // native material index (the native material record is equal).
+                    auto unit = current.nativeTextureUnit();
+                    unit.skinSectionIndex = prior.nativeTextureUnit().skinSectionIndex;
+                    unit.materialIndex = prior.nativeMaterialIndex();
+                    if (unit == prior.nativeTextureUnit())
+                    {
+                        index = j;
+                        break;
+                    }
+                }
+            }
+            if (index == commonMaterials.size())
+            {
+                commonMaterials.push_back(current.batch.material);
+                representatives.push_back(i);
+            }
+            batches.push_back({current.batch.sectionIndex, index});
         }
 
-        // 8. Construct validated generic model.
-        auto modelResult =
-            assets::ModelAsset::createFromDrafts(
-                input.model.header.name,
-                std::move(mesh),
-                std::move(batches));
+        auto modelResult = assets::ModelAsset::create(input.model.header.name,
+            std::move(mesh), std::move(batches), std::move(commonMaterials));
 
         if (!modelResult)
         {

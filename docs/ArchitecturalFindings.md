@@ -34,7 +34,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Resolved on W5.1 acceptance |
 | F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 and W3.2 resolved |
 | F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | W3.6–7 established; W4.6–10 open | Partial; complete expressions future functionality |
-| F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | W3.7–9 ownership resolved; W5.5 open |
+| F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | W3.7–9 ownership resolved; W5.5 addressed pending validation |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | W3.5 established; W6.2 open |
 | F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open | Resolved for W3/W4 scope |
 | F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Open |
@@ -46,7 +46,7 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-040 | P3 | Known shader range checks | W4.4 | Partial / candidate \| Resolved for W4 scope |
 | F-041 | P2 | Shader names and metadata tables | W4.2–4 | Partial / candidate \| Resolved for W4 scope |
 | F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
-| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open | W4 projection resolved; W5.4 integration open |
+| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open | W4 projection resolved; W5.4 addressed pending validation |
 | F-044 | P2 | Redundant dependency information | W4.7–10 | Open | Partial; review W5.7–8 |
 | F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Open |
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved on acceptance |
@@ -325,3 +325,8 @@ Validation policy superseding earlier prospective requirements: normalize delive
 ## W5.1–W5.3 — Geometry and cohesive native inputs
 
 Conditional implementation record: apply after local Debug acceptance. Complete model geometry reconstruction is orchestrated by M2MeshAssembler::assembleSectioned, retaining geometry-first validation, section-specific error context and zero-copy section attachment. The geometry-only assembler and section helper remain for inspector compatibility. Direct lookup into validated SKIN topology populates the final uint32 index vector without a temporary uint16 vector; native inspector resolution remains available. M2ModelAssemblyInput borrows M2NativeData and SkinNativeData plus container texture IDs; loader and test consumers migrate. No native parsing, material interpretation or output ordering changes. F-028, F-046 and F-048 addressed for scheduled W5 scope, conditional on acceptance. Expected Debug count 1,876 (+2); not independently verified. Release, full regression and visual validation deferred to W5 exit; no routine benchmarks or snapshot regeneration. M3 remains reserved for W5 completion.
+
+
+## W5.4–W5.5 — Rendering integration and conservative material sharing
+
+W5.1–3 accepted, committed and pushed per user report; expected baseline 1,876. W5.4–5 candidate moves batch material interpretation orchestration into M2CommonMaterialResolver::resolveBatch; assembly retains native section/material reference validation and error context. User approved conservative structural sharing, not semantic equivalence. Assembly builds the common material table in first-occurrence order, sharing only resolved, structurally equal materials with matching shader provenance, native material records, resolved texture binding records and native texture unit fields (except section and native material index). Unresolved batches remain separate. Native batch diagnostics and per-batch binding counts remain intact. Linear search is intentional for now; no performance claim. F-031 and F-043 addressed for scheduled scope pending validation; F-030 and F-044 remain partial. W5.6–8 remain open. Three additional tests expected, total 1,879; changed production translation units pass GCC C++20 syntax checks; MSVC and runtime tests pending. Material table size/indices may intentionally change; per-batch output and regression snapshots expected unchanged, not verified. No snapshot regeneration. Release, regression and Blender checks deferred to W5 exit; no routine benchmarks.

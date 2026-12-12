@@ -167,8 +167,8 @@ Exit gate: W4 accepted for supported mappings and semantics; see final acceptanc
 - [x] W5.1 — Mesh/section assembly
 - [x] W5.2 — Eliminate intermediate indices
 - [x] W5.3 — Cohesive inputs
-- [ ] W5.4 — Integrate materials
-- [ ] W5.5 — Material deduplication
+- [x] W5.4 — Integrate materials
+- [x] W5.5 — Material deduplication
 - [ ] W5.6 — Authoritative ModelAsset
 - [ ] W5.7 — Optional diagnostics
 - [ ] W5.8 — Reduce retained copies
@@ -392,3 +392,8 @@ Validation policy superseding earlier prospective requirements: normalize delive
 ## W5.1–W5.3 — Geometry and cohesive native inputs
 
 Conditional implementation record: apply after local Debug acceptance. Complete model geometry reconstruction is orchestrated by M2MeshAssembler::assembleSectioned, retaining geometry-first validation, section-specific error context and zero-copy section attachment. The geometry-only assembler and section helper remain for inspector compatibility. Direct lookup into validated SKIN topology populates the final uint32 index vector without a temporary uint16 vector; native inspector resolution remains available. M2ModelAssemblyInput borrows M2NativeData and SkinNativeData plus container texture IDs; loader and test consumers migrate. No native parsing, material interpretation or output ordering changes. F-028, F-046 and F-048 addressed for scheduled W5 scope, conditional on acceptance. Expected Debug count 1,876 (+2); not independently verified. Release, full regression and visual validation deferred to W5 exit; no routine benchmarks or snapshot regeneration. M3 remains reserved for W5 completion.
+
+
+## W5.4–W5.5 — Rendering integration and conservative material sharing
+
+W5.1–3 accepted, committed and pushed per user report; expected baseline 1,876. W5.4–5 candidate moves batch material interpretation orchestration into M2CommonMaterialResolver::resolveBatch; assembly retains native section/material reference validation and error context. User approved conservative structural sharing, not semantic equivalence. Assembly builds the common material table in first-occurrence order, sharing only resolved, structurally equal materials with matching shader provenance, native material records, resolved texture binding records and native texture unit fields (except section and native material index). Unresolved batches remain separate. Native batch diagnostics and per-batch binding counts remain intact. Linear search is intentional for now; no performance claim. F-031 and F-043 addressed for scheduled scope pending validation; F-030 and F-044 remain partial. W5.6–8 remain open. Three additional tests expected, total 1,879; changed production translation units pass GCC C++20 syntax checks; MSVC and runtime tests pending. Material table size/indices may intentionally change; per-batch output and regression snapshots expected unchanged, not verified. No snapshot regeneration. Release, regression and Blender checks deferred to W5 exit; no routine benchmarks.

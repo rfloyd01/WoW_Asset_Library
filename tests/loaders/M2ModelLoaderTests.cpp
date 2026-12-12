@@ -28,10 +28,49 @@
 #include "wow/formats/m2/skin/SkinHeader.h"
 
 #include "wow/loaders/M2ModelLoader.h"
+#include "wow/loaders/M2Dependencies.h"
 
 namespace wow::loaders
 {
     using namespace wow::tests::fixtures;
+
+    TEST(M2ModelLoaderTests, DiscoversNativeDependenciesWithoutManifest)
+    {
+        auto container = formats::m2::M2ContainerParser::parse(makeChunkedM2());
+        ASSERT_TRUE(container);
+        auto header = formats::m2::M2HeaderParser::parse(container.value().modelData());
+        ASSERT_TRUE(header);
+        auto skin = selectPrimarySkin(container.value(), header.value());
+        ASSERT_TRUE(skin);
+        EXPECT_EQ(skin.value(), 500u);
+        auto textures = discoverTextureDependencies(container.value());
+        ASSERT_EQ(textures.size(), 1u);
+        EXPECT_EQ(textures[0].slot, 0u);
+        EXPECT_EQ(textures[0].fileDataId, 100u);
+    }
+
+    TEST(M2ModelLoaderTests, RejectsMissingNativeSkinReferences)
+    {
+        auto container = formats::m2::M2ContainerParser::parse(makeLegacyM2());
+        ASSERT_TRUE(container);
+        auto header = formats::m2::M2HeaderParser::parse(container.value().modelData());
+        ASSERT_TRUE(header);
+        auto skin = selectPrimarySkin(container.value(), header.value());
+        ASSERT_FALSE(skin);
+        EXPECT_EQ(skin.error().code, core::ErrorCode::UnsupportedFormat);
+    }
+
+    TEST(M2ModelLoaderTests, ParsedLoadingResultOwnsInputs)
+    {
+        auto result = [] {
+            auto container = formats::m2::M2ContainerParser::parse(makeChunkedM2());
+            auto header = formats::m2::M2HeaderParser::parse(container.value().modelData());
+            return M2ModelLoader::loadParsed(container.value(), header.value(), makeSkin());
+        }();
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().model.name(), "LoaderTest");
+        EXPECT_EQ(result.value().model.vertexCount(), 3u);
+    }
 
     TEST(M2ModelLoaderTests, LoadsLegacyModel)
     {

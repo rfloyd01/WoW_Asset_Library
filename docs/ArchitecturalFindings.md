@@ -371,3 +371,8 @@ The user confirmed 1,892 passing Debug tests for the initial candidate. This fol
 ## W6 final acceptance — 2026-12-11
 
 W6.1–W6.10 accepted for scheduled scope. User confirmed 1,893 passing tests in Debug and Release and correct Blender appearance for all four reference exports. ValidationResults(6).log records 42 passed checks, one expected failure (Waterfall textured export), zero unexpected failures, one intentional skip (benchmarks), zero missing prerequisites, unchanged committed snapshots and successful whitespace checks. Run duration 34.026 seconds; run ID 20261211-210542-09db6ff8. These are user-run results, not independently executed Windows tests. Earlier candidate checkpoints are historical and superseded by this acceptance. F-005/F-056/F-061 retain downstream W7/W8 responsibilities; cache lifetime and manifest provenance policies remain unchanged. No new performance baseline or commit hash is claimed. Formal M4 and tag refactor-resource-loading remain reserved for W7 completion. W7 is next.
+
+
+### W7.1–W7.2 candidate
+
+Source-independent parsed M2 loading is exposed without friendship; callers must supply the header parsed from the same container. Native primary SKIN selection and ordered physical TXID discovery are separated from manifest membership checks. Zero TXID slots remain unresolved; duplicate IDs retain slot provenance. Existing diagnostic contexts and single-pass header parsing are retained. F-006/F-052 W7.1 scope addressed in candidate; F-053 native selection scope addressed, W7.7 remains. F-005/F-056/F-061 remain open. Three additional tests expected (1,896 total); Debug validation pending, Release/regression/visual checks deferred to W7 exit. No benchmark or commit claimed.

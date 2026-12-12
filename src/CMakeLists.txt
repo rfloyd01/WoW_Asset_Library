@@ -25,6 +25,7 @@ add_library(wow_asset_library STATIC
     io/BinaryMathReader.cpp
     io/PathUtils.cpp
     io/ChunkReader.cpp
+    loaders/M2Dependencies.cpp
     loaders/M2ModelLoader.cpp
     loaders/WoWExportModelLoader.cpp
     formats/codecs/BcDecoder.cpp

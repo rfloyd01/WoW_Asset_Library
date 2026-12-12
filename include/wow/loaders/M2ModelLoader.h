@@ -15,8 +15,6 @@ namespace wow::formats::m2
 
 namespace wow::loaders
 {
-    class WowExportModelLoader;
-
     class M2ModelLoader
     {
     public:
@@ -34,10 +32,9 @@ namespace wow::loaders
         static core::Result<assembly::ResolvedM2Model> load(
             const std::filesystem::path& m2Path,
             const std::filesystem::path& skinPath);
-    private:
-        friend class WowExportModelLoader;
-
-        // Header must have been parsed from this container.
+        // Header must have been parsed from this container. Inputs are borrowed
+        // only for the duration of the call; the result owns its data.
+        [[nodiscard]]
         static core::Result<assembly::ResolvedM2Model> loadParsed(
             const formats::m2::M2Container& container,
             const formats::m2::M2Header& header,

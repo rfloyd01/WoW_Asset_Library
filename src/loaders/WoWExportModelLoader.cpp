@@ -13,11 +13,10 @@
 #include "wow/resource_management/FilesystemResourceProvider.h"
 
 #include "wow/formats/m2/M2Container.h"
-#include "wow/formats/m2/M2Container.h"
-#include "wow/formats/m2/M2Header.h"
 #include "wow/formats/m2/M2Header.h"
 
 #include "wow/loaders/M2ModelLoader.h"
+#include "wow/loaders/M2Dependencies.h"
 
 #include "wow/resource_management/WowExportManifestLoader.h"
 #include "wow/resource_management/WowExportResourceReference.h"
@@ -44,55 +43,14 @@ namespace wow::loaders
                 });
         }
 
-        SkinIdResult selectPrimarySkin(
+        SkinIdResult selectManifestPrimarySkin(
             const formats::m2::M2Container& container,
             const formats::m2::M2Header& header,
             const resource_management::WowExportManifest& manifest)
         {
-            if (header.skinProfileCount == 0)
-            {
-                return SkinIdResult::failure({
-                    core::ErrorCode::InvalidData,
-                    "M2 contains no regular skin profiles.",
-                    std::nullopt
-                    });
-            }
-
-            const auto skinIds =
-                container.skinFileIds();
-
-            if (skinIds.empty())
-            {
-                return SkinIdResult::failure({
-                    core::ErrorCode::UnsupportedFormat,
-                    "M2 contains no SFID references.",
-                    std::nullopt
-                    });
-            }
-
-            if (skinIds.size() <
-                header.skinProfileCount)
-            {
-                return SkinIdResult::failure({
-                    core::ErrorCode::InvalidData,
-                    "SFID count is smaller than the "
-                    "regular skin profile count.",
-                    std::nullopt
-                    });
-            }
-
-            const auto primaryId =
-                skinIds.front();
-
-            if (primaryId == 0)
-            {
-                return SkinIdResult::failure({
-                    core::ErrorCode::InvalidData,
-                    "Primary SKIN FileDataID is zero.",
-                    std::nullopt
-                    });
-            }
-
+            auto selected = selectPrimarySkin(container, header);
+            if (!selected) return selected;
+            const auto primaryId = selected.value();
             if (!containsResource(
                 manifest.skins,
                 primaryId))
@@ -113,23 +71,10 @@ namespace wow::loaders
             const formats::m2::M2Container& container,
             const resource_management::WowExportManifest& manifest)
         {
-            const auto textureIds =
-                container.textureFileIds();
-
-            for (std::size_t i = 0;
-                i < textureIds.size();
-                ++i)
+            for (const auto& dependency : discoverTextureDependencies(container))
             {
-                const auto fileDataId =
-                    textureIds[i];
-
-                // Zero is not a physical resource identity.
-                // Preserve unresolved native texture slots.
-
-                if (fileDataId == 0)
-                {
-                    continue;
-                }
+                const auto i = dependency.slot;
+                const auto fileDataId = dependency.fileDataId;
 
                 if (!containsResource(
                     manifest.textures,
@@ -217,7 +162,7 @@ namespace wow::loaders
                 core::rebaseError(std::move(header).error(), container.value().modelOffset()), "Model loading [M2 header parsing]"));
         }
 
-        auto primarySkin = selectPrimarySkin(
+        auto primarySkin = selectManifestPrimarySkin(
             container.value(), header.value(), manifest.value());
 
         if (!primarySkin)

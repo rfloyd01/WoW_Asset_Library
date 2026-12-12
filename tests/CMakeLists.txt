@@ -32,13 +32,13 @@ add_executable(wow_asset_tests
     assembly/M2SectionAssemblerTests.cpp
     assembly/M2MaterialResolverTests.cpp
     assembly/M2TextureResolverTests.cpp
-    assembly/M2ShaderResolverTests.cpp
-    assembly/M2ShaderNamesTests.cpp
-    assembly/M2VertexCoordinateLayoutTests.cpp
-    assembly/M2VertexCoordinateResolverTests.cpp
-    assembly/M2ShaderDependenciesTests.cpp
-    assembly/M2PixelShaderTraitsTests.cpp
-    assembly/M2PixelShaderTraitsResolverTests.cpp
+    rendering/m2/M2ShaderResolverTests.cpp
+    rendering/m2/M2ShaderNamesTests.cpp
+    rendering/m2/M2VertexCoordinateLayoutTests.cpp
+    rendering/m2/M2VertexCoordinateResolverTests.cpp
+    rendering/m2/M2ShaderDependenciesTests.cpp
+    rendering/m2/M2PixelShaderTraitsTests.cpp
+    rendering/m2/M2PixelShaderTraitsResolverTests.cpp
     assembly/M2TextureBindingResolverTests.cpp
     assembly/M2RenderBatchResolverTests.cpp
     assembly/M2ModelAssemblerTests.cpp

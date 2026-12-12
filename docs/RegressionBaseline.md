@@ -495,3 +495,8 @@ Final W3 Release benchmark: five independent warm-cache runs, three warmups and 
 | SwampSorrowCanopyTree02 | load_and_export | 37.68403 | 0.82230090 |
 
 Accepted as next baseline. Compared with W3.9, end-to-end rock +0.77%, tree -1.27%; no blocking performance regression identified.
+
+
+## W4.1 — Establish rendering module
+
+Implementation candidate; acceptance conditional on local validation. Move the native M2 shader selection, names, pixel traits/dependencies and vertex coordinate interpretation families into `wow::rendering::m2`, mirrored under include, src and tests. Migrate consumers and CMake registrations; retain the single wow::assets target. No shader table values, native flags, common contracts, preview policy, resolution predicates or snapshot schema intentionally change. Material, texture and render-batch resolvers remain in assembly temporarily for W4.5–8; F-038 remains open. Existing exporter/inspector native diagnostic dependencies are transitional. Expected 1,867 tests per configuration (1,865 unit plus two integration); no new runtime cases, existing mapping tests relocated. Full MSVC builds, four-model validation and benchmark acceptance pending. Compare against accepted final W3 baseline; do not regenerate snapshots. No milestone tag.

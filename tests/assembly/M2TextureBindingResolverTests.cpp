@@ -7,9 +7,9 @@
 
 #include "wow/assembly/M2TextureBindingResolver.h"
 #include "wow/assembly/M2TextureResolver.h"
-#include "wow/assembly/M2ShaderResolver.h"
-#include "wow/assembly/M2VertexCoordinateResolver.h"
-#include "wow/assembly/M2PixelShaderTraitsResolver.h"
+#include "wow/rendering/m2/M2ShaderResolver.h"
+#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
+#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/assets/MaterialState.h"
@@ -22,8 +22,8 @@ namespace wow::assembly
         using Source = assets::TextureCoordinateSource;
         using Slot = assets::TextureTransformSlot;
 
-        using VS = M2VertexShader;
-        using PS = M2PixelShader;
+        using VS = wow::rendering::m2::M2VertexShader;
+        using PS = wow::rendering::m2::M2PixelShader;
 
         ResolvedM2Texture makeTexture(
             std::uint32_t fileDataId,
@@ -70,16 +70,16 @@ namespace wow::assembly
                 Blend blendMode = Blend::Opaque)
         {
             const auto selection =
-                M2ShaderResolver::resolve(
+                wow::rendering::m2::M2ShaderResolver::resolve(
                     unit.textureCount,
                     unit.shaderId);
 
             const auto layout =
-                M2VertexCoordinateResolver::resolve(
+                wow::rendering::m2::M2VertexCoordinateResolver::resolve(
                     selection.vertexShader);
 
             const auto traits =
-                M2PixelShaderTraitsResolver::resolve(
+                wow::rendering::m2::M2PixelShaderTraitsResolver::resolve(
                     selection.pixelShader);
 
             return M2TextureBindingResolver::resolve(

@@ -22,12 +22,12 @@
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Header.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
-#include "wow/assembly/M2ShaderResolver.h"
-#include "wow/assembly/M2ShaderNames.h"
-#include "wow/assembly/M2VertexCoordinateResolver.h"
+#include "wow/rendering/m2/M2ShaderResolver.h"
+#include "wow/rendering/m2/M2ShaderNames.h"
+#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
 #include "wow/assets/TextureCoordinateBinding.h"
-#include "wow/assembly/M2PixelShaderTraitsResolver.h"
-#include "wow/assembly/M2ShaderDependencies.h"
+#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
+#include "wow/rendering/m2/M2ShaderDependencies.h"
 
 namespace wow::tools
 {
@@ -876,7 +876,7 @@ namespace wow::tools
         }
 
         void printVertexCoordinateLayout(
-            const assembly::M2VertexCoordinateLayout& layout)
+            const wow::rendering::m2::M2VertexCoordinateLayout& layout)
         {
             std::cout << "\n  Vertex coordinate layout:\n";
 
@@ -926,7 +926,7 @@ namespace wow::tools
 
         void printShaderDependencies(
             std::string_view name,
-            const assembly::M2ShaderDependencies& dependencies)
+            const wow::rendering::m2::M2ShaderDependencies& dependencies)
         {
             std::cout << "    " << name << ":\n";
 
@@ -937,7 +937,7 @@ namespace wow::tools
             }
 
             for (std::size_t i = 0;
-                i < assembly::M2PixelTextureSlotCount;
+                i < wow::rendering::m2::M2PixelTextureSlotCount;
                 ++i)
             {
                 if (!dependencies.usesTexture(i))
@@ -971,7 +971,7 @@ namespace wow::tools
             }
 
             for (std::size_t i = 0;
-                i < assembly::M2TextureWeightSlotCount;
+                i < wow::rendering::m2::M2TextureWeightSlotCount;
                 ++i)
             {
                 if (dependencies.usesTextureWeight(i))
@@ -984,8 +984,8 @@ namespace wow::tools
         }
 
         void printPixelShaderTraits(
-            const assembly::M2PixelShaderTraits& traits,
-            const assembly::M2VertexCoordinateLayout& layout,
+            const wow::rendering::m2::M2PixelShaderTraits& traits,
+            const wow::rendering::m2::M2VertexCoordinateLayout& layout,
             std::size_t declaredTextureCount)
         {
             std::cout << "\n  Pixel shader traits:\n";
@@ -1143,12 +1143,12 @@ namespace wow::tools
                 const auto& textureUnit = textureUnits[i];
 
                 const auto selection =
-                    assembly::M2ShaderResolver::resolve(
+                    wow::rendering::m2::M2ShaderResolver::resolve(
                         textureUnit.textureCount,
                         textureUnit.shaderId);
 
                 const auto coordinateLayout =
-                    assembly::M2VertexCoordinateResolver::resolve(
+                    wow::rendering::m2::M2VertexCoordinateResolver::resolve(
                         selection.vertexShader);
 
                 std::cout << "\nBatch " << i << ":\n";
@@ -1189,7 +1189,7 @@ namespace wow::tools
                     std::cout
                         << "  Table index:        "
                         << (selection.nativeShaderId &
-                            assembly::M2ShaderTableIndexMask)
+                            wow::rendering::m2::M2ShaderTableIndexMask)
                         << '\n';
                 }
                 else
@@ -1202,7 +1202,7 @@ namespace wow::tools
 
                 std::cout
                     << "  Vertex shader:      "
-                    << assembly::vertexShaderName(
+                    << wow::rendering::m2::vertexShaderName(
                         selection.vertexShader)
                     << '\n';
 
@@ -1214,7 +1214,7 @@ namespace wow::tools
 
                 std::cout
                     << "  Pixel shader:       "
-                    << assembly::pixelShaderName(
+                    << wow::rendering::m2::pixelShaderName(
                         selection.pixelShader)
                     << '\n';
 
@@ -1266,7 +1266,7 @@ namespace wow::tools
                 }
 
                 const auto pixelTraits =
-                    assembly::M2PixelShaderTraitsResolver::resolve(
+                    wow::rendering::m2::M2PixelShaderTraitsResolver::resolve(
                         selection.pixelShader);
 
                 printPixelShaderTraits(
@@ -1308,7 +1308,7 @@ namespace wow::tools
                     bool hasUndeclaredDependency = false;
 
                     for (std::size_t slot = 0;
-                        slot < assembly::M2PixelTextureSlotCount;
+                        slot < wow::rendering::m2::M2PixelTextureSlotCount;
                         ++slot)
                     {
                         if (dependencies.usesTexture(slot) &&

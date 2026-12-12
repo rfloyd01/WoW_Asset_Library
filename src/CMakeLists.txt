@@ -7,9 +7,9 @@
     assembly/M2SectionAssembler.cpp
     assembly/M2MaterialResolver.cpp
     assembly/M2TextureResolver.cpp
-    assembly/M2ShaderResolver.cpp
-    assembly/M2VertexCoordinateResolver.cpp
-    assembly/M2PixelShaderTraitsResolver.cpp
+    rendering/m2/M2ShaderResolver.cpp
+    rendering/m2/M2VertexCoordinateResolver.cpp
+    rendering/m2/M2PixelShaderTraitsResolver.cpp
     assembly/M2TextureBindingResolver.cpp
     assembly/M2RenderBatchResolver.cpp
     assembly/M2ModelAssembler.cpp

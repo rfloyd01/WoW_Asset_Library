@@ -11,8 +11,8 @@
 
 #include "wow/core/Error.h"
 #include "wow/io/PathUtils.h"
-#include "wow/assembly/M2VertexShader.h"
-#include "wow/assembly/M2PixelShader.h"
+#include "wow/rendering/m2/M2VertexShader.h"
+#include "wow/rendering/m2/M2PixelShader.h"
 
 #include "wow/exporters/ObjMaterialMapper.h"
 #include "wow/exporters/ObjTextureExporter.h"
@@ -216,7 +216,7 @@ namespace wow::exporters
                 }
 
                 if (native.shaderSelection.vertexShader !=
-                    assembly::M2VertexShader::Diffuse_T1)
+                    wow::rendering::m2::M2VertexShader::Diffuse_T1)
                 {
                     return batchError(
                         i,
@@ -258,7 +258,7 @@ namespace wow::exporters
                 case assets::BlendMode::Opaque:
 
                     if (pixelShader !=
-                        assembly::M2PixelShader::Combiners_Opaque)
+                        wow::rendering::m2::M2PixelShader::Combiners_Opaque)
                     {
                         return batchError(
                             i,
@@ -270,7 +270,7 @@ namespace wow::exporters
                 case assets::BlendMode::Masked:
 
                     if (pixelShader !=
-                        assembly::M2PixelShader::Combiners_Mod)
+                        wow::rendering::m2::M2PixelShader::Combiners_Mod)
                     {
                         return batchError(
                             i,

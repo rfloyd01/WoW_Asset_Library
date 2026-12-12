@@ -290,11 +290,11 @@ namespace wow::loaders
 
         EXPECT_EQ(
             batches[0].shaderSelection.vertexShader,
-            assembly::M2VertexShader::Diffuse_T1);
+            wow::rendering::m2::M2VertexShader::Diffuse_T1);
 
         EXPECT_EQ(
             batches[0].shaderSelection.pixelShader,
-            assembly::M2PixelShader::Combiners_Mod);
+            wow::rendering::m2::M2PixelShader::Combiners_Mod);
     }
 
     TEST(M2ModelLoaderTests, ResolvesTextureBinding)

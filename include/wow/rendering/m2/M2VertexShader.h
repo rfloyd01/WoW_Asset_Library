@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     enum class M2VertexShader : std::uint8_t
     {

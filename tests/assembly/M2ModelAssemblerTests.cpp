@@ -581,19 +581,19 @@ namespace wow::assembly
 
         EXPECT_EQ(
             batches[0].shaderSelection.vertexShader,
-            M2VertexShader::Diffuse_T1);
+            wow::rendering::m2::M2VertexShader::Diffuse_T1);
 
         EXPECT_EQ(
             batches[0].shaderSelection.pixelShader,
-            M2PixelShader::Combiners_Opaque);
+            wow::rendering::m2::M2PixelShader::Combiners_Opaque);
 
         EXPECT_EQ(
             batches[1].shaderSelection.vertexShader,
-            M2VertexShader::Diffuse_T1);
+            wow::rendering::m2::M2VertexShader::Diffuse_T1);
 
         EXPECT_EQ(
             batches[1].shaderSelection.pixelShader,
-            M2PixelShader::Combiners_Mod);
+            wow::rendering::m2::M2PixelShader::Combiners_Mod);
     }
 
     TEST(M2ModelAssemblerTests, ResolvesVertexCoordinates)

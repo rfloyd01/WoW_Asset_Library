@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::size_t
         M2PixelTextureSlotCount = 4;

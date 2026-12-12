@@ -5,12 +5,12 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assembly/M2PixelShader.h"
-#include "wow/assembly/M2ShaderDependencies.h"
-#include "wow/assembly/M2VertexCoordinateLayout.h"
+#include "wow/rendering/m2/M2PixelShader.h"
+#include "wow/rendering/m2/M2ShaderDependencies.h"
+#include "wow/rendering/m2/M2VertexCoordinateLayout.h"
 #include "wow/assets/BlendMode.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::uint8_t
         M2UnknownCoordinateOutput = 0xFF;

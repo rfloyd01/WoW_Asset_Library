@@ -2,9 +2,9 @@
 
 #include <limits>
 
-#include "wow/assembly/M2ShaderDependencies.h"
+#include "wow/rendering/m2/M2ShaderDependencies.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     TEST(M2ShaderDependenciesTests, DefaultIsEmpty)
     {

@@ -5,9 +5,9 @@
 #include <cstdint>
 
 #include "wow/assets/TextureCoordinateBinding.h"
-#include "wow/assembly/M2VertexShader.h"
+#include "wow/rendering/m2/M2VertexShader.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::size_t
         M2VertexCoordinateOutputCount = 3;

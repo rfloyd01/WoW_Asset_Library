@@ -2,10 +2,10 @@
 
 #include <string_view>
 
-#include "wow/assembly/M2VertexShader.h"
-#include "wow/assembly/M2PixelShader.h"
+#include "wow/rendering/m2/M2VertexShader.h"
+#include "wow/rendering/m2/M2PixelShader.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     [[nodiscard]]
     constexpr std::string_view vertexShaderName(

@@ -20,7 +20,7 @@
 #include "wow/math/BoundingBox.h"
 
 #include "wow/assembly/ResolvedM2Model.h"
-#include "wow/assembly/M2ShaderNames.h"
+#include "wow/rendering/m2/M2ShaderNames.h"
 
 #include "wow/loaders/M2ModelLoader.h"
 
@@ -745,12 +745,12 @@ namespace wow::tools
                     << '\n'
 
                     << "  Vertex shader: "
-                    << assembly::vertexShaderName(
+                    << wow::rendering::m2::vertexShaderName(
                         shader.vertexShader)
                     << '\n'
 
                     << "  Pixel shader: "
-                    << assembly::pixelShaderName(
+                    << wow::rendering::m2::pixelShaderName(
                         shader.pixelShader)
                     << '\n'
 

@@ -1,10 +1,10 @@
-#include "wow/assembly/M2PixelShaderTraitsResolver.h"
+#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

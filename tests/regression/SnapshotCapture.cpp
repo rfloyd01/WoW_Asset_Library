@@ -1,7 +1,7 @@
 #include "wow/assets/PreviewPolicy.h"
 #include "SnapshotCapture.h"
 #include "Checksum.h"
-#include "wow/assembly/M2ShaderNames.h"
+#include "wow/rendering/m2/M2ShaderNames.h"
 #include "wow/loaders/WoWExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
 #include "wow/formats/blp/BlpParser.h"
@@ -98,7 +98,7 @@ TextureCoordinateSnapshot coordinates(const assets::TextureCoordinateBinding& c)
 TextureChannelUsageSnapshot usage(const assets::TextureChannelUsage& u) {
     return {u.rgb, u.alpha};
 }
-ShaderDependenciesSnapshot dependencies(const assembly::M2ShaderDependencies& d) {
+ShaderDependenciesSnapshot dependencies(const wow::rendering::m2::M2ShaderDependencies& d) {
     return {d.textureRgbMask, d.textureAlphaMask, d.textureWeightMask};
 }
 }
@@ -129,8 +129,8 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     s.material={name(m.state.blendMode),m.state.twoSided,m.state.unlit,m.state.depthTest,m.state.depthWrite};
     auto& sh=s.shader;
     sh.nativeShaderId=r.shaderSelection.nativeShaderId; sh.textureCount=r.shaderSelection.textureCount;
-    sh.vertexShader=assembly::vertexShaderName(r.shaderSelection.vertexShader);
-    sh.pixelShader=assembly::pixelShaderName(r.shaderSelection.pixelShader);
+    sh.vertexShader=wow::rendering::m2::vertexShaderName(r.shaderSelection.vertexShader);
+    sh.pixelShader=wow::rendering::m2::pixelShaderName(r.shaderSelection.pixelShader);
     sh.edgeFade=r.coordinateLayout.edgeFade;
     for(std::size_t i=0;i<sh.vertexCoordinates.size();++i) sh.vertexCoordinates[i]=coordinates(r.coordinateLayout.coordinates[i]);
     sh.pixelCoordinateOutputs=r.pixelTraits.coordinateOutputs;

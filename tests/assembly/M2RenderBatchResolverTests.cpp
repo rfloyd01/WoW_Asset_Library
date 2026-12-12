@@ -235,11 +235,11 @@ namespace wow::assembly
 
         EXPECT_EQ(
             result.value().shaderSelection.vertexShader,
-            M2VertexShader::Diffuse_T1);
+            wow::rendering::m2::M2VertexShader::Diffuse_T1);
 
         EXPECT_EQ(
             result.value().shaderSelection.pixelShader,
-            M2PixelShader::Combiners_Mod);
+            wow::rendering::m2::M2PixelShader::Combiners_Mod);
     }
 
     TEST(M2RenderBatchResolverTests, ResolvesCoordinateLayout)

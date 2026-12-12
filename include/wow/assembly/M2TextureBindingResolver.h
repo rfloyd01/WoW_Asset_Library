@@ -7,8 +7,8 @@
 #include "wow/assets/MaterialState.h"
 
 #include "wow/assembly/M2TextureBindingResolution.h"
-#include "wow/assembly/M2VertexCoordinateLayout.h"
-#include "wow/assembly/M2PixelShaderTraits.h"
+#include "wow/rendering/m2/M2VertexCoordinateLayout.h"
+#include "wow/rendering/m2/M2PixelShaderTraits.h"
 
 namespace wow::assembly
 {
@@ -21,7 +21,7 @@ namespace wow::assembly
             std::span<const std::uint16_t> textureLookup,
             std::span<const ResolvedM2Texture> textures,
             const assets::MaterialState& material,
-            const M2VertexCoordinateLayout& coordinateLayout,
-            const M2PixelShaderTraits& pixelTraits);
+            const wow::rendering::m2::M2VertexCoordinateLayout& coordinateLayout,
+            const wow::rendering::m2::M2PixelShaderTraits& pixelTraits);
     };
 }

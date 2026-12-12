@@ -5,9 +5,9 @@
 
 #include "wow/assets/RenderBatchDraft.h"
 #include "wow/assembly/M2MaterialResolver.h"
-#include "wow/assembly/M2ShaderSelection.h"
-#include "wow/assembly/M2VertexCoordinateLayout.h"
-#include "wow/assembly/M2PixelShaderTraits.h"
+#include "wow/rendering/m2/M2ShaderSelection.h"
+#include "wow/rendering/m2/M2VertexCoordinateLayout.h"
+#include "wow/rendering/m2/M2PixelShaderTraits.h"
 #include "wow/assembly/M2TextureBindingResolution.h"
 
 namespace wow::assembly
@@ -20,9 +20,9 @@ namespace wow::assembly
 
         ResolvedM2Material resolvedMaterial{};
 
-        M2ShaderSelection shaderSelection{};
-        M2VertexCoordinateLayout coordinateLayout{};
-        M2PixelShaderTraits pixelTraits{};
+        wow::rendering::m2::M2ShaderSelection shaderSelection{};
+        wow::rendering::m2::M2VertexCoordinateLayout coordinateLayout{};
+        wow::rendering::m2::M2PixelShaderTraits pixelTraits{};
 
         M2TextureBindingResolution textureResolution{};
 

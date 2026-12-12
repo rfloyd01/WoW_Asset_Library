@@ -551,7 +551,7 @@ namespace wow::exporters
             model.value().resolvedRenderBatches[0];
 
         batch.shaderSelection.vertexShader =
-            static_cast<assembly::M2VertexShader>(1);
+            static_cast<wow::rendering::m2::M2VertexShader>(1);
 
         const auto result =
             exportModel(model.value());
@@ -574,7 +574,7 @@ namespace wow::exporters
             model.value().resolvedRenderBatches[0];
 
         batch.shaderSelection.pixelShader =
-            assembly::M2PixelShader::Combiners_Opaque;
+            wow::rendering::m2::M2PixelShader::Combiners_Opaque;
 
         const auto result =
             exportModel(model.value());
@@ -704,7 +704,7 @@ namespace wow::exporters
         model.value()
             .resolvedRenderBatches[0]
             .coordinateLayout.vertexShader =
-            static_cast<assembly::M2VertexShader>(1);
+            static_cast<wow::rendering::m2::M2VertexShader>(1);
 
         const auto result =
             exportModel(model.value());

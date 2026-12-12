@@ -16,7 +16,7 @@ namespace wow::assembly
         using Result = core::Result<Resolution>;
 
         constexpr assets::TextureChannelUsage resolveUsage(
-            const M2ShaderDependencies& dependencies,
+            const wow::rendering::m2::M2ShaderDependencies& dependencies,
             std::size_t slot) noexcept
         {
             return
@@ -29,7 +29,7 @@ namespace wow::assembly
         constexpr std::uint8_t declaredTextureMask(
             std::size_t textureCount) noexcept
         {
-            if (textureCount >= M2PixelTextureSlotCount)
+            if (textureCount >= wow::rendering::m2::M2PixelTextureSlotCount)
             {
                 return 0x0F;
             }
@@ -39,7 +39,7 @@ namespace wow::assembly
         }
 
         constexpr std::uint8_t undeclaredTextureMask(
-            const M2ShaderDependencies& dependencies,
+            const wow::rendering::m2::M2ShaderDependencies& dependencies,
             std::size_t textureCount) noexcept
         {
             return static_cast<std::uint8_t>(
@@ -49,8 +49,8 @@ namespace wow::assembly
 
         assets::TextureCoordinateBinding resolveCoordinates(
             std::size_t slot,
-            const M2VertexCoordinateLayout& layout,
-            const M2PixelShaderTraits& traits) noexcept
+            const wow::rendering::m2::M2VertexCoordinateLayout& layout,
+            const wow::rendering::m2::M2PixelShaderTraits& traits) noexcept
         {
             if (!layout.isRecognized() ||
                 !traits.isRecognized() ||
@@ -77,8 +77,8 @@ namespace wow::assembly
             std::span<const std::uint16_t> textureLookup,
             std::span<const ResolvedM2Texture> textures,
             const assets::MaterialState& material,
-            const M2VertexCoordinateLayout& coordinateLayout,
-            const M2PixelShaderTraits& pixelTraits)
+            const wow::rendering::m2::M2VertexCoordinateLayout& coordinateLayout,
+            const wow::rendering::m2::M2PixelShaderTraits& pixelTraits)
     {
         const std::size_t textureCount =
             textureUnit.textureCount;
@@ -88,7 +88,7 @@ namespace wow::assembly
 
         // Our current shader representation supports
         // a maximum of four texture sampling slots.
-        if (textureCount > M2PixelTextureSlotCount)
+        if (textureCount > wow::rendering::m2::M2PixelTextureSlotCount)
         {
             return Result::failure(
                 {

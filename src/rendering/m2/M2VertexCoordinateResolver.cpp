@@ -1,9 +1,9 @@
-#include "wow/assembly/M2VertexCoordinateResolver.h"
+#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
 
 #include <array>
 #include <cstddef>
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "wow/assembly/M2PixelShaderTraits.h"
+#include "wow/rendering/m2/M2PixelShaderTraits.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

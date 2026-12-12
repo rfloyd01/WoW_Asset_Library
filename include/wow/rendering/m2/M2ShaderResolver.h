@@ -3,9 +3,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assembly/M2ShaderSelection.h"
+#include "wow/rendering/m2/M2ShaderSelection.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     inline constexpr std::size_t M2ShaderTableSize = 36;
 

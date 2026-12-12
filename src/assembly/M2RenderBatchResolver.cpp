@@ -6,9 +6,9 @@
 
 #include "wow/core/Error.h"
 
-#include "wow/assembly/M2ShaderResolver.h"
-#include "wow/assembly/M2VertexCoordinateResolver.h"
-#include "wow/assembly/M2PixelShaderTraitsResolver.h"
+#include "wow/rendering/m2/M2ShaderResolver.h"
+#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
+#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
 #include "wow/assembly/M2TextureBindingResolver.h"
 
 namespace wow::assembly
@@ -69,18 +69,18 @@ namespace wow::assembly
 
         // Resolve batch-specific shader selection.
         resolved.shaderSelection =
-            M2ShaderResolver::resolve(
+            wow::rendering::m2::M2ShaderResolver::resolve(
                 textureUnit.textureCount,
                 textureUnit.shaderId);
 
         // Resolve vertex coordinate generation.
         resolved.coordinateLayout =
-            M2VertexCoordinateResolver::resolve(
+            wow::rendering::m2::M2VertexCoordinateResolver::resolve(
                 resolved.shaderSelection.vertexShader);
 
         // Resolve pixel shader dependencies.
         resolved.pixelTraits =
-            M2PixelShaderTraitsResolver::resolve(
+            wow::rendering::m2::M2PixelShaderTraitsResolver::resolve(
                 resolved.shaderSelection.pixelShader);
 
         // Resolve effective texture bindings.
@@ -116,7 +116,7 @@ namespace wow::assembly
         shader.coordinateOutputs = traits.coordinateOutputs;
         shader.edgeFade = layout.edgeFade;
         shader.canDiscard = traits.canDiscard;
-        const auto convert = [](const M2ShaderDependencies& d) {
+        const auto convert = [](const wow::rendering::m2::M2ShaderDependencies& d) {
             return assets::ShaderDependencies{d.textureRgbMask, d.textureAlphaMask, d.textureWeightMask};
         };
         shader.diffuse = convert(traits.diffuse);

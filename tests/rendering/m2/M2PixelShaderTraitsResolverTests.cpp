@@ -4,11 +4,11 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "wow/assembly/M2PixelShaderTraitsResolver.h"
-#include "wow/assembly/M2ShaderResolver.h"
-#include "wow/assembly/M2VertexCoordinateResolver.h"
+#include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
+#include "wow/rendering/m2/M2ShaderResolver.h"
+#include "wow/rendering/m2/M2VertexCoordinateResolver.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

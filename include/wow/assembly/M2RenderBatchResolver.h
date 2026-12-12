@@ -17,7 +17,7 @@ namespace wow::assembly
     {
     public:
         [[nodiscard]]
-        static core::Result<ResolvedM2RenderBatch> resolve(
+        static core::Result<M2RenderBatchDraft> resolve(
             std::size_t nativeBatchIndex,
             const formats::m2::skin::SkinTextureUnit& textureUnit,
             std::span<const assets::MeshSection> sections,
@@ -27,7 +27,7 @@ namespace wow::assembly
 
         [[nodiscard]]
         static core::Result<
-            std::vector<ResolvedM2RenderBatch>> resolveAll(
+            std::vector<M2RenderBatchDraft>> resolveAll(
                 std::span<const formats::m2::skin::SkinTextureUnit>
                 textureUnits,
                 std::span<const assets::MeshSection> sections,

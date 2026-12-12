@@ -188,8 +188,8 @@ namespace wow::exporters
                         core::ErrorCode::InvalidData);
                 }
 
-                if (native.batch.sectionIndex != batches[i].sectionIndex ||
-                    native.batch.material != resolved.model.materials()[batches[i].materialIndex])
+                const auto& material = resolved.model.materials()[batches[i].materialIndex];
+                if (native.nativeTextureUnit().skinSectionIndex != batches[i].sectionIndex)
                 {
                     return batchError(
                         i,
@@ -198,7 +198,7 @@ namespace wow::exporters
                         core::ErrorCode::InvalidData);
                 }
 
-                if (native.resolvedMaterial.state != native.batch.material.state)
+                if (native.resolvedMaterial.state != material.state)
                 {
                     return batchError(
                         i,
@@ -250,7 +250,7 @@ namespace wow::exporters
                         "are not supported.");
                 }
 
-                const auto blendMode = native.batch.material.state.blendMode;
+                const auto blendMode = material.state.blendMode;
                 const auto pixelShader = native.shaderSelection.pixelShader;
 
                 switch (blendMode)

@@ -121,11 +121,10 @@ GeometrySnapshot SnapshotCapture::geometry(const assets::ModelAsset& model) {
     for(const auto& section:model.sections()) s.sections.push_back({section.firstIndex,section.indexCount});
     return s;
 }
-RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2RenderBatch& r) {
+RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2RenderBatch& r, const assets::RenderBatch& commonBatch, const assets::Material& m) {
     RenderBatchSnapshot s;
-    s.nativeBatchIndex=r.nativeBatchIndex; s.sectionIndex=r.batch.sectionIndex;
+    s.nativeBatchIndex=r.nativeBatchIndex; s.sectionIndex=commonBatch.sectionIndex;
     s.priority=r.priority(); s.materialLayer=r.materialLayer();
-    const auto& m=r.batch.material;
     s.material={name(m.state.blendMode),m.state.twoSided,m.state.unlit,m.state.depthTest,m.state.depthWrite};
     auto& sh=s.shader;
     sh.nativeShaderId=r.shaderSelection.nativeShaderId; sh.textureCount=r.shaderSelection.textureCount;
@@ -141,13 +140,13 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     s.fullyResolved=r.isFullyResolved();
     s.undeclaredCalculationTextureMask=r.textureResolution.undeclaredCalculationTextureMask;
     s.undeclaredPreviewTextureMask=r.textureResolution.undeclaredPreviewTextureMask;
-    for(const auto& b:r.batch.material.textureBindings) {
+    for(const auto& b:m.textureBindings) {
         TextureBindingSnapshot t;
         t.slot=b.slot; t.fileDataId=b.reference.fileDataId; t.filename=b.reference.filename;
         t.addressU=name(b.sampler.addressU); t.addressV=name(b.sampler.addressV);
         t.coordinates=coordinates(b.coordinates); t.diffuseUsage=usage(b.diffuseUsage);
         t.discardAlphaUsage=usage(b.discardAlphaUsage); t.specularUsage=usage(b.specularUsage);
-        t.effectivePreviewUsage=usage(assets::PreviewPolicy::effectiveUsage(r.batch.material, b)); s.textureBindings.push_back(std::move(t));
+        t.effectivePreviewUsage=usage(assets::PreviewPolicy::effectiveUsage(m, b)); s.textureBindings.push_back(std::move(t));
     }
     return s;
 }
@@ -185,9 +184,11 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     std::map<std::pair<std::optional<std::uint32_t>,std::string>,fs::path> textures;
     for(std::size_t i=0;i<r.resolvedRenderBatches.size();++i) {
         const auto& b=r.resolvedRenderBatches[i];
-        if(b.batch.sectionIndex != r.model.renderBatches()[i].sectionIndex || b.batch.material != r.model.materials()[r.model.renderBatches()[i].materialIndex]) throw std::runtime_error("Resolved/effective render batch mismatch");
-        s.renderBatches.push_back(renderBatch(b));
-        for(const auto& binding:b.batch.material.textureBindings) {
+        const auto& commonBatch=r.model.renderBatches()[i];
+        const auto& material=r.model.materials()[commonBatch.materialIndex];
+        if(b.nativeBatchIndex != i || b.nativeTextureUnit().skinSectionIndex != commonBatch.sectionIndex) throw std::runtime_error("Resolved/effective render batch mismatch");
+        s.renderBatches.push_back(renderBatch(b, commonBatch, material));
+        for(const auto& binding:material.textureBindings) {
             const auto& ref=binding.reference;
             fs::path path;
             if(ref.hasFileDataId()) path=require(loaded.resourceIndex.resolve(*ref.fileDataId),"Texture resolution");

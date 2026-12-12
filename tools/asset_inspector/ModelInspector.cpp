@@ -680,7 +680,8 @@ namespace wow::tools
                 resolved.resolvedRenderBatches)
             {
                 const auto& batch =
-                    resolvedBatch.batch;
+                    resolved.model.renderBatches()[resolvedBatch.nativeBatchIndex];
+                const auto& material = resolved.model.materials()[batch.materialIndex];
 
                 const auto& native =
                     resolvedBatch.nativeTextureUnit();
@@ -774,7 +775,7 @@ namespace wow::tools
                         .calculatesSpecular())
                     << '\n';
 
-                printMaterialState(batch.material.state);
+                printMaterialState(material.state);
 
                 std::cout
                     << "  Native texture count: "
@@ -793,19 +794,19 @@ namespace wow::tools
                     << native.textureTransformComboIndex << '\n'
 
                     << "  Texture bindings: "
-                    << batch.textureBindingCount() << '\n';
+                    << material.textureBindingCount() << '\n';
 
                 if (!shader.isRecognized() ||
-                    !batch.material.state.hasKnownBlendMode())
+                    !material.state.hasKnownBlendMode())
                 {
                     std::cout
                         << "  Warning: Texture usage "
                         << "interpretation may be incomplete.\n";
                 }
 
-                for (const auto& binding : batch.material.textureBindings)
+                for (const auto& binding : material.textureBindings)
                 {
-                    printTextureBinding(binding, batch.material);
+                    printTextureBinding(binding, material);
                 }
 
                 std::cout

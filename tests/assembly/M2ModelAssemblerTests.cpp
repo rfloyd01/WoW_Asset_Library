@@ -33,6 +33,9 @@
 
 namespace wow::assembly
 {
+    template<class T> concept HasCommonDraft = requires(T t) { t.batch; };
+    static_assert(!HasCommonDraft<ResolvedM2RenderBatch>);
+    static_assert(HasCommonDraft<M2RenderBatchDraft>);
     namespace
     {
         void appendUInt16(
@@ -691,9 +694,9 @@ namespace wow::assembly
         {
             EXPECT_EQ(
                 batches[i].sectionIndex,
-                resolved.resolvedRenderBatches[i].batch.sectionIndex);
-            EXPECT_EQ(resolved.model.materials()[batches[i].materialIndex],
-                resolved.resolvedRenderBatches[i].batch.material);
+                resolved.resolvedRenderBatches[i].nativeTextureUnit().skinSectionIndex);
+            EXPECT_EQ(resolved.model.materials()[batches[i].materialIndex].state,
+                resolved.resolvedRenderBatches[i].resolvedMaterial.state);
         }
     }
 
@@ -1323,8 +1326,8 @@ namespace wow::assembly
 
         ASSERT_EQ(batches.size(), 2u);
 
-        EXPECT_EQ(batches[0].batch.sectionIndex, 1u);
-        EXPECT_EQ(batches[1].batch.sectionIndex, 0u);
+        EXPECT_EQ(batches[0].nativeTextureUnit().skinSectionIndex, 1u);
+        EXPECT_EQ(batches[1].nativeTextureUnit().skinSectionIndex, 0u);
 
         EXPECT_EQ(batches[0].nativeBatchIndex, 0u);
         EXPECT_EQ(batches[1].nativeBatchIndex, 1u);

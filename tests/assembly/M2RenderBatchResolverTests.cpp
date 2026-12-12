@@ -94,7 +94,7 @@ namespace wow::assembly
                 makeTexture(200)
             };
 
-            core::Result<ResolvedM2RenderBatch> resolve(
+            core::Result<M2RenderBatchDraft> resolve(
                 const formats::m2::skin::SkinTextureUnit& unit,
                 std::size_t batchIndex = 0) const
             {
@@ -107,7 +107,7 @@ namespace wow::assembly
                     textures);
             }
 
-            core::Result<std::vector<ResolvedM2RenderBatch>>
+            core::Result<std::vector<M2RenderBatchDraft>>
                 resolveAll(
                     std::span<
                     const formats::m2::skin::SkinTextureUnit>

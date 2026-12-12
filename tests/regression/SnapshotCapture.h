@@ -8,7 +8,7 @@ namespace wow::regression {
 class SnapshotCapture {
 public:
     static GeometrySnapshot geometry(const assets::ModelAsset& model);
-    static RenderBatchSnapshot renderBatch(const assembly::ResolvedM2RenderBatch& batch);
+    static RenderBatchSnapshot renderBatch(const assembly::ResolvedM2RenderBatch& batch, const assets::RenderBatch& commonBatch, const assets::Material& material);
     static NativeResourceSnapshot resource(const std::filesystem::path& root,
         const std::filesystem::path& file, std::string type,
         std::optional<std::uint32_t> id = std::nullopt);

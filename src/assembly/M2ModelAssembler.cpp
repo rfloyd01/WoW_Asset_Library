@@ -168,7 +168,7 @@ namespace wow::assembly
         representatives.reserve(resolvedBatches.size());
         for (std::size_t i = 0; i < resolvedBatches.size(); ++i)
         {
-            const auto& current = resolvedBatches[i];
+            auto& current = resolvedBatches[i];
             auto index = commonMaterials.size();
             if (current.hasResolvedRenderingMetadata() && current.batch.material.shader.provenance)
             {
@@ -194,7 +194,7 @@ namespace wow::assembly
             }
             if (index == commonMaterials.size())
             {
-                commonMaterials.push_back(current.batch.material);
+                commonMaterials.push_back(std::move(current.batch.material));
                 representatives.push_back(i);
             }
             batches.push_back({current.batch.sectionIndex, index});
@@ -207,6 +207,11 @@ namespace wow::assembly
         {
             return Result::failure(withContext(std::move(modelResult).error(), "Model asset creation"));
         }
+
+        std::vector<ResolvedM2RenderBatch> diagnostics;
+        diagnostics.reserve(resolvedBatches.size());
+        for (auto& draft : resolvedBatches)
+            diagnostics.push_back(std::move(static_cast<ResolvedM2RenderBatch&>(draft)));
 
         // 9. Construct independently owned output.
         return Result::success(
@@ -232,7 +237,7 @@ namespace wow::assembly
                     input.textureFileIds.begin(),
                     input.textureFileIds.end()),
 
-                std::move(resolvedBatches)
+                std::move(diagnostics)
             });
     }
 }

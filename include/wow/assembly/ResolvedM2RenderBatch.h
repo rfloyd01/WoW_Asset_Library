@@ -14,8 +14,6 @@ namespace wow::assembly
 {
     struct ResolvedM2RenderBatch
     {
-        assets::RenderBatchDraft batch{};
-
         std::size_t nativeBatchIndex = 0;
 
         wow::rendering::m2::ResolvedM2Material resolvedMaterial{};
@@ -64,5 +62,11 @@ namespace wow::assembly
         // Compatibility predicate for existing diagnostics and regression consumers.
         [[nodiscard]] bool isFullyResolved() const noexcept
         { return hasResolvedRenderingMetadata(); }
+    };
+
+    // Temporary reconstruction output; never retained by ResolvedM2Model.
+    struct M2RenderBatchDraft : ResolvedM2RenderBatch
+    {
+        assets::RenderBatchDraft batch{};
     };
 }

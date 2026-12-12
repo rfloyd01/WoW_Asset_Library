@@ -660,7 +660,7 @@ namespace wow::exporters
 
         model.value()
             .resolvedRenderBatches[0]
-            .batch.sectionIndex = 99;
+            .textureResolution.nativeTextureUnit.skinSectionIndex = 99;
 
         const auto result =
             exportModel(model.value());

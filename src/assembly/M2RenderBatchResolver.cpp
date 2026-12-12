@@ -9,7 +9,7 @@
 
 namespace wow::assembly
 {
-    core::Result<ResolvedM2RenderBatch>
+    core::Result<M2RenderBatchDraft>
         M2RenderBatchResolver::resolve(
             std::size_t nativeBatchIndex,
             const formats::m2::skin::SkinTextureUnit& textureUnit,
@@ -18,7 +18,7 @@ namespace wow::assembly
             std::span<const std::uint16_t> textureLookup,
             std::span<const wow::rendering::m2::ResolvedM2Texture> textures)
     {
-        using Result = core::Result<ResolvedM2RenderBatch>;
+        using Result = core::Result<M2RenderBatchDraft>;
 
         const std::size_t sectionIndex = textureUnit.skinSectionIndex;
         const std::size_t materialIndex = textureUnit.materialIndex;
@@ -55,7 +55,7 @@ namespace wow::assembly
                 });
         }
 
-        ResolvedM2RenderBatch resolved;
+        M2RenderBatchDraft resolved;
 
         resolved.nativeBatchIndex =
             nativeBatchIndex;
@@ -78,7 +78,7 @@ namespace wow::assembly
         return Result::success(std::move(resolved));
     }
 
-    core::Result<std::vector<ResolvedM2RenderBatch>>
+    core::Result<std::vector<M2RenderBatchDraft>>
         M2RenderBatchResolver::resolveAll(
             std::span<const formats::m2::skin::SkinTextureUnit>
             textureUnits,
@@ -89,9 +89,9 @@ namespace wow::assembly
     {
         using Result =
             core::Result<
-            std::vector<ResolvedM2RenderBatch>>;
+            std::vector<M2RenderBatchDraft>>;
 
-        std::vector<ResolvedM2RenderBatch> batches;
+        std::vector<M2RenderBatchDraft> batches;
 
         batches.reserve(textureUnits.size());
 

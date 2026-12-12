@@ -23,15 +23,17 @@ TEST(SnapshotCaptureTests, GeometryCapturesOrderedAttributes) {
 }
 TEST(SnapshotCaptureTests, BatchCapturesEffectiveMaterialAndBinding) {
     assembly::ResolvedM2RenderBatch b;
-    b.nativeBatchIndex=7; b.batch.sectionIndex=2;
-    b.batch.material.state.blendMode=assets::BlendMode::Masked;
-    b.batch.material.state.twoSided=true; b.batch.material.state.depthWrite=false;
+    assets::RenderBatch batch{};
+    assets::Material material{};
+    b.nativeBatchIndex=7; batch.sectionIndex=2;
+    material.state.blendMode=assets::BlendMode::Masked;
+    material.state.twoSided=true; material.state.depthWrite=false;
     assets::TextureBinding t; t.slot=1; t.reference.fileDataId=42;
     t.coordinates.source=assets::TextureCoordinateSource::UV1;
     t.sampler.addressU=assets::TextureAddressMode::Repeat;
-    t.diffuseUsage={true,false}; b.batch.material.textureBindings.push_back(t);
+    t.diffuseUsage={true,false}; material.textureBindings.push_back(t);
     b.pixelTraits.diffuse.textureRgbMask=2;
-    auto s=SnapshotCapture::renderBatch(b);
+    auto s=SnapshotCapture::renderBatch(b, batch, material);
     EXPECT_EQ(s.nativeBatchIndex,7u); EXPECT_EQ(s.sectionIndex,2u);
     EXPECT_EQ(s.material.blendMode,"Masked"); EXPECT_TRUE(s.material.twoSided);
     EXPECT_FALSE(s.material.depthWrite); EXPECT_EQ(s.shader.diffuse.textureRgbMask,2u);
@@ -43,6 +45,8 @@ TEST(SnapshotCaptureTests, BatchCapturesEffectiveMaterialAndBinding) {
 }
 TEST(SnapshotCaptureTests, UnknownEnumValueFailsExplicitly) {
     assembly::ResolvedM2RenderBatch b;
-    b.batch.material.state.blendMode=static_cast<assets::BlendMode>(255);
-    EXPECT_THROW(SnapshotCapture::renderBatch(b),std::runtime_error);
+    assets::RenderBatch batch{};
+    assets::Material material{};
+    material.state.blendMode=static_cast<assets::BlendMode>(255);
+    EXPECT_THROW(SnapshotCapture::renderBatch(b, batch, material),std::runtime_error);
 }

@@ -5,12 +5,12 @@
 #include <utility>
 
 #include "wow/core/Error.h"
-#include "wow/rendering/m2/M2CommonShaderResolver.h"
+#include "wow/rendering/m2/M2CommonMaterialResolver.h"
 
 #include "wow/rendering/m2/M2ShaderResolver.h"
 #include "wow/rendering/m2/M2VertexCoordinateResolver.h"
 #include "wow/rendering/m2/M2PixelShaderTraitsResolver.h"
-#include "wow/assembly/M2TextureBindingResolver.h"
+#include "wow/rendering/m2/M2TextureBindingResolver.h"
 
 namespace wow::assembly
 {
@@ -86,7 +86,7 @@ namespace wow::assembly
 
         // Resolve effective texture bindings.
         auto textureResult =
-            M2TextureBindingResolver::resolve(
+            wow::rendering::m2::M2TextureBindingResolver::resolve(
                 textureUnit,
                 textureLookup,
                 textures,
@@ -101,18 +101,10 @@ namespace wow::assembly
 
         resolved.textureResolution = std::move(textureResult).value();
 
-        resolved.batch.material.shader = wow::rendering::m2::M2CommonShaderResolver::resolve(
-            resolved.shaderSelection, resolved.coordinateLayout, resolved.pixelTraits);
-
-        // Construct engine-independent representation.
         resolved.batch.sectionIndex = textureUnit.skinSectionIndex;
-        resolved.batch.material.state = resolved.resolvedMaterial.state;
-        resolved.batch.material.textureBindings.reserve( resolved.textureResolution.bindingCount());
-
-        for (const auto& binding : resolved.textureResolution.bindings)
-        {
-            resolved.batch.material.textureBindings.push_back(binding.binding);
-        }
+        resolved.batch.material = wow::rendering::m2::M2CommonMaterialResolver::resolve(
+            resolved.resolvedMaterial.state, resolved.shaderSelection,
+            resolved.coordinateLayout, resolved.pixelTraits, resolved.textureResolution);
 
         return Result::success(std::move(resolved));
     }

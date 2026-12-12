@@ -32,6 +32,7 @@ add_executable(wow_asset_tests
     assembly/M2SectionAssemblerTests.cpp
     rendering/m2/M2MaterialResolverTests.cpp
     rendering/m2/M2TextureResolverTests.cpp
+    rendering/m2/M2CommonMaterialResolverTests.cpp
     rendering/m2/M2CommonShaderResolverTests.cpp
     rendering/m2/M2ShaderResolverTests.cpp
     rendering/m2/M2ShaderNamesTests.cpp
@@ -40,7 +41,7 @@ add_executable(wow_asset_tests
     rendering/m2/M2ShaderDependenciesTests.cpp
     rendering/m2/M2PixelShaderTraitsTests.cpp
     rendering/m2/M2PixelShaderTraitsResolverTests.cpp
-    assembly/M2TextureBindingResolverTests.cpp
+    rendering/m2/M2TextureBindingResolverTests.cpp
     assembly/M2RenderBatchResolverTests.cpp
     assembly/M2ModelAssemblerTests.cpp
     exporters/ObjWriterTests.cpp

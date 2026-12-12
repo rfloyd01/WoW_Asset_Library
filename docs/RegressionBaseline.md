@@ -515,3 +515,8 @@ The user reported the new recognition test was discovered after a clean build (1
 ## W4.5–W4.6 — Rendering interpretation candidate
 
 W4.2–W4.4 metadata consolidation accepted by user after Debug validation and committed; baseline 1,868 tests. Release and full validation deferred to W4 exit under revised workflow. Material and texture native flag interpretation and their resolved records move to rendering/m2; no flag values or unknown-bit handling change. M2CommonShaderResolver owns the existing common Shader projection, preserving provenance and partial/unresolved knowledge; no complete expression or semantic equivalence is asserted. Assembly retains batch orchestration pending W4.7–8. F-042 implementation candidate; F-030 and F-038 remain open for remaining scope. Expected Debug total 1,870; pending local validation. W3 remains accepted performance baseline; snapshots unchanged by design, verification deferred.
+
+
+## W4.7–W4.8 — Texture binding and material projection
+
+W4.5–W4.6 accepted and committed following user-reported Debug validation. W4.7–W4.8 candidate relocates M2TextureBindingResolver, M2TextureBindingResolution and ResolvedM2TextureBinding to rendering/m2, preserving existing interpretation and diagnostics. M2CommonMaterialResolver projects material state, common shader and ordered texture bindings without geometry dependencies. Assembly retains section association, native batch validation and orchestration. F-038 and F-043 advanced; remaining W4 analysis/status and W5 integration scope stays open. F-030 and F-044 remain open. Expected Debug total 1,872 (+2), pending local validation. Release, regression and benchmarks deferred to W4 exit; W3 remains accepted performance baseline. No intentional semantic or snapshot changes.

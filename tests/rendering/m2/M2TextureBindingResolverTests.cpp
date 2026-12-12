@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-#include "wow/assembly/M2TextureBindingResolver.h"
+#include "wow/rendering/m2/M2TextureBindingResolver.h"
 #include "wow/rendering/m2/M2TextureResolver.h"
 #include "wow/rendering/m2/M2ShaderResolver.h"
 #include "wow/rendering/m2/M2VertexCoordinateResolver.h"
@@ -14,7 +14,7 @@
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/assets/MaterialState.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     namespace
     {

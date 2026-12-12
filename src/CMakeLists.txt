@@ -7,11 +7,12 @@
     assembly/M2SectionAssembler.cpp
     rendering/m2/M2MaterialResolver.cpp
     rendering/m2/M2TextureResolver.cpp
+    rendering/m2/M2CommonMaterialResolver.cpp
     rendering/m2/M2CommonShaderResolver.cpp
     rendering/m2/M2ShaderResolver.cpp
     rendering/m2/M2VertexCoordinateResolver.cpp
     rendering/m2/M2PixelShaderTraitsResolver.cpp
-    assembly/M2TextureBindingResolver.cpp
+    rendering/m2/M2TextureBindingResolver.cpp
     assembly/M2RenderBatchResolver.cpp
     assembly/M2ModelAssembler.cpp
     exporters/ObjWriter.cpp

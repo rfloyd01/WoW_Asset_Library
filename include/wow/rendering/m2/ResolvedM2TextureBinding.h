@@ -6,7 +6,7 @@
 #include "wow/assets/TextureBinding.h"
 #include "wow/rendering/m2/M2TextureResolver.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     struct ResolvedM2TextureBinding
     {

@@ -8,7 +8,7 @@
 #include "wow/rendering/m2/M2ShaderSelection.h"
 #include "wow/rendering/m2/M2VertexCoordinateLayout.h"
 #include "wow/rendering/m2/M2PixelShaderTraits.h"
-#include "wow/assembly/M2TextureBindingResolution.h"
+#include "wow/rendering/m2/M2TextureBindingResolution.h"
 
 namespace wow::assembly
 {
@@ -24,7 +24,7 @@ namespace wow::assembly
         wow::rendering::m2::M2VertexCoordinateLayout coordinateLayout{};
         wow::rendering::m2::M2PixelShaderTraits pixelTraits{};
 
-        M2TextureBindingResolution textureResolution{};
+        wow::rendering::m2::M2TextureBindingResolution textureResolution{};
 
         [[nodiscard]]
         const formats::m2::skin::SkinTextureUnit&

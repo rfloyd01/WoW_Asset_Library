@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <vector>
 
-#include "wow/assembly/ResolvedM2TextureBinding.h"
+#include "wow/rendering/m2/ResolvedM2TextureBinding.h"
 #include "wow/rendering/m2/M2ShaderDependencies.h"
 #include "wow/formats/m2/skin/SkinTextureUnit.h"
 
-namespace wow::assembly
+namespace wow::rendering::m2
 {
     struct M2TextureBindingResolution
     {

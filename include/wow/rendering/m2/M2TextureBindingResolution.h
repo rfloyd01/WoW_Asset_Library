@@ -10,14 +10,11 @@
 
 namespace wow::rendering::m2
 {
-    struct M2TextureBindingResolution
+    struct M2TextureBindingDiagnostics
     {
         formats::m2::skin::SkinTextureUnit nativeTextureUnit{};
 
         std::vector<ResolvedM2TextureBinding> bindings;
-
-        wow::rendering::m2::M2ShaderDependencies allDependencies{};
-        wow::rendering::m2::M2ShaderDependencies effectivePreviewDependencies{};
 
         bool vertexShaderRecognized = false;
         bool pixelShaderRecognized = false;
@@ -83,5 +80,13 @@ namespace wow::rendering::m2
         // Compatibility predicate: metadata resolution, not shader completeness.
         [[nodiscard]] bool isFullyResolved() const noexcept
         { return hasResolvedBindingMetadata(); }
+    };
+
+    // Aggregates are useful during rendering resolution, but are derivable
+    // from retained pixel traits and material state after assembly.
+    struct M2TextureBindingResolution : M2TextureBindingDiagnostics
+    {
+        M2ShaderDependencies allDependencies{};
+        M2ShaderDependencies effectivePreviewDependencies{};
     };
 }

@@ -170,8 +170,8 @@ Exit gate: W4 accepted for supported mappings and semantics; see final acceptanc
 - [x] W5.4 — Integrate materials
 - [x] W5.5 — Material deduplication
 - [x] W5.6 — Authoritative ModelAsset
-- [ ] W5.7 — Optional diagnostics
-- [ ] W5.8 — Reduce retained copies
+- [x] W5.7 — Optional diagnostics
+- [x] W5.8 — Reduce retained copies
 
 Exit gate: Authoritative common reconstruction with temporary compatibility only.
 
@@ -401,3 +401,7 @@ W5.1–3 accepted, committed and pushed per user report; expected baseline 1,876
 ## W5.6 — Authoritative common model
 
 W5.4–5 accepted per user report (all tests passing; expected baseline 1,879). W5.6 candidate separates transient M2RenderBatchDraft from retained ResolvedM2RenderBatch diagnostics. ModelAsset exclusively owns reconstructed common materials and indexed batches; first-occurrence materials move into the table. Inspector, OBJ compatibility validation and regression capture read common material data from ModelAsset. Native section/index and material-state consistency checks remain; duplicate common-material comparison is removed because there is no retained common draft. Native exporter policy remains temporary until W7.9. F-034 and F-045 remain partial pending W5.7–8 and later scheduled work; F-044 remains partial. F-030 remains partial. Existing tests migrated, compile-time assertions added; expected count unchanged at 1,879. Production assembler, resolver, exporter and inspector syntax checked with GCC C++20. MSVC build, unit tests and runtime regression not independently verified. No snapshot schema or baseline changes intended; Release, regression and Blender deferred to W5 exit. No routine benchmarks.
+
+### W5.7–W5.8 candidate
+
+W5.6 accepted per user report. W5.7–8 candidate adds M2ModelAssembler::assembleAsset, returning only ModelAsset through the same reconstruction and validation implementation; full assemble remains the compatibility path for inspector, loader, exporter and regression consumers. Asset-only assembly avoids retaining the native header, submeshes, material/texture tables, lookup, file IDs and batch diagnostics; transient native metadata remains necessary for conservative sharing. Retained binding diagnostics no longer store all/effective-preview dependency aggregates; regression capture derives these from retained pixel traits and material blend mode with the original recognition guard. Undeclared masks and native binding records remain for compatibility; F-034/F-045 remain partial for W7.9/W9.1 and F-044 remains partial for residual diagnostic/native-common duplication. F-026 assembly retention scope addressed by the asset-only path; existing owned container parsing retained. F-030 remains partial. No snapshot regeneration or shader semantic change intended. Two additional tests expected (1,881 total); local MSVC and runtime validation pending. W5 exit requires Debug and Release suites, RunValidation.ps1 -SkipBenchmarks, unchanged snapshots, four reference models including expected Waterfall rejection, Blender verification and final audit before M3. No routine benchmarks.

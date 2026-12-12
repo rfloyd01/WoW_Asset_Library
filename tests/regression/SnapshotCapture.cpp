@@ -135,8 +135,8 @@ RenderBatchSnapshot SnapshotCapture::renderBatch(const assembly::ResolvedM2Rende
     sh.pixelCoordinateOutputs=r.pixelTraits.coordinateOutputs;
     sh.diffuse=dependencies(r.pixelTraits.diffuse); sh.discardAlpha=dependencies(r.pixelTraits.discardAlpha);
     sh.specular=dependencies(r.pixelTraits.specular); sh.canDiscard=r.pixelTraits.canDiscard;
-    sh.allDependencies=dependencies(r.textureResolution.allDependencies);
-    sh.effectivePreviewDependencies=dependencies(r.textureResolution.effectivePreviewDependencies);
+    sh.allDependencies=dependencies(r.textureResolution.pixelShaderRecognized ? r.pixelTraits.allCalculationDependencies() : wow::rendering::m2::M2ShaderDependencies{});
+    sh.effectivePreviewDependencies=dependencies(r.textureResolution.pixelShaderRecognized ? r.pixelTraits.effectivePreviewDependencies(r.resolvedMaterial.state.blendMode) : wow::rendering::m2::M2ShaderDependencies{});
     s.fullyResolved=r.isFullyResolved();
     s.undeclaredCalculationTextureMask=r.textureResolution.undeclaredCalculationTextureMask;
     s.undeclaredPreviewTextureMask=r.textureResolution.undeclaredPreviewTextureMask;

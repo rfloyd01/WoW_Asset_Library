@@ -22,7 +22,7 @@ namespace wow::assembly
         wow::rendering::m2::M2VertexCoordinateLayout coordinateLayout{};
         wow::rendering::m2::M2PixelShaderTraits pixelTraits{};
 
-        wow::rendering::m2::M2TextureBindingResolution textureResolution{};
+        wow::rendering::m2::M2TextureBindingDiagnostics textureResolution{};
 
         [[nodiscard]]
         const formats::m2::skin::SkinTextureUnit&

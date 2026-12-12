@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 #include "wow/core/Error.h"
@@ -21,7 +22,6 @@ namespace wow::assembly
 {
     namespace
     {
-        using Result = core::Result<ResolvedM2Model>;
 
         core::Result<void> validateCount(
             std::string_view name,
@@ -95,10 +95,11 @@ namespace wow::assembly
         }
     }
 
-    core::Result<ResolvedM2Model>
-        M2ModelAssembler::assemble(
-            const M2ModelAssemblyInput& input)
+    template<bool RetainDiagnostics>
+    static auto assembleImpl(const M2ModelAssemblyInput& input)
+        -> core::Result<std::conditional_t<RetainDiagnostics, ResolvedM2Model, assets::ModelAsset>>
     {
+        using Result = core::Result<std::conditional_t<RetainDiagnostics, ResolvedM2Model, assets::ModelAsset>>;
         // 1. Validate parsed input.
         auto validationResult =
             validateInput(input);
@@ -208,36 +209,53 @@ namespace wow::assembly
             return Result::failure(withContext(std::move(modelResult).error(), "Model asset creation"));
         }
 
-        std::vector<ResolvedM2RenderBatch> diagnostics;
-        diagnostics.reserve(resolvedBatches.size());
-        for (auto& draft : resolvedBatches)
-            diagnostics.push_back(std::move(static_cast<ResolvedM2RenderBatch&>(draft)));
+        if constexpr (!RetainDiagnostics)
+        {
+            return Result::success(std::move(modelResult).value());
+        }
+        else
+        {
+            std::vector<ResolvedM2RenderBatch> diagnostics;
+            diagnostics.reserve(resolvedBatches.size());
+            for (auto& draft : resolvedBatches)
+                diagnostics.push_back(std::move(static_cast<ResolvedM2RenderBatch&>(draft)));
 
-        // 9. Construct independently owned output.
-        return Result::success(
-            ResolvedM2Model
-            {
-                std::move(modelResult).value(),
+            // 9. Construct independently owned output.
+            return Result::success(
+                ResolvedM2Model
+                {
+                    std::move(modelResult).value(),
 
-                input.model.header,
+                    input.model.header,
 
-                std::vector<formats::m2::skin::SkinSubmesh>(
-                    input.skin.submeshes.begin(),
-                    input.skin.submeshes.end()),
+                    std::vector<formats::m2::skin::SkinSubmesh>(
+                        input.skin.submeshes.begin(),
+                        input.skin.submeshes.end()),
 
-                std::move(materials),
+                    std::move(materials),
 
-                std::move(textures),
+                    std::move(textures),
 
-                std::vector<std::uint16_t>(
-                    input.model.textureLookup.begin(),
-                    input.model.textureLookup.end()),
+                    std::vector<std::uint16_t>(
+                        input.model.textureLookup.begin(),
+                        input.model.textureLookup.end()),
 
-                std::vector<std::uint32_t>(
-                    input.textureFileIds.begin(),
-                    input.textureFileIds.end()),
+                    std::vector<std::uint32_t>(
+                        input.textureFileIds.begin(),
+                        input.textureFileIds.end()),
 
-                std::move(diagnostics)
-            });
+                    std::move(diagnostics)
+                });
+        }
+    }
+
+    core::Result<ResolvedM2Model> M2ModelAssembler::assemble(const M2ModelAssemblyInput& input)
+    {
+        return assembleImpl<true>(input);
+    }
+
+    core::Result<assets::ModelAsset> M2ModelAssembler::assembleAsset(const M2ModelAssemblyInput& input)
+    {
+        return assembleImpl<false>(input);
     }
 }

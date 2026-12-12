@@ -294,6 +294,66 @@ namespace wow::assembly
         };
     }
 
+    TEST(M2ModelAssemblerTests, AssetOnlyMatchesDiagnosticAssembly)
+    {
+        TestModel fixture;
+        fixture.materials[1] = fixture.materials[0];
+        fixture.textureUnits[1] = fixture.textureUnits[0];
+        fixture.textureUnits[1].skinSectionIndex = 1;
+        const auto topology = makeDefaultTopology();
+        ASSERT_TRUE(topology);
+        const formats::m2::M2NativeData model{fixture.header, fixture.vertices,
+            fixture.materials, fixture.textures, fixture.textureLookup};
+        const formats::m2::skin::SkinNativeData skin{{}, topology.value(),
+            fixture.submeshes, fixture.textureUnits};
+        const M2ModelAssemblyInput input{model, skin, fixture.textureFileIds};
+        const auto full = M2ModelAssembler::assemble(input);
+        const auto asset = M2ModelAssembler::assembleAsset(input);
+        ASSERT_TRUE(full);
+        ASSERT_TRUE(asset);
+        const auto& a = asset.value();
+        const auto& b = full.value().model;
+        EXPECT_EQ(a.name(), b.name());
+        EXPECT_EQ(a.boundingBox(), b.boundingBox());
+        EXPECT_EQ(a.vertexCount(), b.vertexCount());
+        EXPECT_EQ(a.indexCount(), b.indexCount());
+        ASSERT_EQ(a.mesh().vertices().size(), b.mesh().vertices().size());
+        ASSERT_EQ(a.mesh().indices().size(), b.mesh().indices().size());
+        for (std::size_t i = 0; i < a.mesh().vertices().size(); ++i)
+            EXPECT_EQ(a.mesh().vertices()[i], b.mesh().vertices()[i]);
+        for (std::size_t i = 0; i < a.mesh().indices().size(); ++i)
+            EXPECT_EQ(a.mesh().indices()[i], b.mesh().indices()[i]);
+        ASSERT_EQ(a.materials().size(), b.materials().size());
+        ASSERT_EQ(a.renderBatches().size(), b.renderBatches().size());
+        for (std::size_t i = 0; i < a.materials().size(); ++i)
+            EXPECT_EQ(a.materials()[i], b.materials()[i]);
+        for (std::size_t i = 0; i < a.renderBatches().size(); ++i)
+        {
+            EXPECT_EQ(a.renderBatches()[i].sectionIndex, b.renderBatches()[i].sectionIndex);
+            EXPECT_EQ(a.renderBatches()[i].materialIndex, b.renderBatches()[i].materialIndex);
+        }
+    }
+
+    TEST(M2ModelAssemblerTests, AssetOnlyPreservesValidationError)
+    {
+        TestModel fixture;
+        ++fixture.header.vertices.count;
+        const auto topology = makeDefaultTopology();
+        ASSERT_TRUE(topology);
+        const formats::m2::M2NativeData model{fixture.header, fixture.vertices,
+            fixture.materials, fixture.textures, fixture.textureLookup};
+        const formats::m2::skin::SkinNativeData skin{{}, topology.value(),
+            fixture.submeshes, fixture.textureUnits};
+        const M2ModelAssemblyInput input{model, skin, fixture.textureFileIds};
+        const auto full = M2ModelAssembler::assemble(input);
+        const auto asset = M2ModelAssembler::assembleAsset(input);
+        ASSERT_FALSE(full);
+        ASSERT_FALSE(asset);
+        EXPECT_EQ(asset.error().code, full.error().code);
+        EXPECT_EQ(asset.error().message, full.error().message);
+        EXPECT_EQ(asset.error().offset, full.error().offset);
+    }
+
     TEST(M2ModelAssemblerTests, SharesResolvedIdenticalMaterialsInFirstOccurrenceOrder)
     {
         TestModel fixture;

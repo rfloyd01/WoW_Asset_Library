@@ -329,8 +329,7 @@ namespace wow::assembly
             EXPECT_EQ(a.materials()[i], b.materials()[i]);
         for (std::size_t i = 0; i < a.renderBatches().size(); ++i)
         {
-            EXPECT_EQ(a.renderBatches()[i].sectionIndex, b.renderBatches()[i].sectionIndex);
-            EXPECT_EQ(a.renderBatches()[i].materialIndex, b.renderBatches()[i].materialIndex);
+            EXPECT_EQ(a.renderBatches()[i], b.renderBatches()[i]);
         }
     }
 

@@ -44,12 +44,12 @@ add_executable(wow_asset_tests
     rendering/m2/M2TextureBindingResolverTests.cpp
     assembly/M2RenderBatchResolverTests.cpp
     assembly/M2ModelAssemblerTests.cpp
-    exporters/ObjWriterTests.cpp
+    formats/obj/ObjWriterTests.cpp
     exporters/ObjMaterialMapperTests.cpp
     exporters/ObjMaterialWriterTests.cpp
     exporters/ObjTextureExporterTests.cpp
     exporters/ObjModelExporterTests.cpp
-    exporters/MtlWriterTests.cpp
+    formats/obj/MtlWriterTests.cpp
     core/ResultTests.cpp
     core/ErrorTests.cpp
     math/Vector2Tests.cpp

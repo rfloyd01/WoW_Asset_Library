@@ -49,4 +49,80 @@ namespace wow::assets
         auto copy = result.value();
         EXPECT_NE(copy.mipmaps()[0].pixels().data(), pixels);
     }
+
+    TEST(TextureAssetTests, SourceBytesUnknownByDefault)
+    {
+        auto result = TextureAsset::create(
+            id(), { image(2, 2) });
+
+        ASSERT_TRUE(result);
+        EXPECT_FALSE(result.value().sourceBytes().has_value());
+    }
+
+    TEST(TextureAssetTests, RetainsSourceByteCount)
+    {
+        auto result = TextureAsset::create(
+            id(), { image(2, 2) }, 4096u);
+
+        ASSERT_TRUE(result);
+        ASSERT_TRUE(result.value().sourceBytes().has_value());
+
+        EXPECT_EQ(*result.value().sourceBytes(), 4096u);
+    }
+
+    TEST(TextureAssetTests, DistinguishesZeroFromUnknownSourceBytes)
+    {
+        auto result = TextureAsset::create(
+            id(), { image(1, 1) }, 0u);
+
+        ASSERT_TRUE(result);
+        ASSERT_TRUE(result.value().sourceBytes().has_value());
+
+        EXPECT_EQ(*result.value().sourceBytes(), 0u);
+    }
+
+    TEST(TextureAssetTests, SourceBytesPreservedAcrossCopyAndMove)
+    {
+        auto result = TextureAsset::create(
+            id(), { image(2, 2) }, 1024u);
+
+        ASSERT_TRUE(result);
+
+        auto copy = result.value();
+        auto moved = std::move(copy);
+
+        EXPECT_EQ(
+            result.value().sourceBytes(),
+            moved.sourceBytes());
+
+        ASSERT_TRUE(moved.sourceBytes().has_value());
+        EXPECT_EQ(*moved.sourceBytes(), 1024u);
+    }
+
+    TEST(TextureAssetTests, SourceBytesIndependentOfMipChainLength)
+    {
+        auto partial = TextureAsset::create(
+            id(),
+            { image(4, 4) },
+            2048u);
+
+        auto complete = TextureAsset::create(
+            id(),
+            {
+                image(4, 4),
+                image(2, 2),
+                image(1, 1)
+            },
+            2048u);
+
+        ASSERT_TRUE(partial);
+        ASSERT_TRUE(complete);
+
+        EXPECT_EQ(partial.value().mipmapCount(), 1u);
+        EXPECT_EQ(complete.value().mipmapCount(), 3u);
+
+        EXPECT_EQ(
+            partial.value().sourceBytes(),
+            complete.value().sourceBytes());
+    }
 }

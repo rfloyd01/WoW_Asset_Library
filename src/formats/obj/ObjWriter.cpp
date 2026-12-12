@@ -1,4 +1,4 @@
-#include "wow/exporters/ObjWriter.h"
+#include "wow/formats/obj/ObjWriter.h"
 
 #include <fstream>
 #include <iomanip>
@@ -16,7 +16,7 @@
 
 #include "wow/core/Error.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     namespace
     {

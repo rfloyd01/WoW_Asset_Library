@@ -73,7 +73,8 @@ namespace wow::assembly
         resolved.coordinateLayout = material.coordinateLayout;
         resolved.pixelTraits = material.pixelTraits;
         resolved.textureResolution = std::move(material.textureResolution);
-        resolved.batch = {textureUnit.skinSectionIndex, std::move(material.material)};
+        resolved.batch = {textureUnit.skinSectionIndex, std::move(material.material),
+            textureUnit.materialLayer, resolved.hasResolvedRenderingMetadata()};
 
         return Result::success(std::move(resolved));
     }

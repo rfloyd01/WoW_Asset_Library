@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "wow/exporters/ObjWriter.h"
+#include "wow/formats/obj/ObjWriter.h"
 
 namespace wow::exporters
 {
@@ -10,6 +10,6 @@ namespace wow::exporters
     {
         std::string filenameStem;
 
-        ObjWriteOptions geometryOptions{};
+        formats::obj::ObjWriteOptions geometryOptions{};
     };
 }

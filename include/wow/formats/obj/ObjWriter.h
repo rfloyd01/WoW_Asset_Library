@@ -9,9 +9,9 @@
 #include "wow/core/Result.h"
 #include "wow/assets/StaticMesh.h"
 #include "wow/assets/ModelAsset.h"
-#include "wow/exporters/ObjMaterialMapping.h"
+#include "wow/formats/obj/ObjMaterialMapping.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     enum class ObjCoordinateSystem : std::uint8_t
     {

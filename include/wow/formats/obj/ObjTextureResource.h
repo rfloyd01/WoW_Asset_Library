@@ -4,7 +4,7 @@
 
 #include "wow/assets/TextureReference.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     struct ObjTextureResource
     {

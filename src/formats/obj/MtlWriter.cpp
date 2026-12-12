@@ -1,4 +1,4 @@
-#include "wow/exporters/MtlWriter.h"
+#include "wow/formats/obj/MtlWriter.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     namespace
     {

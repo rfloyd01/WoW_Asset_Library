@@ -8,6 +8,8 @@ namespace wow::assets
 {
     enum class ShaderKnowledge { Unresolved, RecognizedPartial };
     enum class ShaderOrigin { M2 };
+    // Recognized simple shading operations; not a complete shader expression.
+    enum class SimpleTextureShading { Unknown, Opaque, Modulate };
     struct ShaderProvenance
     {
         ShaderOrigin origin = ShaderOrigin::M2;
@@ -34,6 +36,7 @@ namespace wow::assets
         bool edgeFade = false;
         bool canDiscard = false;
         std::optional<ShaderProvenance> provenance;
+        SimpleTextureShading simpleTextureShading = SimpleTextureShading::Unknown;
         bool operator==(const Shader&) const = default;
 
         [[nodiscard]] constexpr bool structurallyEqual(const Shader& other) const noexcept

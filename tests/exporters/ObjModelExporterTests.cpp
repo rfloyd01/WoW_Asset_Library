@@ -5,12 +5,17 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
+#include <span>
+#include <vector>
 #include <string>
 #include <utility>
 
 #include "wow/core/Error.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
+#include "wow/exporters/m2/M2ObjExportCompatibility.h"
+#include "wow/loaders/AssetLoadingContext.h"
 
 #include "../fixtures/M2ModelFixture.h"
 #include "../fixtures/FilesystemFixture.h"
@@ -58,6 +63,28 @@ namespace wow::exporters
 
             return data;
         }
+
+        class CountingModelTextureProvider final
+            : public resource_management::ResourceProvider
+        {
+        public:
+            explicit CountingModelTextureProvider(
+                std::shared_ptr<const resource_management::AssetResourceIndex> index)
+                : m_provider(std::move(index)) {}
+
+            [[nodiscard]] core::Result<resource_management::BinaryResource> read(
+                const assets::ResourceIdentity& identity) const override
+            {
+                ++m_reads;
+                return m_provider.read(identity);
+            }
+
+            [[nodiscard]] std::size_t readCount() const noexcept { return m_reads; }
+
+        private:
+            resource_management::FilesystemResourceProvider m_provider;
+            mutable std::size_t m_reads = 0;
+        };
 
         std::string readTextFile(
             const std::filesystem::path& path)
@@ -115,9 +142,13 @@ namespace wow::exporters
         auto exportModel(
             const assembly::ResolvedM2Model& model)
         {
+            auto compatibility = m2::M2ObjExportCompatibility::validate(model);
+            if (!compatibility)
+                return core::Result<ObjModelExportReport>::failure(std::move(compatibility).error());
+            loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
             return ObjModelExporter::exportModel(
-                model,
-                index,
+                model.model,
+                context,
                 outputPath,
                 options);
         }
@@ -369,7 +400,7 @@ namespace wow::exporters
     TEST_F(ObjModelExporterTests, SupportsNativeCoordinates)
     {
         options.geometryOptions.coordinateSystem =
-            ObjCoordinateSystem::Native;
+            formats::obj::ObjCoordinateSystem::Native;
 
         const auto model = loadModel();
 
@@ -475,7 +506,7 @@ namespace wow::exporters
     TEST_F(ObjModelExporterTests, RejectsUnknownCoordinateSystem)
     {
         options.geometryOptions.coordinateSystem =
-            static_cast<ObjCoordinateSystem>(255);
+            static_cast<formats::obj::ObjCoordinateSystem>(255);
 
         const auto model = loadModel();
 
@@ -898,5 +929,128 @@ namespace wow::exporters
         EXPECT_EQ(
             readTextFile(first.value().objPath),
             originalObj);
+    }
+    TEST_F(ObjModelExporterTests, ExportsCommonOnlyModel)
+    {
+        const auto model = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), makeSkin());
+        ASSERT_TRUE(model);
+        loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
+        const auto result = ObjModelExporter::exportModel(model.value(), context, outputPath, options);
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result.value().textureCount(), 1u);
+        EXPECT_TRUE(std::filesystem::is_regular_file(outputPath / "sample.obj"));
+    }
+
+    TEST_F(ObjModelExporterTests, CommonOnlyRejectsNonzeroMaterialLayer)
+    {
+        auto skin = makeSkin();
+        writeUInt16(skin, SkinUnitOffset + 12, 1);
+        const auto model = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), skin);
+        ASSERT_TRUE(model);
+        loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
+        const auto result = ObjModelExporter::exportModel(model.value(), context, outputPath, options);
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::UnsupportedFormat);
+        EXPECT_NE(result.error().message.find("material layers"), std::string::npos);
+        EXPECT_FALSE(std::filesystem::exists(outputPath));
+    }
+
+    TEST_F(ObjModelExporterTests, CommonOnlyRejectsUnresolvedShader)
+    {
+        auto skin = makeSkin();
+        writeUInt16(skin, SkinUnitOffset + 2, 0x8024);
+        const auto model = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), skin);
+        ASSERT_TRUE(model);
+        loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
+        const auto result = ObjModelExporter::exportModel(model.value(), context, outputPath, options);
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::UnsupportedFormat);
+        EXPECT_FALSE(std::filesystem::exists(outputPath));
+    }
+
+    TEST_F(ObjModelExporterTests, CommonOnlyRejectsUnsupportedRecognizedShader)
+    {
+        auto skin = makeSkin();
+        // Recognized edge-fade vertex shader with one modulated texture.
+        writeUInt16(skin, SkinUnitOffset + 2, 0x8022);
+        const auto model = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), skin);
+        ASSERT_TRUE(model);
+        ASSERT_EQ(model.value().materials()[0].shader.knowledge,
+            assets::ShaderKnowledge::RecognizedPartial);
+        ASSERT_TRUE(model.value().renderBatches()[0].renderingMetadataResolved);
+        EXPECT_EQ(model.value().materials()[0].shader.simpleTextureShading,
+            assets::SimpleTextureShading::Unknown);
+        loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
+        const auto result = ObjModelExporter::exportModel(model.value(), context, outputPath, options);
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::UnsupportedFormat);
+        EXPECT_FALSE(std::filesystem::exists(outputPath));
+    }
+
+    TEST_F(ObjModelExporterTests, CommonOnlyRejectsUnresolvedNativeMaterialFlags)
+    {
+        auto bytes = makeChunkedM2();
+        writeUInt16(bytes, 8 + M2MaterialOffset, 0x8000);
+        const auto model = loaders::M2ModelLoader::loadAsset(bytes, makeSkin());
+        ASSERT_TRUE(model);
+        EXPECT_FALSE(model.value().renderBatches()[0].renderingMetadataResolved);
+        loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(index));
+        const auto result = ObjModelExporter::exportModel(model.value(), context, outputPath, options);
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error().code, core::ErrorCode::UnsupportedFormat);
+        EXPECT_FALSE(std::filesystem::exists(outputPath));
+    }
+
+    TEST_F(ObjModelExporterTests, DistinctCommonModelsReuseContextTexture)
+    {
+        const auto masked = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), makeSkin());
+        ASSERT_TRUE(masked);
+        auto opaqueBytes = makeChunkedM2();
+        auto opaqueSkin = makeSkin();
+        writeUInt16(opaqueBytes, 8 + M2MaterialOffset + 2, 0);
+        writeUInt16(opaqueSkin, SkinUnitOffset + 2, 0);
+        const auto opaque = loaders::M2ModelLoader::loadAsset(opaqueBytes, opaqueSkin);
+        ASSERT_TRUE(opaque);
+        ASSERT_NE(masked.value().materials()[0].state.blendMode,
+            opaque.value().materials()[0].state.blendMode);
+        auto sharedIndex = std::make_shared<resource_management::AssetResourceIndex>(index);
+        auto provider = std::make_shared<CountingModelTextureProvider>(sharedIndex);
+        loaders::AssetLoadingContext context(sharedIndex, provider);
+        const auto first = ObjModelExporter::exportModel(masked.value(), context, outputPath, options);
+        ASSERT_TRUE(first);
+        EXPECT_EQ(provider->readCount(), 1u);
+        ASSERT_EQ(context.textures().size(), 1u);
+        const auto secondPath = directory.path() / "second";
+        const auto second = ObjModelExporter::exportModel(opaque.value(), context, secondPath, options);
+        ASSERT_TRUE(second);
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+        EXPECT_EQ(readTextFile(outputPath / "textures/100.tga"),
+                  readTextFile(secondPath / "textures/100.tga"));
+        EXPECT_NE(readTextFile(first.value().mtlPath).find("map_d"), std::string::npos);
+        EXPECT_EQ(readTextFile(second.value().mtlPath).find("map_d"), std::string::npos);
+    }
+
+    TEST_F(ObjModelExporterTests, CommonModelResolvesRegisteredFilenameAlias)
+    {
+        const auto original = loaders::M2ModelLoader::loadAsset(makeChunkedM2(), makeSkin());
+        ASSERT_TRUE(original);
+        const auto& model = original.value();
+        std::vector<assets::Material> materials(model.materials().begin(), model.materials().end());
+        auto& reference = materials[0].textureBindings[0].reference;
+        reference.fileDataId.reset();
+        reference.filename = "alias.blp";
+        std::vector<assets::RenderBatch> batches(model.renderBatches().begin(), model.renderBatches().end());
+        const auto aliasModel = assets::ModelAsset::create(model.name(), model.mesh(),
+            std::move(batches), std::move(materials));
+        ASSERT_TRUE(aliasModel);
+        auto sharedIndex = std::make_shared<resource_management::AssetResourceIndex>();
+        const resource_management::AssetResourceIndex::Registration entry{100, sourcePath, "alias.blp"};
+        ASSERT_TRUE(sharedIndex->registerBatch(std::span(&entry, 1)));
+        loaders::AssetLoadingContext context(sharedIndex);
+        const auto result = ObjModelExporter::exportModel(aliasModel.value(), context, outputPath, options);
+        ASSERT_TRUE(result);
+        EXPECT_TRUE(std::filesystem::is_regular_file(outputPath / "textures/100.tga"));
+        EXPECT_FALSE(aliasModel.value().materials()[0].textureBindings[0].reference.hasFileDataId());
     }
 }

@@ -21,6 +21,15 @@ namespace wow::rendering::m2
         const auto convert = [](const wow::rendering::m2::M2ShaderDependencies& d) {
             return assets::ShaderDependencies{d.textureRgbMask, d.textureAlphaMask, d.textureWeightMask};
         };
+        if (shader.knowledge == assets::ShaderKnowledge::RecognizedPartial &&
+            selection.vertexShader == M2VertexShader::Diffuse_T1 &&
+            layout.vertexShader == selection.vertexShader && selection.textureCount == 1)
+        {
+            if (selection.pixelShader == M2PixelShader::Combiners_Opaque)
+                shader.simpleTextureShading = assets::SimpleTextureShading::Opaque;
+            else if (selection.pixelShader == M2PixelShader::Combiners_Mod)
+                shader.simpleTextureShading = assets::SimpleTextureShading::Modulate;
+        }
         shader.diffuse = convert(traits.diffuse);
         shader.discardAlpha = convert(traits.discardAlpha);
         shader.specular = convert(traits.specular);

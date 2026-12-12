@@ -18,6 +18,7 @@
 #include "wow/assets/TextureReference.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 #include "wow/assets/TextureSamplerState.h"
+#include "wow/resource_management/AssetResourceIndex.h"
 
 namespace wow::exporters
 {
@@ -274,6 +275,46 @@ namespace wow::exporters
             return core::Result<void>::success();
         }
 
+
+        core::Result<assets::TextureReference>
+            canonicalTextureReference(
+                const assets::TextureReference& reference,
+                const resource_management::AssetResourceIndex* index)
+        {
+            using Result =
+                core::Result<assets::TextureReference>;
+
+            // Preserve existing numeric references and their
+            // descriptive filenames.
+            //
+            // Without an index, filename-only references
+            // retain their original identity.
+
+            if (!index || reference.hasFileDataId())
+            {
+                return Result::success(reference);
+            }
+
+            auto canonical =
+                index->canonicalIdentity(
+                    reference.identity(index->dataset()));
+
+            if (!canonical)
+            {
+                return Result::failure(
+                    std::move(canonical).error());
+            }
+
+            auto resolved = reference;
+
+            resolved.fileDataId =
+                canonical.value().fileDataId;
+
+            return Result::success(
+                std::move(resolved));
+        }
+
+
         bool sameTextureIdentity(
             const assets::TextureReference& lhs,
             const assets::TextureReference& rhs) noexcept
@@ -299,7 +340,7 @@ namespace wow::exporters
         }
 
         std::size_t findOrAddTexture(
-            ObjMaterialMapping& mapping,
+            formats::obj::ObjMaterialMapping& mapping,
             const assets::TextureReference& reference)
         {
             for (std::size_t i = 0;
@@ -318,7 +359,7 @@ namespace wow::exporters
                 mapping.textures.size();
 
             mapping.textures.push_back(
-                ObjTextureResource
+                formats::obj::ObjTextureResource
                 {
                     reference,
 
@@ -331,9 +372,10 @@ namespace wow::exporters
         }
     }
 
-    core::Result<ObjMaterialMapping>
+    core::Result<formats::obj::ObjMaterialMapping>
         ObjMaterialMapper::map(
-            const assets::ModelAsset& model)
+            const assets::ModelAsset& model,
+            const resource_management::AssetResourceIndex* index)
     {
         auto coverageResult =
             validateSectionCoverage(model);
@@ -341,7 +383,7 @@ namespace wow::exporters
         if (!coverageResult)
         {
             return core::Result<
-                ObjMaterialMapping>::failure(
+                formats::obj::ObjMaterialMapping>::failure(
                     std::move(coverageResult).error());
         }
 
@@ -364,7 +406,7 @@ namespace wow::exporters
             if (sectionIndex >= sections.size())
             {
                 return core::Result<
-                    ObjMaterialMapping>::failure(
+                    formats::obj::ObjMaterialMapping>::failure(
                         makeBatchError(
                             i,
                             "Invalid section reference"));
@@ -374,7 +416,7 @@ namespace wow::exporters
                 .has_value())
             {
                 return core::Result<
-                    ObjMaterialMapping>::failure(
+                    formats::obj::ObjMaterialMapping>::failure(
                         makeSectionError(
                             sectionIndex,
                             "Multiple render batches "
@@ -387,7 +429,7 @@ namespace wow::exporters
             if (!batchResult)
             {
                 return core::Result<
-                    ObjMaterialMapping>::failure(
+                    formats::obj::ObjMaterialMapping>::failure(
                         std::move(batchResult).error());
             }
 
@@ -401,14 +443,14 @@ namespace wow::exporters
             if (!sectionBatches[i].has_value())
             {
                 return core::Result<
-                    ObjMaterialMapping>::failure(
+                    formats::obj::ObjMaterialMapping>::failure(
                         makeSectionError(
                             i,
                             "Section has no render batch"));
             }
         }
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.materials.reserve(
             sections.size());
@@ -430,15 +472,28 @@ namespace wow::exporters
 
             const auto& binding = model.materials()[batch.materialIndex].textureBindings.front();
 
+            auto reference =
+                canonicalTextureReference(
+                    binding.reference,
+                    index);
+
+            if (!reference)
+            {
+                return core::Result<
+                    formats::obj::ObjMaterialMapping>::failure(
+                        std::move(reference).error());
+            }
+
             const auto textureIndex =
                 findOrAddTexture(
                     mapping,
-                    binding.reference);
+                    reference.value());
+
 
             const auto materialIndex =
                 mapping.materials.size();
 
-            ObjMaterial material;
+            formats::obj::ObjMaterial material;
 
             material.name =
                 "material_" +
@@ -450,17 +505,14 @@ namespace wow::exporters
 
             material.useTextureAlpha = (model.materials()[batch.materialIndex].state.blendMode == assets::BlendMode::Masked);
 
-            material.sampler =
-                binding.sampler;
+            material.sampler = binding.sampler;
 
-            material.coordinates =
-                binding.coordinates;
+            material.coordinates = binding.coordinates;
 
-            mapping.materials.push_back(
-                std::move(material));
+            mapping.materials.push_back(std::move(material));
 
             mapping.sectionAssignments.push_back(
-                ObjSectionAssignment
+                formats::obj::ObjSectionAssignment
                 {
                     static_cast<std::uint32_t>(
                         sectionIndex),
@@ -469,6 +521,6 @@ namespace wow::exporters
                 });
         }
 
-        return core::Result<ObjMaterialMapping>::success(std::move(mapping));
+        return core::Result<formats::obj::ObjMaterialMapping>::success(std::move(mapping));
     }
 }

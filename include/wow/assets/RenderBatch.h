@@ -11,6 +11,10 @@ namespace wow::assets
 
         std::size_t materialIndex = 0;
 
+        // Source-independent rendering metadata; unknown resolution is conservative.
+        std::uint16_t materialLayer = 0;
+        bool renderingMetadataResolved = false;
+
         [[nodiscard]]
         bool referencesValidMaterial(std::size_t count) const noexcept
         {

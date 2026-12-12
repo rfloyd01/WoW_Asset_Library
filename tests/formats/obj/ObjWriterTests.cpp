@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "wow/core/Error.h"
-#include "wow/exporters/ObjWriter.h"
+#include "wow/formats/obj/ObjWriter.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     namespace
     {

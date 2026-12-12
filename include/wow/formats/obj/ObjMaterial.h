@@ -7,7 +7,7 @@
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     struct ObjMaterial
     {

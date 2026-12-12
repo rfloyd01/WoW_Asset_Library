@@ -18,8 +18,8 @@
 #include "wow/assets/TextureBinding.h"
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/assets/TextureCoordinateBinding.h"
-
 #include "wow/exporters/ObjMaterialMapper.h"
+#include "wow/resource_management/AssetResourceIndex.h"
 
 namespace wow::exporters
 {
@@ -874,7 +874,7 @@ namespace wow::exporters
 
     TEST(ObjMaterialMapperTests, MappingOwnsItsData)
     {
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         {
             auto model = makeSingleBatchModel(
@@ -1013,4 +1013,298 @@ namespace wow::exporters
                 mapping.materials[1].name,
                 "material_1");
     }
+
+    TEST(ObjMaterialMapperTests,
+        DeduplicatesRegisteredAliasAndNumericIdentity)
+    {
+        resource_management::AssetResourceIndex index;
+
+        const resource_management::AssetResourceIndex::
+            Registration entry{
+                100, "source.blp", "shared.blp"
+        };
+
+        ASSERT_TRUE(index.registerBatch(
+            std::span(&entry, 1)));
+
+        auto first = makeBatch(0, 100);
+        auto second = makeBatch(1, 0);
+
+        second.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeModel(
+            { { 0, 3 }, { 3, 3 } },
+            { first, second });
+
+        ASSERT_TRUE(model);
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        const auto& mapping = result.value();
+
+        ASSERT_EQ(mapping.textureCount(), 1u);
+        ASSERT_EQ(mapping.materialCount(), 2u);
+
+        EXPECT_EQ(
+            mapping.textures[0].reference.fileDataId,
+            100u);
+
+        EXPECT_EQ(
+            mapping.textures[0].relativePath,
+            "textures/100.tga");
+
+        EXPECT_EQ(
+            mapping.materials[0].diffuseTextureIndex,
+            mapping.materials[1].diffuseTextureIndex);
+    }
+
+    TEST(ObjMaterialMapperTests,
+        AliasFirstProducesCanonicalTexturePath)
+    {
+        resource_management::AssetResourceIndex index;
+
+        const resource_management::AssetResourceIndex::
+            Registration entry{
+                100, "source.blp", "shared.blp"
+        };
+
+        ASSERT_TRUE(index.registerBatch(
+            std::span(&entry, 1)));
+
+        auto first = makeBatch(0, 0);
+        auto second = makeBatch(1, 100);
+
+        first.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeModel(
+            { { 0, 3 }, { 3, 3 } },
+            { first, second });
+
+        ASSERT_TRUE(model);
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        const auto& mapping = result.value();
+
+        ASSERT_EQ(mapping.textureCount(), 1u);
+        ASSERT_EQ(mapping.materialCount(), 2u);
+
+        EXPECT_EQ(
+            mapping.textures[0].reference.fileDataId,
+            100u);
+
+        EXPECT_EQ(
+            mapping.textures[0].relativePath,
+            "textures/100.tga");
+
+        EXPECT_EQ(
+            mapping.textures[0].reference.filename,
+            "shared.blp");
+    }
+
+    TEST(ObjMaterialMapperTests,
+        IndexDoesNotInferUnregisteredAlias)
+    {
+        resource_management::AssetResourceIndex index;
+
+        ASSERT_TRUE(
+            index.registerFile(100, "source.blp"));
+
+        auto first = makeBatch(0, 100);
+        auto second = makeBatch(1, 0);
+
+        first.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        second.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeModel(
+            { { 0, 3 }, { 3, 3 } },
+            { first, second });
+
+        ASSERT_TRUE(model);
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        const auto& mapping = result.value();
+
+        ASSERT_EQ(mapping.textureCount(), 2u);
+
+        EXPECT_EQ(
+            mapping.textures[0].relativePath,
+            "textures/100.tga");
+
+        EXPECT_EQ(
+            mapping.textures[1].relativePath,
+            "textures/legacy_1.tga");
+
+        EXPECT_FALSE(
+            mapping.textures[1]
+            .reference.hasFileDataId());
+    }
+
+    TEST(ObjMaterialMapperTests,
+        ExplicitNumericIdentityTakesPrecedenceOverAlias)
+    {
+        resource_management::AssetResourceIndex index;
+
+        const resource_management::AssetResourceIndex::
+            Registration entry{
+                200, "other.blp", "shared.blp"
+        };
+
+        ASSERT_TRUE(index.registerBatch(
+            std::span(&entry, 1)));
+
+        auto batch = makeBatch(0, 100);
+
+        batch.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeSingleBatchModel(batch);
+
+        ASSERT_TRUE(model);
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        ASSERT_EQ(result.value().textureCount(), 1u);
+
+        const auto& texture =
+            result.value().textures[0];
+
+        EXPECT_EQ(
+            texture.reference.fileDataId,
+            100u);
+
+        EXPECT_EQ(
+            texture.relativePath,
+            "textures/100.tga");
+    }
+
+    TEST(ObjMaterialMapperTests,
+        CanonicalMappingDoesNotModifyModel)
+    {
+        resource_management::AssetResourceIndex index;
+
+        const resource_management::AssetResourceIndex::
+            Registration entry{
+                100, "source.blp", "shared.blp"
+        };
+
+        ASSERT_TRUE(index.registerBatch(
+            std::span(&entry, 1)));
+
+        auto batch = makeBatch(0, 0);
+
+        batch.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeSingleBatchModel(batch);
+
+        ASSERT_TRUE(model);
+
+        const auto original =
+            model.value().materials()[0]
+            .textureBindings[0].reference;
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        ASSERT_EQ(result.value().textureCount(), 1u);
+
+        EXPECT_EQ(
+            result.value().textures[0]
+            .reference.fileDataId,
+            100u);
+
+        const auto& after =
+            model.value().materials()[0]
+            .textureBindings[0].reference;
+
+        EXPECT_EQ(after, original);
+        EXPECT_FALSE(after.hasFileDataId());
+    }
+
+    TEST(ObjMaterialMapperTests,
+        CanonicalTextureSharingPreservesDistinctMaterials)
+    {
+        resource_management::AssetResourceIndex index;
+
+        const resource_management::AssetResourceIndex::
+            Registration entry{
+                100, "source.blp", "shared.blp"
+        };
+
+        ASSERT_TRUE(index.registerBatch(
+            std::span(&entry, 1)));
+
+        auto opaque = makeBatch(0, 100, false);
+        auto masked = makeBatch(1, 0, true);
+
+        masked.material.textureBindings[0]
+            .reference.filename = "shared.blp";
+
+        auto model = makeModel(
+            { { 0, 3 }, { 3, 3 } },
+            { opaque, masked });
+
+        ASSERT_TRUE(model);
+
+        auto result =
+            ObjMaterialMapper::map(
+                model.value(), &index);
+
+        ASSERT_TRUE(result);
+
+        const auto& mapping = result.value();
+
+        ASSERT_EQ(mapping.textureCount(), 1u);
+        ASSERT_EQ(mapping.materialCount(), 2u);
+        ASSERT_EQ(mapping.sectionAssignmentCount(), 2u);
+
+        EXPECT_EQ(
+            mapping.materials[0].state.blendMode,
+            assets::BlendMode::Opaque);
+
+        EXPECT_EQ(
+            mapping.materials[1].state.blendMode,
+            assets::BlendMode::Masked);
+
+        EXPECT_FALSE(
+            mapping.materials[0].useTextureAlpha);
+
+        EXPECT_TRUE(
+            mapping.materials[1].useTextureAlpha);
+
+        EXPECT_EQ(
+            mapping.materials[0].diffuseTextureIndex,
+            mapping.materials[1].diffuseTextureIndex);
+
+        EXPECT_NE(
+            mapping.materials[0].name,
+            mapping.materials[1].name);
+    }
+
 }

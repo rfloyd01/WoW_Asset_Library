@@ -14,6 +14,9 @@ namespace wow::assets
 
         Material material{};
 
+        std::uint16_t materialLayer = 0;
+        bool renderingMetadataResolved = false;
+
         [[nodiscard]]
         std::size_t textureBindingCount() const noexcept
         {

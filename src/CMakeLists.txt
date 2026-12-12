@@ -15,11 +15,12 @@ add_library(wow_asset_library STATIC
     rendering/m2/M2TextureBindingResolver.cpp
     assembly/M2RenderBatchResolver.cpp
     assembly/M2ModelAssembler.cpp
-    exporters/ObjWriter.cpp
+    formats/obj/ObjWriter.cpp
     exporters/ObjMaterialMapper.cpp
-    exporters/MtlWriter.cpp
+    formats/obj/MtlWriter.cpp
     exporters/ObjTextureExporter.cpp
     exporters/ObjModelExporter.cpp
+    exporters/m2/M2ObjExportCompatibility.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/BinaryMathReader.cpp

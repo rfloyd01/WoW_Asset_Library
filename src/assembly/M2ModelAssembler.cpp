@@ -198,7 +198,8 @@ namespace wow::assembly
                 commonMaterials.push_back(std::move(current.batch.material));
                 representatives.push_back(i);
             }
-            batches.push_back({current.batch.sectionIndex, index});
+            batches.push_back({current.batch.sectionIndex, index,
+                current.batch.materialLayer, current.batch.renderingMetadataResolved});
         }
 
         auto modelResult = assets::ModelAsset::create(input.model.header.name,

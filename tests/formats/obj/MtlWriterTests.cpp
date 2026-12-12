@@ -16,12 +16,12 @@
 #include "wow/assets/TextureSamplerState.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 
-#include "wow/exporters/MtlWriter.h"
-#include "wow/exporters/ObjMaterial.h"
-#include "wow/exporters/ObjMaterialMapping.h"
-#include "wow/exporters/ObjTextureResource.h"
+#include "wow/formats/obj/MtlWriter.h"
+#include "wow/formats/obj/ObjMaterial.h"
+#include "wow/formats/obj/ObjMaterialMapping.h"
+#include "wow/formats/obj/ObjTextureResource.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     namespace
     {

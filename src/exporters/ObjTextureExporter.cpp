@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -12,10 +13,8 @@
 
 #include "wow/core/Error.h"
 #include "wow/io/PathUtils.h"
-#include "wow/resource_management/FilesystemResourceProvider.h"
-#include "wow/formats/blp/BlpParser.h"
-#include "wow/formats/blp/BlpDecoder.h"
 #include "wow/formats/tga/TgaWriter.h"
+#include "wow/loaders/AssetLoadingContext.h"
 
 namespace wow::exporters
 {
@@ -164,7 +163,7 @@ namespace wow::exporters
         }
 
         PlanResult buildExportPlan(
-            const ObjMaterialMapping& mapping,
+            const formats::obj::ObjMaterialMapping& mapping,
             const resource_management::AssetResourceIndex& index,
             const Path& outputDirectory)
         {
@@ -406,48 +405,46 @@ namespace wow::exporters
         }
 
         TextureResult exportTexture(
-            const PlannedTexture& texture)
+            const PlannedTexture& texture,
+            loaders::AssetLoadingContext& context)
         {
-            auto file =
-                resource_management::FilesystemResourceProvider::readPath(
-                    texture.sourcePath);
+            const assets::ResourceIdentity identity{
+                context.index()->dataset(),
+                texture.fileDataId,
+                {}
+            };
 
-            if (!file)
+            auto loaded =
+                context.textures().load(
+                    identity,
+                    loaders::TextureMipPolicy::BaseMipOnly);
+
+            if (!loaded)
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        std::move(file).error(),
+                        std::move(loaded).error(),
                         texture.fileDataId,
-                        "file loading"));
+                        "texture loading"));
             }
 
-            const auto sourceSize = file.value().size();
-            auto blp =
-                formats::blp::BlpParser::parseOwned(
-                    std::move(file).value().releaseData());
+            const auto& asset = *loaded.value();
 
-            if (!blp)
+            if (asset.mipmaps().empty() ||
+                !asset.sourceBytes().has_value())
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        std::move(blp).error(),
+                        {
+                            core::ErrorCode::InvalidData,
+                            "Loaded texture is missing required export data.",
+                            std::nullopt
+                        },
                         texture.fileDataId,
-                        "BLP parsing"));
+                        "texture loading"));
             }
 
-            auto image =
-                formats::blp::BlpDecoder::decodeMipmap(
-                    blp.value(),
-                    0);
-
-            if (!image)
-            {
-                return TextureResult::failure(
-                    withTextureContext(
-                        std::move(image).error(),
-                        texture.fileDataId,
-                        "BLP decoding"));
-            }
+            const auto& image = asset.mipmaps().front();
 
             std::error_code error;
 
@@ -470,7 +467,7 @@ namespace wow::exporters
 
             auto written =
                 formats::tga::TgaWriter::write(
-                    image.value(),
+                    image,
                     texture.outputPath);
 
             if (!written)
@@ -486,24 +483,25 @@ namespace wow::exporters
                 texture.fileDataId,
                 texture.sourcePath,
                 texture.outputPath,
-                image.value().width(),
-                image.value().height(),
-                sourceSize,
-                image.value().dataSize()
+                image.width(),
+                image.height(),
+                *asset.sourceBytes(),
+                image.dataSize()
                 });
         }
+
     }
 
     core::Result<ObjTextureExportReport>
         ObjTextureExporter::exportTextures(
-            const ObjMaterialMapping& mapping,
-            const resource_management::AssetResourceIndex& index,
+            const formats::obj::ObjMaterialMapping& mapping,
+            loaders::AssetLoadingContext& context,
             const std::filesystem::path& outputDirectory)
     {
         auto plan =
             buildExportPlan(
                 mapping,
-                index,
+                *context.index(),
                 outputDirectory);
 
         if (!plan)
@@ -528,16 +526,42 @@ namespace wow::exporters
 
         for (const auto& texture : plan.value())
         {
-            auto exported = exportTexture(texture);
+            auto exported =
+                exportTexture(texture, context);
 
             if (!exported)
             {
-                return ExportResult::failure(std::move(exported).error());
+                return ExportResult::failure(
+                    std::move(exported).error());
             }
 
-            report.textures.push_back(std::move(exported.value()));
+            report.textures.push_back(
+                std::move(exported.value()));
         }
 
-        return ExportResult::success(std::move(report));
+        return ExportResult::success(
+            std::move(report));
     }
+
+
+    core::Result<ObjTextureExportReport>
+        ObjTextureExporter::exportTextures(
+            const formats::obj::ObjMaterialMapping& mapping,
+            const resource_management::AssetResourceIndex& index,
+            const std::filesystem::path& outputDirectory)
+    {
+        auto ownedIndex =
+            std::make_shared<
+            resource_management::AssetResourceIndex>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            std::move(ownedIndex));
+
+        return exportTextures(
+            mapping,
+            context,
+            outputDirectory);
+    }
+
 }

@@ -3,11 +3,11 @@
 #include <cstddef>
 #include <vector>
 
-#include "wow/exporters/ObjMaterial.h"
-#include "wow/exporters/ObjTextureResource.h"
-#include "wow/exporters/ObjSectionAssignment.h"
+#include "wow/formats/obj/ObjMaterial.h"
+#include "wow/formats/obj/ObjTextureResource.h"
+#include "wow/formats/obj/ObjSectionAssignment.h"
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     struct ObjMaterialMapping
     {

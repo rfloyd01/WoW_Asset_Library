@@ -8,7 +8,12 @@
 #include <string_view>
 #include <system_error>
 #include <vector>
+#include <algorithm>
+#include <memory>
+#include <utility>
 
+#include "wow/loaders/AssetLoadingContext.h"
+#include "wow/resource_management/FilesystemResourceProvider.h"
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/exporters/ObjTextureExporter.h"
@@ -151,6 +156,69 @@ namespace wow::exporters
             return data;
         }
 
+
+        class CountingResourceProvider final
+            : public resource_management::ResourceProvider
+        {
+        public:
+
+            explicit CountingResourceProvider(
+                std::shared_ptr<const
+                resource_management::AssetResourceIndex> index)
+                : m_provider(std::move(index))
+            {
+            }
+
+            [[nodiscard]]
+            core::Result<resource_management::BinaryResource>
+                read(
+                    const assets::ResourceIdentity& identity)
+                const override
+            {
+                ++m_readCount;
+
+                return m_provider.read(identity);
+            }
+
+            [[nodiscard]]
+            std::size_t readCount() const noexcept
+            {
+                return m_readCount;
+            }
+
+        private:
+
+            resource_management::FilesystemResourceProvider
+                m_provider;
+
+            mutable std::size_t m_readCount = 0;
+        };
+
+        std::vector<std::byte> createMultiMipBlp()
+        {
+            auto data = createBlp();
+
+            constexpr std::uint32_t secondMipOffset = 1188;
+            constexpr std::uint32_t secondMipSize = 4;
+
+            data.resize(secondMipOffset + secondMipSize);
+
+            // Enable mipmaps.
+            data[11] = std::byte{ 1 };
+
+            // Second mipmap offset and size.
+            writeUint32(data, 24, secondMipOffset);
+            writeUint32(data, 88, secondMipSize);
+
+            // Second mipmap: one BGRA pixel.
+            data[1188] = std::byte{ 30 };
+            data[1189] = std::byte{ 60 };
+            data[1190] = std::byte{ 90 };
+            data[1191] = std::byte{ 255 };
+
+            return data;
+        }
+
         bool writeBytes(
             const std::filesystem::path& path,
             const std::vector<std::byte>& data)
@@ -175,11 +243,11 @@ namespace wow::exporters
             return static_cast<bool>(output);
         }
 
-        ObjTextureResource createResource(
+        formats::obj::ObjTextureResource createResource(
             std::uint32_t fileDataId,
             std::string_view relativePath)
         {
-            ObjTextureResource resource;
+            formats::obj::ObjTextureResource resource;
 
             resource.reference.fileDataId =
                 fileDataId;
@@ -218,7 +286,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(
@@ -257,7 +325,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -303,7 +371,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "100.tga"));
@@ -370,7 +438,7 @@ namespace wow::exporters
 
         resource_management::AssetResourceIndex index;
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         for (const std::uint32_t id : { 300u, 100u, 200u })
         {
@@ -427,7 +495,7 @@ namespace wow::exporters
         const auto output =
             directory.path() / "output";
 
-        const ObjMaterialMapping mapping;
+        const formats::obj::ObjMaterialMapping mapping;
         const resource_management::AssetResourceIndex index;
 
         const auto result =
@@ -446,7 +514,7 @@ namespace wow::exporters
 
     TEST(ObjTextureExporterTests, RejectsEmptyOutputDirectory)
     {
-        const ObjMaterialMapping mapping;
+        const formats::obj::ObjMaterialMapping mapping;
         const resource_management::AssetResourceIndex index;
 
         const auto result =
@@ -468,7 +536,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        ObjTextureResource resource;
+        formats::obj::ObjTextureResource resource;
 
         resource.reference.filename =
             "legacy.blp";
@@ -476,7 +544,7 @@ namespace wow::exporters
         resource.relativePath =
             "textures/legacy.tga";
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(resource);
 
@@ -501,7 +569,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(0, "textures/0.tga"));
@@ -527,7 +595,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -564,7 +632,7 @@ namespace wow::exporters
                 100,
                 directory.path() / "missing.blp"));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -602,7 +670,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -639,7 +707,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/first.tga"));
@@ -690,7 +758,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, GetParam()));
@@ -768,7 +836,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(200, second));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/a.tga"));
@@ -824,7 +892,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -872,7 +940,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -913,7 +981,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(
@@ -952,7 +1020,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -995,7 +1063,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
@@ -1043,7 +1111,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "100.tga"));
@@ -1080,7 +1148,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             index.registerFile(100, source));
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         mapping.textures.push_back(
             createResource(100, "100.tga"));
@@ -1113,7 +1181,7 @@ namespace wow::exporters
 
         resource_management::AssetResourceIndex index;
 
-        ObjMaterialMapping mapping;
+        formats::obj::ObjMaterialMapping mapping;
 
         for (const std::uint32_t id :
         { 190374u, 190416u, 191272u })
@@ -1140,7 +1208,7 @@ namespace wow::exporters
         for (const std::size_t textureIndex :
         { 0u, 1u, 2u, 0u })
         {
-            ObjMaterial material;
+            formats::obj::ObjMaterial material;
 
             material.name =
                 "material_" +
@@ -1180,4 +1248,518 @@ namespace wow::exporters
 
         EXPECT_EQ(fileCount, 3u);
     }
+
+
+    TEST(ObjTextureExporterTests,
+        RepeatedExportsReuseSharedTextureCache)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(writeBytes(source, createBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "textures/100.tga"));
+
+        const auto first =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "first");
+
+        ASSERT_TRUE(first);
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        const auto second =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "second");
+
+        ASSERT_TRUE(second);
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        EXPECT_TRUE(std::filesystem::is_regular_file(
+            directory.path() / "first/textures/100.tga"));
+
+        EXPECT_TRUE(std::filesystem::is_regular_file(
+            directory.path() / "second/textures/100.tga"));
+    }
+
+    TEST(ObjTextureExporterTests,
+        ReusesPreviouslyLoadedCompleteMipChain)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(
+            writeBytes(source, createMultiMipBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        const assets::ResourceIdentity identity{
+            index->dataset(), 100, {}
+        };
+
+        const auto complete =
+            context.textures().load(
+                identity,
+                loaders::TextureMipPolicy::AllMipmaps);
+
+        ASSERT_TRUE(complete);
+        ASSERT_EQ(complete.value()->mipmapCount(), 2u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "100.tga"));
+
+        const auto exported =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "output");
+
+        ASSERT_TRUE(exported);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        ASSERT_EQ(exported.value().textureCount(), 1u);
+
+        const auto& texture =
+            exported.value().textures[0];
+
+        EXPECT_EQ(texture.width, 2u);
+        EXPECT_EQ(texture.height, 2u);
+        EXPECT_EQ(texture.sourceBytes, 1192u);
+        EXPECT_EQ(texture.decodedBytes, 16u);
+    }
+
+    TEST(ObjTextureExporterTests,
+        ExportPopulatesBaseMipCacheOnly)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(
+            writeBytes(source, createMultiMipBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "100.tga"));
+
+        const auto exported =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "output");
+
+        ASSERT_TRUE(exported);
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        const assets::ResourceIdentity identity{
+            index->dataset(), 100, {}
+        };
+
+        const auto cached =
+            context.textures().load(
+                identity,
+                loaders::TextureMipPolicy::BaseMipOnly);
+
+        ASSERT_TRUE(cached);
+
+        EXPECT_EQ(cached.value()->mipmapCount(), 1u);
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        ASSERT_TRUE(
+            cached.value()->sourceBytes().has_value());
+
+        EXPECT_EQ(
+            *cached.value()->sourceBytes(),
+            1192u);
+    }
+
+    TEST(ObjTextureExporterTests,
+        CompleteMipRequestDoesNotReusePartialChain)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(
+            writeBytes(source, createMultiMipBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        const assets::ResourceIdentity identity{
+            index->dataset(), 100, {}
+        };
+
+        const auto partial =
+            context.textures().load(
+                identity,
+                loaders::TextureMipPolicy::BaseMipOnly);
+
+        ASSERT_TRUE(partial);
+        ASSERT_EQ(partial.value()->mipmapCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        const auto complete =
+            context.textures().load(
+                identity,
+                loaders::TextureMipPolicy::AllMipmaps);
+
+        ASSERT_TRUE(complete);
+        ASSERT_EQ(complete.value()->mipmapCount(), 2u);
+
+        EXPECT_EQ(provider->readCount(), 2u);
+        EXPECT_NE(partial.value(), complete.value());
+
+        // A subsequent base-mip request should prefer
+        // the newly available complete chain.
+
+        const auto reused =
+            context.textures().load(
+                identity,
+                loaders::TextureMipPolicy::BaseMipOnly);
+
+        ASSERT_TRUE(reused);
+
+        EXPECT_EQ(reused.value(), complete.value());
+        EXPECT_EQ(provider->readCount(), 2u);
+
+        // Existing shared ownership remains valid.
+
+        EXPECT_EQ(partial.value()->mipmapCount(), 1u);
+    }
+
+    TEST(ObjTextureExporterTests,
+        CachedExportPreservesTextureMetadata)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(
+            writeBytes(source, createMultiMipBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "100.tga"));
+
+        const auto first =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "first");
+
+        const auto second =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "second");
+
+        ASSERT_TRUE(first);
+        ASSERT_TRUE(second);
+
+        ASSERT_EQ(first.value().textureCount(), 1u);
+        ASSERT_EQ(second.value().textureCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        const auto& a = first.value().textures[0];
+        const auto& b = second.value().textures[0];
+
+        EXPECT_EQ(a.fileDataId, b.fileDataId);
+        EXPECT_EQ(a.sourcePath, b.sourcePath);
+        EXPECT_EQ(a.width, b.width);
+        EXPECT_EQ(a.height, b.height);
+        EXPECT_EQ(a.sourceBytes, b.sourceBytes);
+        EXPECT_EQ(a.decodedBytes, b.decodedBytes);
+
+        EXPECT_EQ(b.sourceBytes, 1192u);
+        EXPECT_EQ(b.decodedBytes, 16u);
+
+        // Output paths belong to individual export
+        // operations, not the cached texture.
+
+        EXPECT_NE(a.outputPath, b.outputPath);
+    }
+
+    TEST(ObjTextureExporterTests,
+        CachedAndUncachedTgaOutputsAreIdentical)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        ASSERT_TRUE(
+            writeBytes(source, createMultiMipBlp()));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "100.tga"));
+
+        const auto uncached =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "uncached");
+
+        ASSERT_TRUE(uncached);
+        ASSERT_EQ(uncached.value().textureCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        const auto cached =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "cached");
+
+        ASSERT_TRUE(cached);
+        ASSERT_EQ(cached.value().textureCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+
+        const auto firstFile =
+            io::BinaryFile::load(
+                uncached.value().textures[0].outputPath);
+
+        const auto secondFile =
+            io::BinaryFile::load(
+                cached.value().textures[0].outputPath);
+
+        ASSERT_TRUE(firstFile);
+        ASSERT_TRUE(secondFile);
+
+        const auto firstBytes =
+            firstFile.value().data();
+
+        const auto secondBytes =
+            secondFile.value().data();
+
+        ASSERT_EQ(
+            firstBytes.size(),
+            secondBytes.size());
+
+        EXPECT_TRUE(std::equal(
+            firstBytes.begin(),
+            firstBytes.end(),
+            secondBytes.begin(),
+            secondBytes.end()));
+    }
+
+    TEST(ObjTextureExporterTests,
+        ClearingContextCacheReacquiresUpdatedTexture)
+    {
+        TemporaryDirectory directory;
+
+        ASSERT_FALSE(directory.path().empty());
+
+        const auto source =
+            directory.path() / "source.blp";
+
+        auto blp = createBlp();
+
+        ASSERT_TRUE(writeBytes(source, blp));
+
+        auto index = std::make_shared<
+            resource_management::AssetResourceIndex>();
+
+        ASSERT_TRUE(index->registerFile(100, source));
+
+        auto provider =
+            std::make_shared<CountingResourceProvider>(
+                index);
+
+        loaders::AssetLoadingContext context(
+            index, provider);
+
+        formats::obj::ObjMaterialMapping mapping;
+
+        mapping.textures.push_back(
+            createResource(100, "100.tga"));
+
+        const auto first =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "first");
+
+        ASSERT_TRUE(first);
+        ASSERT_EQ(first.value().textureCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 1u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        // Invalidate cached assets before changing
+        // the source contents.
+
+        context.clearCaches();
+
+        EXPECT_EQ(context.textures().size(), 0u);
+
+        // Modify the red channel of the first pixel.
+
+        blp[1174] = std::byte{ 42 };
+
+        ASSERT_TRUE(writeBytes(source, blp));
+
+        const auto second =
+            ObjTextureExporter::exportTextures(
+                mapping,
+                context,
+                directory.path() / "second");
+
+        ASSERT_TRUE(second);
+        ASSERT_EQ(second.value().textureCount(), 1u);
+
+        EXPECT_EQ(provider->readCount(), 2u);
+        EXPECT_EQ(context.textures().size(), 1u);
+
+        const auto firstFile =
+            io::BinaryFile::load(
+                first.value().textures[0].outputPath);
+
+        const auto secondFile =
+            io::BinaryFile::load(
+                second.value().textures[0].outputPath);
+
+        ASSERT_TRUE(firstFile);
+        ASSERT_TRUE(secondFile);
+
+        const auto firstBytes =
+            firstFile.value().data();
+
+        const auto secondBytes =
+            secondFile.value().data();
+
+        ASSERT_GE(firstBytes.size(), 34u);
+        ASSERT_GE(secondBytes.size(), 34u);
+
+        const std::size_t firstPixelOffset =
+            18 + byteValue(firstBytes[0]);
+
+        const std::size_t secondPixelOffset =
+            18 + byteValue(secondBytes[0]);
+
+        ASSERT_GE(
+            firstBytes.size(),
+            firstPixelOffset + 4);
+
+        ASSERT_GE(
+            secondBytes.size(),
+            secondPixelOffset + 4);
+
+        EXPECT_EQ(
+            byteValue(firstBytes[firstPixelOffset + 2]),
+            255u);
+
+        EXPECT_EQ(
+            byteValue(secondBytes[secondPixelOffset + 2]),
+            42u);
+    }
+
 }

@@ -11,12 +11,11 @@
 
 #include "wow/core/Error.h"
 #include "wow/io/PathUtils.h"
-#include "wow/rendering/m2/M2VertexShader.h"
-#include "wow/rendering/m2/M2PixelShader.h"
+#include "wow/loaders/AssetLoadingContext.h"
 
 #include "wow/exporters/ObjMaterialMapper.h"
 #include "wow/exporters/ObjTextureExporter.h"
-#include "wow/exporters/MtlWriter.h"
+#include "wow/formats/obj/MtlWriter.h"
 
 namespace wow::exporters
 {
@@ -138,8 +137,8 @@ namespace wow::exporters
 
             switch (options.geometryOptions.coordinateSystem)
             {
-            case ObjCoordinateSystem::Native:
-            case ObjCoordinateSystem::YUp:
+            case formats::obj::ObjCoordinateSystem::Native:
+            case formats::obj::ObjCoordinateSystem::YUp:
                 break;
 
             default:
@@ -153,140 +152,35 @@ namespace wow::exporters
             return ValidationResult::success();
         }
 
-        ValidationResult validateNativeRendering(
-            const assembly::ResolvedM2Model& resolved)
+        ValidationResult validateRendering(const assets::ModelAsset& model)
         {
-            const auto batches =
-                resolved.model.renderBatches();
-
-            const auto& nativeBatches =
-                resolved.resolvedRenderBatches;
-
-            if (batches.size() != nativeBatches.size())
+            const auto batches = model.renderBatches();
+            for (std::size_t i = 0; i < batches.size(); ++i)
             {
-                return ValidationResult::failure({
-                    core::ErrorCode::InvalidData,
-                    "Generic and native render batch "
-                    "counts do not match.",
-                    std::nullopt
-                    });
-            }
-
-            for (std::size_t i = 0;
-                i < nativeBatches.size();
-                ++i)
-            {
-                const auto& native =
-                    nativeBatches[i];
-
-                if (native.nativeBatchIndex != i)
-                {
-                    return batchError(
-                        i,
-                        "Native batch index does not match "
-                        "its array position.",
-                        core::ErrorCode::InvalidData);
-                }
-
-                const auto& material = resolved.model.materials()[batches[i].materialIndex];
-                if (native.nativeTextureUnit().skinSectionIndex != batches[i].sectionIndex)
-                {
-                    return batchError(
-                        i,
-                        "Native and generic render "
-                        "batches do not match.",
-                        core::ErrorCode::InvalidData);
-                }
-
-                if (native.resolvedMaterial.state != material.state)
-                {
-                    return batchError(
-                        i,
-                        "Resolved material state does not "
-                        "match the render batch.",
-                        core::ErrorCode::InvalidData);
-                }
-
-                if (!native.hasResolvedRenderingMetadata())
-                {
-                    return batchError(
-                        i,
-                        "Native rendering configuration "
-                        "is not fully resolved.");
-                }
-
-                if (native.shaderSelection.vertexShader !=
-                    wow::rendering::m2::M2VertexShader::Diffuse_T1)
-                {
-                    return batchError(
-                        i,
-                        "Unsupported native vertex shader.");
-                }
-
-                if (native.coordinateLayout.vertexShader !=
-                    native.shaderSelection.vertexShader)
-                {
-                    return batchError(
-                        i,
-                        "Vertex coordinate layout does not "
-                        "match the selected shader.",
-                        core::ErrorCode::InvalidData);
-                }
-
-                if (native.nativeTextureUnit().textureCount != 1 ||
-                    native.shaderSelection.textureCount != 1)
-                {
-                    return batchError(
-                        i,
-                        "OBJ export requires exactly one "
-                        "native texture per render batch.");
-                }
-
-                if (native.materialLayer() != 0)
-                {
-                    return batchError(
-                        i,
-                        "Nonzero native material layers "
-                        "are not supported.");
-                }
-
-                const auto blendMode = material.state.blendMode;
-                const auto pixelShader = native.shaderSelection.pixelShader;
-
-                switch (blendMode)
+                const auto& batch = batches[i];
+                const auto& material = model.materials()[batch.materialIndex];
+                if (!batch.renderingMetadataResolved ||
+                    material.shader.knowledge != assets::ShaderKnowledge::RecognizedPartial)
+                    return batchError(i, "Rendering configuration is not fully resolved.");
+                if (material.textureBindingCount() != 1)
+                    return batchError(i, "OBJ export requires exactly one texture per render batch.");
+                if (batch.materialLayer != 0)
+                    return batchError(i, "Nonzero material layers are not supported.");
+                const auto shading = material.shader.simpleTextureShading;
+                switch (material.state.blendMode)
                 {
                 case assets::BlendMode::Opaque:
-
-                    if (pixelShader !=
-                        wow::rendering::m2::M2PixelShader::Combiners_Opaque)
-                    {
-                        return batchError(
-                            i,
-                            "Unsupported opaque pixel shader.");
-                    }
-
+                    if (shading != assets::SimpleTextureShading::Opaque)
+                        return batchError(i, "Unsupported opaque texture shading.");
                     break;
-
                 case assets::BlendMode::Masked:
-
-                    if (pixelShader !=
-                        wow::rendering::m2::M2PixelShader::Combiners_Mod)
-                    {
-                        return batchError(
-                            i,
-                            "Unsupported masked pixel shader.");
-                    }
-
+                    if (shading != assets::SimpleTextureShading::Modulate)
+                        return batchError(i, "Unsupported masked texture shading.");
                     break;
-
                 default:
-
-                    return batchError(
-                        i,
-                        "Unsupported native blend mode.");
+                    return batchError(i, "Unsupported blend mode.");
                 }
             }
-
             return ValidationResult::success();
         }
 
@@ -391,15 +285,15 @@ namespace wow::exporters
 
         ValidationResult validateSerialization(
             const assets::ModelAsset& model,
-            const ObjMaterialMapping& mapping,
+            const formats::obj::ObjMaterialMapping& mapping,
             const PackagePaths& paths,
-            const ObjWriteOptions& options)
+            const formats::obj::ObjWriteOptions& options)
         {
             {
                 std::ostringstream output;
 
                 auto result =
-                    ObjWriter::write(
+                    formats::obj::ObjWriter::write(
                         output,
                         model,
                         mapping,
@@ -419,7 +313,7 @@ namespace wow::exporters
                 std::ostringstream output;
 
                 auto result =
-                    MtlWriter::write(
+                    formats::obj::MtlWriter::write(
                         output,
                         mapping);
 
@@ -438,8 +332,8 @@ namespace wow::exporters
 
     core::Result<ObjModelExportReport>
         ObjModelExporter::exportModel(
-            const assembly::ResolvedM2Model& model,
-            const resource_management::AssetResourceIndex& index,
+            const assets::ModelAsset& model,
+            loaders::AssetLoadingContext& context,
             const std::filesystem::path& outputDirectory,
             const ObjModelExportOptions& options)
     {
@@ -454,15 +348,15 @@ namespace wow::exporters
                     "option validation"));
         }
 
-        auto nativeValidation =
-            validateNativeRendering(model);
+        auto renderingValidation =
+            validateRendering(model);
 
-        if (!nativeValidation)
+        if (!renderingValidation)
         {
             return ExportResult::failure(
                 withContext(
-                    std::move(nativeValidation).error(),
-                    "native rendering validation"));
+                    std::move(renderingValidation).error(),
+                    "rendering validation"));
         }
 
         auto paths =
@@ -480,7 +374,7 @@ namespace wow::exporters
 
         auto mapping =
             ObjMaterialMapper::map(
-                model.model);
+                model, context.index().get());
 
         if (!mapping)
         {
@@ -492,7 +386,7 @@ namespace wow::exporters
 
         auto serialization =
             validateSerialization(
-                model.model,
+                model,
                 mapping.value(),
                 paths.value(),
                 options.geometryOptions);
@@ -508,7 +402,7 @@ namespace wow::exporters
         auto textures =
             ObjTextureExporter::exportTextures(
                 mapping.value(),
-                index,
+                context,
                 paths.value().directory);
 
         if (!textures)
@@ -541,7 +435,7 @@ namespace wow::exporters
         // Export the material library.
 
         auto mtl =
-            MtlWriter::write(
+            formats::obj::MtlWriter::write(
                 paths.value().mtlPath,
                 mapping.value());
 
@@ -556,9 +450,9 @@ namespace wow::exporters
         // Export the OBJ entry point last.
 
         auto obj =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 paths.value().objPath,
-                model.model,
+                model,
                 mapping.value(),
                 paths.value().materialLibrary,
                 options.geometryOptions);
@@ -575,11 +469,11 @@ namespace wow::exporters
             paths.value().objPath,
             paths.value().mtlPath,
 
-            model.model.vertexCount(),
-            model.model.indexCount(),
-            model.model.triangleCount(),
+            model.vertexCount(),
+            model.indexCount(),
+            model.triangleCount(),
 
-            model.model.sectionCount(),
+            model.sectionCount(),
             mapping.value().materialCount(),
 
             std::move(textures.value())

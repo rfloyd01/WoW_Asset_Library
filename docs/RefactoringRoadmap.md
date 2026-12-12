@@ -206,11 +206,11 @@ Exit gate: One parse per uncached reconstruction; inputs can be destroyed.
 
 ### W8 — Exporters and inspector
 
-- [ ] W8.1 — Independent writer contracts
-- [ ] W8.2 — Move serialization to formats
-- [ ] W8.3 — Common material mapping
-- [ ] W8.4 — Delegate texture loading
-- [ ] W8.5 — ModelAsset export
+- [x] W8.1 — Independent writer contracts
+- [x] W8.2 — Move serialization to formats
+- [x] W8.3 — Common material mapping
+- [x] W8.4 — Delegate texture loading
+- [x] W8.5 — ModelAsset export
 - [ ] W8.6 — Token/path validation
 - [ ] W8.7 — Remove redundant serialization
 - [ ] W8.8 — Package failure handling
@@ -474,3 +474,26 @@ The loading exit gate is accepted: parsed native inputs are reused during uncach
 F-005, F-006, F-052–054 and F-057 are resolved for scheduled scope. F-045 common-only loading scope is resolved; W9.1 compatibility cleanup remains. F-056 loading infrastructure is resolved; W8.4 consumer migration remains. F-061 shared texture infrastructure is resolved; W8.3 material mapping remains. F-034 residual diagnostic cleanup remains W9.1. Historical candidate records above are superseded for W7 acceptance.
 
 M4 is ready for final documentation commit, push and annotated tag `refactor-resource-loading`; these Git operations and validation artifact cleanup are not yet confirmed. W8 — Exporters and inspector is next. Routine benchmarks remain deferred.
+
+
+## W8.1–W8.2 — Independent OBJ/MTL writer contracts and format ownership
+
+Conditional acceptance: apply after successful local Debug validation. Move OBJ/MTL writers and their format-specific mapping records to `formats/obj` and namespace `wow::formats::obj`. Writers depend on common assets and format-owned records, not exporter orchestration. Migrate all consumers and CMake; retain material mapper and package orchestration in exporters. Existing serialization algorithms and assertions are preserved. Pure writer tests move with the format; mapper/writer integration tests remain in exporters. F-003 remains open pending W8.3–5; F-004/F-056/F-061 and other W8 findings remain unchanged. Expected test count 1,906; no new runtime tests or snapshot changes. Windows Debug validation pending; Release, regression and visual checks deferred to W8 exit. No benchmark or commit claimed.
+
+Static verification: GCC C++20 syntax checks passed for both writers, all three exporter implementation files and both inspector export consumers. Full MSVC and runtime tests remain pending.
+
+## W8.3–W8.5 — Common model export and reusable texture acquisition
+
+**Validation status:** W8.1–W8.2 accepted and committed per user report. W8.3–W8.4 incremental changes were applied and validated by the user (1,929 passing Debug tests, including the six new material mapping tests and seven texture-export integration tests). W8.5 is an implementation candidate: accept and commit the replacement documents only after successful local Debug validation. Expected Debug total is 1,936 (+7); the Windows GoogleTest count is not independently verified here.
+
+The public `ObjModelExporter::exportModel` now takes `const assets::ModelAsset&`, a caller-owned `loaders::AssetLoadingContext&`, destination and options. The primary exporter includes no native M2 or assembly diagnostic headers. It passes the session index into `ObjMaterialMapper` for registered filename alias canonicalization and passes the same session into `ObjTextureExporter`, reusing immutable decoded textures across packages. Base-only decoding and optional original source-byte metadata remain as established by W8.4; complete chains satisfy base requests. Upgrading a partial chain currently reacquires/decodes the full chain, retaining both cache entries until explicit clearing. The original texture-export index overload remains a compatibility interface for legacy tests/callers, not the primary model export path.
+
+To preserve conservative rendering rejection without retaining native diagnostic records, `Shader::simpleTextureShading` records a narrowly recognized, source-independent shading classification (Unknown/Opaque/Modulate). `M2CommonShaderResolver` projects this fact only for the previous supported single-texture Diffuse_T1 combinations. `RenderBatch` and `RenderBatchDraft` carry material-layer and rendering-metadata-resolution facts; M2 reconstruction populates both and common-only and diagnostic assembly preserve them. Unknown/default resolution and unknown shading are rejected by textured export. These facts do not establish complete shader semantics or semantic equivalence. The existing material mapper still enforces section coverage, UV0, address modes, depth configuration, channel usage and supported blend modes. Geometry-only serialization is unaffected.
+
+Native diagnostic consistency checks formerly embedded in the exporter move intact into the explicit `exporters/m2/M2ObjExportCompatibility` adapter. The inspector retains its diagnostic-enabled load and existing native report and calls this compatibility check before common export. Native consistency tests exercise the adapter; normal model export and regression capture use the common exporter. The diagnostic adapter and remaining compatibility surfaces are retained for W9.1 review, not needed by common-only consumers. The common-only path uses source-neutral diagnostic wording; the inspector retains the original native validation wording. When several independent invalid conditions coexist, the inspector now evaluates native compatibility before the common exporter's option validation; this can change which error is reported first. No success-output change is intended. W8.10–W8.12 inspector orchestration/presentation and W9.1 residual diagnostic cleanup remain open.
+
+Seven new exporter tests cover common-only success, unresolved shader rejection, recognized but unsupported shader rejection, nonzero material-layer rejection, unknown native material flags, shared acquisition across distinct opaque/masked models with identical texture output, and canonical filename alias export. Existing common-only/diagnostic assembly equivalence test now compares complete batch records. Existing native diagnostic rejection tests are retained. No additional test translation unit or test CMake change is required. Production CMake registers the compatibility adapter. No serialization algorithms, snapshot schema, accepted snapshot files or reference assets are modified.
+
+Independent checks for this candidate: GCC 14.2 C++20 syntax checks passed for changed production units, inspector caller, regression snapshot caller and benchmark caller. A separately linked GCC smoke executable compiled 50 library translation units (excluding source-adapter translation units) and exercised fixture-based common-only opaque/masked exports, canonical alias export, native diagnostic validation, common/full metadata equality, single provider acquisition across exports, source-byte metadata, identical TGA bytes, and no-write rejection of unresolved shaders, recognized edge-fade shading, nonzero layers and unknown native flags. The smoke executable passed. This is not execution of the Windows/MSVC GoogleTest suite or real-asset regression. Debug suite and whitespace check remain the package acceptance gate; Release, committed snapshot comparisons, four-model Blender verification and expected Waterfall textured rejection remain W8 exit requirements. The benchmark caller uses the new common-only load/export path for the combined measurement and fresh contexts for cold export measurements; historical numbers are not remeasured or treated as a new baseline. Routine benchmarks remain deferred until final refactor acceptance. No commit hash or benchmark result is claimed.
+
+F-003/F-004/F-056/F-061 are addressed for their W8.3–W8.5 scope, conditional on validation; the explicitly isolated native compatibility adapter and F-045/F-034 diagnostic follow-on remain W9.1. F-030 complete shader semantics remains future work. F-058–F-065 and W8.6–W8.12 are unchanged. The W8 final architectural audit will verify the resolved scope before closure.

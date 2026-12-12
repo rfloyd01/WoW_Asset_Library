@@ -4,6 +4,7 @@
 #include "wow/rendering/m2/M2ShaderNames.h"
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
+#include "wow/loaders/AssetLoadingContext.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
 #include "wow/io/BinaryFile.h"
@@ -174,7 +175,8 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     if(modelPath.is_absolute() || manifestPath.is_absolute()) throw std::runtime_error("Expected relative input paths");
     auto model=root/modelPath; auto manifest=root/manifestPath;
     RegressionSnapshot s; s.modelRelativePath= makeRelativePath(root,model); (void)makeRelativePath(root,manifest);
-    auto loaded=require(loaders::WowExportModelLoader::load(model,manifest,root),model.string());
+    loaders::AssetLoadingContext context;
+    auto loaded=require(loaders::WowExportModelLoader::load(model,manifest,root,context),model.string());
     const auto& r=loaded.resolvedModel;
     s.assetName=r.model.name(); s.geometry=geometry(r.model);
     s.nativeResources.push_back(resource(root,model,"M2",idOrNull(loaded.manifest.fileDataId)));
@@ -204,7 +206,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     std::sort(s.nativeResources.begin(),s.nativeResources.end(),[](const auto& a,const auto& b){return std::tie(a.relativePath,a.fileDataId)<std::tie(b.relativePath,b.fileDataId);});
     if(!fs::create_directories(output)) throw std::runtime_error("Output directory must be new: "+output.string());
     exporters::ObjModelExportOptions options; options.filenameStem=model.stem().string();
-    auto report=require(exporters::ObjModelExporter::exportModel(r,*loaded.resourceIndex,output,options),"OBJ export");
+    auto report=require(exporters::ObjModelExporter::exportModel(r.model,context,output,options),"OBJ export");
     for(const auto& entry:fs::recursive_directory_iterator(output)) {
         if(!entry.is_regular_file()) continue;
         auto ext=entry.path().extension().string();

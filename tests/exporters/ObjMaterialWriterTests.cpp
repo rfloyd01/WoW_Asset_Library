@@ -23,7 +23,7 @@
 #include "wow/assets/TextureBinding.h"
 #include "wow/assets/TextureCoordinateBinding.h"
 
-#include "wow/exporters/ObjWriter.h"
+#include "wow/formats/obj/ObjWriter.h"
 #include "wow/exporters/ObjMaterialMapper.h"
 
 namespace wow::exporters
@@ -182,7 +182,7 @@ namespace wow::exporters
             std::ostringstream output;
 
             const auto result =
-                ObjWriter::write(
+                formats::obj::ObjWriter::write(
                     output,
                     model.value(),
                     mapping.value(),
@@ -212,7 +212,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -241,7 +241,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -274,7 +274,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -307,7 +307,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -344,7 +344,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -385,7 +385,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -419,7 +419,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -447,7 +447,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value().mesh()));
 
@@ -473,12 +473,12 @@ namespace wow::exporters
         std::ostringstream textured;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 plain,
                 model.value().mesh()));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 textured,
                 model.value(),
                 mapping.value(),
@@ -500,22 +500,22 @@ namespace wow::exporters
 
         ASSERT_TRUE(mapping);
 
-        ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.coordinateSystem =
-            ObjCoordinateSystem::Native;
+            formats::obj::ObjCoordinateSystem::Native;
 
         std::ostringstream plain;
         std::ostringstream textured;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 plain,
                 model.value().mesh(),
                 options));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 textured,
                 model.value(),
                 mapping.value(),
@@ -538,7 +538,7 @@ namespace wow::exporters
 
         ASSERT_TRUE(mapping);
 
-        ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.flipV = false;
 
@@ -546,13 +546,13 @@ namespace wow::exporters
         std::ostringstream textured;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 plain,
                 model.value().mesh(),
                 options));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 textured,
                 model.value(),
                 mapping.value(),
@@ -578,7 +578,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -608,12 +608,12 @@ namespace wow::exporters
         std::ostringstream textured;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 plain,
                 model.value().mesh()));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 textured,
                 model.value(),
                 mapping.value(),
@@ -659,7 +659,7 @@ namespace wow::exporters
         std::ostringstream second;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 first,
                 model.value(),
                 mapping.value(),
@@ -670,7 +670,7 @@ namespace wow::exporters
             mapping.value().sectionAssignments.end());
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 second,
                 model.value(),
                 mapping.value(),
@@ -694,14 +694,14 @@ namespace wow::exporters
         std::ostringstream second;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 first,
                 model.value(),
                 mapping.value(),
                 "test.mtl"));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 second,
                 model.value(),
                 mapping.value(),
@@ -713,7 +713,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsMissingAssignment)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.sectionAssignments.pop_back();
             },
@@ -723,7 +723,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsExtraAssignment)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.sectionAssignments.push_back(
                     { 0, 0 });
@@ -734,7 +734,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsDuplicateAssignment)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.sectionAssignments[1]
                     .sectionIndex = 0;
@@ -745,7 +745,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsInvalidSectionIndex)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.sectionAssignments[0]
                     .sectionIndex = 100;
@@ -756,7 +756,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsInvalidMaterialIndex)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.sectionAssignments[0]
                     .materialIndex = 100;
@@ -767,7 +767,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsInvalidTextureIndex)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0]
                     .diffuseTextureIndex = 100;
@@ -778,7 +778,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsEmptyMaterialName)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0].name.clear();
             },
@@ -788,7 +788,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsDuplicateMaterialNames)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[1].name =
                     mapping.materials[0].name;
@@ -799,7 +799,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsMaterialNameWithSpaces)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0].name =
                     "invalid material";
@@ -810,7 +810,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsMaterialNameWithNewline)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0].name =
                     "material\nf 1 2 3";
@@ -821,7 +821,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsMaterialNameWithComment)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0].name =
                     "material#comment";
@@ -832,7 +832,7 @@ namespace wow::exporters
     TEST(ObjMaterialWriterTests, RejectsUnsupportedCoordinates)
     {
         expectInvalidMapping(
-            [](ObjMaterialMapping& mapping)
+            [](formats::obj::ObjMaterialMapping& mapping)
             {
                 mapping.materials[0].coordinates.source =
                     assets::TextureCoordinateSource::UV1;
@@ -844,7 +844,7 @@ namespace wow::exporters
     {
         void expectInvalidExportOptions(
             const std::string& materialLibrary,
-            const ObjWriteOptions& options = {})
+            const formats::obj::ObjWriteOptions& options = {})
         {
             auto model = makeModel();
 
@@ -858,7 +858,7 @@ namespace wow::exporters
             std::ostringstream output;
 
             const auto result =
-                ObjWriter::write(
+                formats::obj::ObjWriter::write(
                     output,
                     model.value(),
                     mapping.value(),
@@ -911,7 +911,7 @@ namespace wow::exporters
 
     TEST(ObjMaterialWriterTests, RejectsUV1Option)
     {
-        ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.uvChannel = 1;
 
@@ -922,7 +922,7 @@ namespace wow::exporters
 
     TEST(ObjMaterialWriterTests, RejectsInvalidUVChannel)
     {
-        ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.uvChannel = 100;
 
@@ -933,10 +933,10 @@ namespace wow::exporters
 
     TEST(ObjMaterialWriterTests, RejectsInvalidCoordinateSystem)
     {
-        ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.coordinateSystem =
-            static_cast<ObjCoordinateSystem>(255);
+            static_cast<formats::obj::ObjCoordinateSystem>(255);
 
         expectInvalidExportOptions(
             "test.mtl",
@@ -963,7 +963,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 overlappingModel.value(),
                 mapping.value(),
@@ -999,7 +999,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 incompleteModel.value(),
                 mapping.value(),
@@ -1035,7 +1035,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 incompleteModel.value(),
                 mapping.value(),
@@ -1070,7 +1070,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 emptySectionModel.value(),
                 mapping.value(),
@@ -1108,7 +1108,7 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -1140,7 +1140,7 @@ namespace wow::exporters
         output.setstate(std::ios::badbit);
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
@@ -1260,7 +1260,7 @@ namespace wow::exporters
         ASSERT_TRUE(mapping);
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 path,
                 model.value(),
                 mapping.value(),
@@ -1300,14 +1300,14 @@ namespace wow::exporters
         std::ostringstream output;
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 output,
                 model.value(),
                 mapping.value(),
                 "test.mtl"));
 
         ASSERT_TRUE(
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 path,
                 model.value(),
                 mapping.value(),
@@ -1339,7 +1339,7 @@ namespace wow::exporters
         ASSERT_TRUE(mapping);
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 path,
                 model.value(),
                 mapping.value(),
@@ -1373,7 +1373,7 @@ namespace wow::exporters
         mapping.value().sectionAssignments.clear();
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 path,
                 model.value(),
                 mapping.value(),
@@ -1414,7 +1414,7 @@ namespace wow::exporters
         mapping.value().materials[0].name.clear();
 
         const auto result =
-            ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 path,
                 model.value(),
                 mapping.value(),

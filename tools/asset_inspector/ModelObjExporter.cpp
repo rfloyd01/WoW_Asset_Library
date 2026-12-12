@@ -7,6 +7,8 @@
 
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
+#include "wow/exporters/m2/M2ObjExportCompatibility.h"
+#include "wow/loaders/AssetLoadingContext.h"
 
 namespace wow::tools
 {
@@ -45,11 +47,12 @@ namespace wow::tools
 
         std::cout << "Loading native model...\n";
 
+        loaders::AssetLoadingContext context;
         const auto loaded =
             loaders::WowExportModelLoader::load(
                 m2Path,
                 manifestPath,
-                exportRoot);
+                exportRoot, context);
 
         if (!loaded)
         {
@@ -121,7 +124,7 @@ namespace wow::tools
             m2Path.stem().string();
 
         options.geometryOptions.coordinateSystem =
-            exporters::ObjCoordinateSystem::YUp;
+            formats::obj::ObjCoordinateSystem::YUp;
 
         options.geometryOptions.uvChannel = 0;
         options.geometryOptions.flipV = true;
@@ -129,10 +132,18 @@ namespace wow::tools
         std::cout
             << "Exporting textured OBJ package...\n";
 
+        const auto compatibility = exporters::m2::M2ObjExportCompatibility::validate(resolved);
+        if (!compatibility)
+        {
+            printError(compatibility.error());
+            std::cerr << "\nModel export: FAILED\n";
+            return 1;
+        }
+
         const auto exported =
             exporters::ObjModelExporter::exportModel(
-                resolved,
-                *source.resourceIndex,
+                model,
+                context,
                 outputDirectory,
                 options);
 

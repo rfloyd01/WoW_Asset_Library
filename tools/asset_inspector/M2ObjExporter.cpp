@@ -16,7 +16,7 @@
 #include "wow/formats/m2/skin/SkinHeader.h"
 #include "wow/formats/m2/skin/SkinTopology.h"
 #include "wow/assembly/M2MeshAssembler.h"
-#include "wow/exporters/ObjWriter.h"
+#include "wow/formats/obj/ObjWriter.h"
 #include "wow/assets/MeshSection.h"
 #include "wow/assembly/M2SectionAssembler.h"
 #include "wow/formats/m2/skin/SkinSubmesh.h"
@@ -403,10 +403,10 @@ namespace wow::tools
             << "OBJ export\n"
             << "========================================\n\n";
 
-        exporters::ObjWriteOptions options;
+        formats::obj::ObjWriteOptions options;
 
         options.coordinateSystem =
-            exporters::ObjCoordinateSystem::YUp;
+            formats::obj::ObjCoordinateSystem::YUp;
 
         options.uvChannel = 0;
 
@@ -421,7 +421,7 @@ namespace wow::tools
             << '\n';
 
         const auto exportResult =
-            exporters::ObjWriter::write(
+            formats::obj::ObjWriter::write(
                 outputPath,
                 mesh,
                 options);

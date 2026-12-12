@@ -3,10 +3,11 @@
 #include <filesystem>
 
 #include "wow/core/Result.h"
-#include "wow/assembly/ResolvedM2Model.h"
-#include "wow/resource_management/AssetResourceIndex.h"
+#include "wow/assets/ModelAsset.h"
 #include "wow/exporters/ObjModelExportOptions.h"
 #include "wow/exporters/ObjModelExportReport.h"
+
+namespace wow::loaders { class AssetLoadingContext; }
 
 namespace wow::exporters
 {
@@ -17,8 +18,8 @@ namespace wow::exporters
         [[nodiscard]]
         static core::Result<ObjModelExportReport>
             exportModel(
-                const assembly::ResolvedM2Model& model,
-                const resource_management::AssetResourceIndex& index,
+                const assets::ModelAsset& model,
+                loaders::AssetLoadingContext& context,
                 const std::filesystem::path& outputDirectory,
                 const ObjModelExportOptions& options);
     };

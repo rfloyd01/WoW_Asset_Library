@@ -3,6 +3,7 @@
 #include "wow/sources/wowexport/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
 #include "wow/exporters/ObjModelExporter.h"
+#include "wow/loaders/AssetLoadingContext.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
 #include "wow/io/BinaryFile.h"
@@ -99,8 +100,9 @@ namespace wow::regression
                 if (temp.path().empty()) throw std::runtime_error("Cannot allocate temporary directory");
                 exporters::ObjModelExportOptions options;
                 options.filenameStem = model.stem().string();
+                loaders::AssetLoadingContext context(std::make_shared<resource_management::AssetResourceIndex>(*loaded.resourceIndex));
                 return timed([&]{ auto report = require(exporters::ObjModelExporter::exportModel(
-                    loaded.resolvedModel,*loaded.resourceIndex,temp.path(),options)); });
+                    loaded.resolvedModel.model,context,temp.path(),options)); });
             });
             measure("load_and_export", [&]{
                 tests::fixtures::TemporaryDirectory temp;
@@ -108,8 +110,9 @@ namespace wow::regression
                 exporters::ObjModelExportOptions options;
                 options.filenameStem = model.stem().string();
                 return timed([&]{
-                    auto result = require(loaders::WowExportModelLoader::load(model,manifest,root));
-                    auto report = require(exporters::ObjModelExporter::exportModel(result.resolvedModel,*result.resourceIndex,temp.path(),options));
+                    loaders::AssetLoadingContext context;
+                    auto result = require(loaders::WowExportModelLoader::loadAsset(model,manifest,root,context));
+                    auto report = require(exporters::ObjModelExporter::exportModel(result.model,context,temp.path(),options));
                 });
             });
         }

@@ -76,7 +76,8 @@ namespace wow::assets
         materials.reserve(drafts.size());
         for (auto& draft : drafts)
         {
-            batches.push_back({draft.sectionIndex, materials.size()});
+            batches.push_back({draft.sectionIndex, materials.size(),
+                draft.materialLayer, draft.renderingMetadataResolved});
             materials.push_back(std::move(draft.material));
         }
         return create(std::move(name), std::move(mesh), std::move(batches), std::move(materials));

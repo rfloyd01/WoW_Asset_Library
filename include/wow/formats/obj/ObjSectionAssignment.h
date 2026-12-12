@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace wow::exporters
+namespace wow::formats::obj
 {
     struct ObjSectionAssignment
     {

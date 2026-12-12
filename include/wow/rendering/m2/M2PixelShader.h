@@ -8,7 +8,7 @@ namespace wow::rendering::m2
 {
     enum class M2PixelShader : std::uint8_t
     {
-#define WOW_M2_SHADER(name, id) name = id,
+#define WOW_M2_SHADER(name, id, ...) name = id,
 #include "wow/rendering/m2/M2PixelShaderCatalog.inc"
 #undef WOW_M2_SHADER
         Unknown = 255
@@ -17,12 +17,12 @@ namespace wow::rendering::m2
     namespace detail
     {
         inline constexpr auto pixelShaderIds = std::array{
-#define WOW_M2_SHADER(name, id) M2PixelShader::name,
+#define WOW_M2_SHADER(name, id, ...) M2PixelShader::name,
 #include "wow/rendering/m2/M2PixelShaderCatalog.inc"
 #undef WOW_M2_SHADER
         };
         inline constexpr auto pixelShaderNames = std::array{
-#define WOW_M2_SHADER(name, id) std::string_view{#name},
+#define WOW_M2_SHADER(name, id, ...) std::string_view{#name},
 #include "wow/rendering/m2/M2PixelShaderCatalog.inc"
 #undef WOW_M2_SHADER
         };

@@ -1,0 +1,215 @@
+﻿WoWAssetLibrary validation
+
+Started: 12/11/2026 16:31:08
+Repository: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary
+Export root: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export
+Artifacts: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\generated\20261211-163108-7b26a1b5
+
+=== Git branch ===
+git branch | --show-current
+feature/refactor
+Exit code: 0
+[PASS] Git branch
+Elapsed: 00:00:00.0803573
+
+=== Git commit ===
+git rev-parse | HEAD
+87bbc11be8b2ad43b60adb2f6baa7b1dc8177a72
+Exit code: 0
+[PASS] Git commit
+Elapsed: 00:00:00.0817367
+
+=== Initial Git status ===
+git status | --short
+Exit code: 0
+[PASS] Initial Git status
+Elapsed: 00:00:00.1017682
+[SKIP] Build x64-debug
+[SKIP] Tests x64-debug
+[SKIP] Build x64-release
+[SKIP] Tests x64-release
+[SKIP] Functional inspections and exports
+
+=== Benchmark run 1 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164000,0.166350,0.167640,0.177900
+M2_SKIN_parse_and_assemble_memory,0.041000,0.043950,0.044095,0.048000
+manifest_aware_load,0.399200,0.407100,0.408325,0.424200
+BLP_read_parse_decode_all_mips,4.566300,4.716900,4.850620,7.027100
+OBJ_MTL_TGA_export,12.480500,13.272200,13.330360,14.849900
+load_and_export,13.369600,14.171150,14.138975,15.244500
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164700,0.167350,0.168615,0.179900
+M2_SKIN_parse_and_assemble_memory,0.031900,0.033300,0.036660,0.053800
+manifest_aware_load,0.414200,0.424200,0.422630,0.431000
+BLP_read_parse_decode_all_mips,25.493400,25.660400,25.881130,27.124800
+OBJ_MTL_TGA_export,35.593100,36.813500,36.846600,38.211800
+load_and_export,36.027400,36.737900,36.923220,38.807300
+Exit code: 0
+[PASS] Benchmark run 1 of 5
+Elapsed: 00:00:03.3186501
+
+=== Benchmark run 2 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.162700,0.165450,0.167095,0.192300
+M2_SKIN_parse_and_assemble_memory,0.041300,0.041800,0.042075,0.044500
+manifest_aware_load,0.404000,0.406650,0.410905,0.468200
+BLP_read_parse_decode_all_mips,4.515800,4.626950,4.668545,4.923000
+OBJ_MTL_TGA_export,12.455400,13.151750,13.176635,14.137800
+load_and_export,12.827100,13.815650,24.404230,73.723300
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164100,0.166050,0.166055,0.168700
+M2_SKIN_parse_and_assemble_memory,0.031600,0.031900,0.032080,0.035000
+manifest_aware_load,0.415700,0.422150,0.425335,0.445900
+BLP_read_parse_decode_all_mips,24.652300,25.446100,25.929015,33.606500
+OBJ_MTL_TGA_export,35.724400,36.401000,36.553905,38.032900
+load_and_export,36.010900,36.776150,37.177685,41.411300
+Exit code: 0
+[PASS] Benchmark run 2 of 5
+Elapsed: 00:00:03.4871624
+
+=== Benchmark run 3 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164400,0.167450,0.168635,0.176200
+M2_SKIN_parse_and_assemble_memory,0.041300,0.042350,0.042905,0.052300
+manifest_aware_load,0.398700,0.410200,0.409270,0.431600
+BLP_read_parse_decode_all_mips,4.331400,4.684500,4.710615,5.164600
+OBJ_MTL_TGA_export,12.528600,13.141000,13.130780,13.670200
+load_and_export,12.904700,13.588150,13.595635,14.101700
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.165500,0.167500,0.168580,0.176200
+M2_SKIN_parse_and_assemble_memory,0.042000,0.044100,0.045100,0.060600
+manifest_aware_load,0.416900,0.427200,0.430635,0.499900
+BLP_read_parse_decode_all_mips,25.499000,26.095050,26.194485,27.239500
+OBJ_MTL_TGA_export,36.689700,37.432350,37.885550,42.000600
+load_and_export,36.017700,36.859150,37.013380,39.663300
+Exit code: 0
+[PASS] Benchmark run 3 of 5
+Elapsed: 00:00:03.2989826
+
+=== Benchmark run 4 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.161600,0.164900,0.166125,0.176700
+M2_SKIN_parse_and_assemble_memory,0.041400,0.041850,0.042395,0.049500
+manifest_aware_load,0.391000,0.397850,0.399635,0.422600
+BLP_read_parse_decode_all_mips,4.464900,4.647600,4.666780,4.968800
+OBJ_MTL_TGA_export,12.500500,13.109450,13.118140,14.093300
+load_and_export,13.292900,14.332100,14.471640,18.239400
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.163900,0.168500,0.170540,0.193700
+M2_SKIN_parse_and_assemble_memory,0.032200,0.032400,0.035410,0.087100
+manifest_aware_load,0.398800,0.410700,0.410850,0.430800
+BLP_read_parse_decode_all_mips,25.974300,26.364250,26.524570,28.512700
+OBJ_MTL_TGA_export,35.668500,36.791400,42.341360,82.280000
+load_and_export,36.060800,37.270500,37.567575,39.711700
+Exit code: 0
+[PASS] Benchmark run 4 of 5
+Elapsed: 00:00:03.4660838
+
+=== Benchmark run 5 of 5 ===
+C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\out\build\x64-release\tests\regression\wow_regression_benchmark.exe C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\resources\models\wow.export | C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\tests\regression\baselines
+Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.161700,0.165050,0.168780,0.221300
+M2_SKIN_parse_and_assemble_memory,0.040600,0.041000,0.043760,0.086500
+manifest_aware_load,0.400900,0.406850,0.408730,0.438000
+BLP_read_parse_decode_all_mips,4.639700,4.790400,5.297515,14.468500
+OBJ_MTL_TGA_export,12.529100,13.489000,13.443565,15.217100
+load_and_export,13.040500,13.456400,13.471825,14.139100
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.164700,0.167100,0.169685,0.202700
+M2_SKIN_parse_and_assemble_memory,0.033000,0.033100,0.033635,0.042600
+manifest_aware_load,0.406700,0.419150,0.419170,0.435400
+BLP_read_parse_decode_all_mips,24.828100,25.536700,25.628400,26.478900
+OBJ_MTL_TGA_export,35.966500,36.328150,36.999975,41.045100
+load_and_export,36.180900,37.284200,37.314865,39.870800
+Exit code: 0
+[PASS] Benchmark run 5 of 5
+Elapsed: 00:00:03.2898188
+
+Asset                   Operation                         MeanMedianMs       SampleStdDevMs
+-----                   ---------                         ------------       --------------
+DesolaceRock01          M2_SKIN_read                           0.16584  0.00106207344378814
+DesolaceRock01          M2_SKIN_parse_and_assemble_memory      0.04219  0.00109624358607018
+DesolaceRock01          manifest_aware_load                    0.40573  0.00463823781192816
+DesolaceRock01          BLP_read_parse_decode_all_mips         4.69327   0.0643304321452919
+DesolaceRock01          OBJ_MTL_TGA_export                    13.23268    0.156046702143942
+DesolaceRock01          load_and_export                       13.87269    0.373379785540139
+SwampSorrowCanopyTree02 M2_SKIN_read                            0.1673 0.000878208403512518
+SwampSorrowCanopyTree02 M2_SKIN_parse_and_assemble_memory      0.03496  0.00513984435562012
+SwampSorrowCanopyTree02 manifest_aware_load                    0.42068  0.00630481958504762
+SwampSorrowCanopyTree02 BLP_read_parse_decode_all_mips         25.8205    0.392871345035496
+SwampSorrowCanopyTree02 OBJ_MTL_TGA_export                    36.75328    0.439047936733563
+SwampSorrowCanopyTree02 load_and_export                       36.98558    0.269974148299423
+
+
+
+
+=== Unstaged whitespace ===
+git diff | --check
+Exit code: 0
+[PASS] Unstaged whitespace
+Elapsed: 00:00:00.1119362
+
+=== Staged whitespace ===
+git diff | --cached | --check
+Exit code: 0
+[PASS] Staged whitespace
+Elapsed: 00:00:00.0821438
+
+=== Committed snapshots unchanged ===
+git diff | --exit-code | HEAD | -- | tests/regression/baselines
+Exit code: 0
+[PASS] Committed snapshots unchanged
+Elapsed: 00:00:00.0796379
+
+=== Snapshot directory status ===
+git status | --short | --untracked-files=all | -- | tests/regression/baselines
+Exit code: 0
+[PASS] Snapshot directory status
+Elapsed: 00:00:00.0951322
+
+=== Final Git status ===
+git status | --short
+Exit code: 0
+[PASS] Final Git status
+Elapsed: 00:00:00.0995327
+
+=== SUMMARY ===
+Passed: 13
+Expected failures: 0
+Failed: 0
+Intentional skips: 5
+Missing prerequisites: 0
+Duration: 00:00:17.6396240
+Overall automated result: PASS (executed checks only; review skipped and manual checks)
+Log: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\ValidationResults.log
+Artifacts: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\generated\20261211-163108-7b26a1b5

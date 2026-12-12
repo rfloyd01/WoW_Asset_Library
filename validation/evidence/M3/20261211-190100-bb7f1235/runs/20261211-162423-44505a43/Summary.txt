@@ -1,0 +1,12 @@
+﻿Elapsed: 00:00:00.1077534
+
+=== SUMMARY ===
+Passed: 42
+Expected failures: 1
+Failed: 0
+Intentional skips: 1
+Missing prerequisites: 0
+Duration: 00:00:45.8301125
+Overall automated result: PASS (executed checks only; review skipped and manual checks)
+Log: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\ValidationResults.log
+Artifacts: C:\Users\Bobby\Documents\Coding\C++\WoWAssetLibrary\validation\generated\20261211-162423-44505a43

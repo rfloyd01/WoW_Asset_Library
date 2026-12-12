@@ -1,3 +1,4 @@
+#include "InspectorParsing.h"
 #include <utility>
 
 #include "SkinInspector.h"
@@ -550,8 +551,7 @@ namespace wow::tools
             }
 
             auto containerResult =
-                formats::m2::M2ContainerParser::parseOwned(
-                    std::move(fileResult).value().releaseData());
+                parsing::container(std::move(fileResult).value());
 
             if (!containerResult)
             {
@@ -560,8 +560,7 @@ namespace wow::tools
             }
 
             auto headerResult =
-                formats::m2::M2HeaderParser::parse(
-                    containerResult.value().modelData());
+                parsing::header(containerResult.value());
 
             if (!headerResult)
             {
@@ -1477,7 +1476,7 @@ namespace wow::tools
         const auto& file = fileResult.value();
 
         const auto headerResult =
-            SkinHeaderParser::parse(file.data());
+            parsing::skinHeader(file);
 
         if (!headerResult)
         {
@@ -1503,9 +1502,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto topologyResult =
-            SkinTopologyParser::parse(
-                file.data(),
-                header);
+            parsing::topology(file, header);
 
         if (!topologyResult)
         {
@@ -1532,9 +1529,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto submeshResult =
-            formats::m2::skin::SkinSubmeshParser::parse(
-                file.data(),
-                header.submeshes);
+            parsing::submeshes(file, header);
 
         if (!submeshResult)
         {

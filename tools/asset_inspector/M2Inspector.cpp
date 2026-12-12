@@ -1,3 +1,4 @@
+#include "InspectorParsing.h"
 #include <utility>
 
 #include "M2Inspector.h"
@@ -1446,8 +1447,7 @@ namespace wow::tools
         }
 
         const auto containerResult =
-            M2ContainerParser::parseOwned(
-                std::move(fileResult).value().releaseData());
+            parsing::container(std::move(fileResult).value());
 
         if (!containerResult)
         {
@@ -1472,7 +1472,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto headerResult =
-            M2HeaderParser::parse(container.modelData());
+            parsing::header(container);
 
         if (!headerResult)
         {
@@ -1498,9 +1498,7 @@ namespace wow::tools
             << "========================================\n";
 
         const auto vertexResult =
-            M2VertexParser::parse(
-                container.modelData(),
-                header.vertices);
+            parsing::vertices(container, header);
 
         if (!vertexResult)
         {

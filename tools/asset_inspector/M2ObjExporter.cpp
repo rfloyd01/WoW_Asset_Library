@@ -1,3 +1,4 @@
+#include "InspectorParsing.h"
 #include <utility>
 
 #include "M2ObjExporter.h"
@@ -227,8 +228,7 @@ namespace wow::tools
         }
 
         const auto containerResult =
-            formats::m2::M2ContainerParser::parseOwned(
-                std::move(m2FileResult).value().releaseData());
+            parsing::container(std::move(m2FileResult).value());
 
         if (!containerResult)
         {
@@ -241,8 +241,7 @@ namespace wow::tools
             containerResult.value();
 
         const auto headerResult =
-            formats::m2::M2HeaderParser::parse(
-                container.modelData());
+            parsing::header(container);
 
         if (!headerResult)
         {
@@ -255,9 +254,7 @@ namespace wow::tools
             headerResult.value();
 
         const auto verticesResult =
-            formats::m2::M2VertexParser::parse(
-                container.modelData(),
-                header.vertices);
+            parsing::vertices(container, header);
 
         if (!verticesResult)
         {
@@ -291,8 +288,7 @@ namespace wow::tools
             skinFileResult.value();
 
         const auto skinHeaderResult =
-            formats::m2::skin::SkinHeaderParser::parse(
-                skinFile.data());
+            parsing::skinHeader(skinFile);
 
         if (!skinHeaderResult)
         {
@@ -302,9 +298,7 @@ namespace wow::tools
         }
 
         const auto topologyResult =
-            formats::m2::skin::SkinTopologyParser::parse(
-                skinFile.data(),
-                skinHeaderResult.value());
+            parsing::topology(skinFile, skinHeaderResult.value());
 
         if (!topologyResult)
         {
@@ -326,9 +320,7 @@ namespace wow::tools
             << "SKIN parsing: PASSED\n";
 
         auto submeshResult =
-            formats::m2::skin::SkinSubmeshParser::parse(
-                skinFile.data(),
-                skinHeaderResult.value().submeshes);
+            parsing::submeshes(skinFile, skinHeaderResult.value());
 
         if (!submeshResult)
         {

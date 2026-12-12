@@ -1,5 +1,6 @@
 add_executable(wow_asset_inspector
     main.cpp
+    BlpInspector.cpp
     BlpInventory.cpp
     M2Inspector.cpp
     SkinInspector.cpp

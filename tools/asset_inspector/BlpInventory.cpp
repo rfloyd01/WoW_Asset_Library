@@ -1,3 +1,4 @@
+#include "BlpFormatPresentation.h"
 #include "BlpInventory.h"
 #include <wow/formats/blp/BlpParser.h>
 
@@ -71,58 +72,16 @@ namespace wow::tools
             return extension == ".blp";
         }
 
-        const char* formatName(const FormatKey& key)
-        {
-            if (key.type == 0)
-            {
-                return "JPEG";
-            }
-
-            if (key.type != 1)
-            {
-                return "Unknown type";
-            }
-
-            switch (key.encoding)
-            {
-            case 1:
-                return "Indexed8";
-
-            case 2:
-            {
-                switch (key.alphaEncoding)
-                {
-                case 0:
-                    return "BC1 / DXT1";
-
-                case 1:
-                    return "BC2 / DXT3";
-
-                case 7:
-                    return "BC3 / DXT5";
-
-                default:
-                    return "Unknown DXT";
-                }
-            }
-
-            case 3:
-                return "BGRA8";
-
-            default:
-                return "Unknown encoding";
-            }
-        }
-
-        bool isSupported(const FormatKey& key)
-        {
+        formats::blp::BlpHeader inventoryHeader(const FormatKey& key) {
             formats::blp::BlpHeader header{};
             header.type = static_cast<formats::blp::BlpContentType>(key.type);
             header.encoding = static_cast<formats::blp::BlpEncoding>(key.encoding);
             header.alphaDepth = key.alphaDepth;
             header.alphaEncoding = key.alphaEncoding;
-            return static_cast<bool>(formats::blp::BlpParser::classifyFormat(header));
+            return header;
         }
+        const char* formatName(const FormatKey& key) { return inventoryFormatName(inventoryHeader(key)); }
+        bool isSupported(const FormatKey& key) { return static_cast<bool>(formats::blp::BlpParser::classifyFormat(inventoryHeader(key))); }
     }
 
     int runBlpInventory(

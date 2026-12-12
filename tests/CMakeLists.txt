@@ -16,6 +16,7 @@ FetchContent_MakeAvailable(googletest)
 add_subdirectory(regression)
 
 add_executable(wow_asset_tests
+    tools/InspectorCliTests.cpp
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
     assets/TextureAssetTests.cpp
@@ -93,6 +94,8 @@ add_executable(wow_asset_tests
     regression/SnapshotCaptureTests.cpp
     regression/SnapshotComparisonTests.cpp
 )
+
+target_include_directories(wow_asset_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/asset_inspector")
 
 target_link_libraries(wow_asset_tests PRIVATE
     wow::assets

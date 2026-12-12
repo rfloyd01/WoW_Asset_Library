@@ -1,0 +1,95 @@
+﻿{
+    "BenchmarkWaiver":  true,
+    "Runs":  [
+                 {
+                     "Run":  "20261211-193809-183848f2",
+                     "Status":  "Passed"
+                 },
+                 {
+                     "Run":  "20261211-200319-8aa75c6f",
+                     "Status":  "Passed"
+                 }
+             ],
+    "CleanupHead":  "845cdd6d09b659257ca317756fa8f3c4ec64014d",
+    "CleanupGitStatus":  [
+                             " M docs/ArchitecturalFindings.md",
+                             " M docs/Architecture.md",
+                             " M docs/RefactoringRoadmap.md",
+                             " M docs/RegressionBaseline.md",
+                             " M validation/ClearValidationArtifacts.ps1",
+                             " M validation/README.md"
+                         ],
+    "Files":  [
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "471C1B4F53A261BA283CF713671BF80F4B946E92FA0A2A690E4DD85EB9666382"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "B2C8E838DA4A73518532953D78403790A3088628F9D0AEAF8B7DB236C956BCCD"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "31D13C9F0DF93F1E2D06B25BD4AA212BB0701CC596A07A6C95BA4EEABA9F5B60"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "0D250F91547CB84F54BFCE7CE3EAC651DAED03B590F985AD1996310DC29A06E7"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "343CF426800A10C21A18211B7FA9DCB809D2F9DF9DACEBEB332F7BB0DB4755A6"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/BenchmarkSummary.csv",
+                      "SHA256":  "A058C342827D0CE2B28E12B42476234EA68929B2ED5F59537FA72AB3E45E118B"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/Summary.txt",
+                      "SHA256":  "094AD15A0150E0ABF9CBBE706A7144CECC5CD10A3D8471376283275E5E0B18F6"
+                  },
+                  {
+                      "Path":  "runs/20261211-193809-183848f2/ValidationResults.txt",
+                      "SHA256":  "D503FBD2A2F991717BC903CC7903209E8C4FBD84C2830523CE7A4F91A6BB1CCD"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Benchmark-run-1-of-5.csv",
+                      "SHA256":  "E6F4B0DE0A85E789D6F2E544D1131DC10894A3AE416C7CB2DCA3485AE8529A39"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Benchmark-run-2-of-5.csv",
+                      "SHA256":  "9DC0C92AAED36336FABBD09F0BEA697E528C75D8442628126195051892C25624"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Benchmark-run-3-of-5.csv",
+                      "SHA256":  "023749A8B62704B9D90F60D64B2FBE2054BEA98D31AA6ECFE5F0B17D0B928847"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Benchmark-run-4-of-5.csv",
+                      "SHA256":  "610B2225C1443A1597A02B65BD390CBA68D23AA96FF5C61FD9B588C2E4AA2473"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Benchmark-run-5-of-5.csv",
+                      "SHA256":  "A9137DB7EFA024632EC514AD878E6E392CDD81097E6858B40D517A36F655E890"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/BenchmarkSummary.csv",
+                      "SHA256":  "1912B3278397053AED1862E4CF4836F81C52147BCE29445F36219770117CAAEE"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/Summary.txt",
+                      "SHA256":  "8BD474702FF9500C58D7F733C21296E2DCA1B728CC9E98AD8E0F0575C0ED0A76"
+                  },
+                  {
+                      "Path":  "runs/20261211-200319-8aa75c6f/ValidationResults.txt",
+                      "SHA256":  "012D412DABA3F3B4B8D3D575E0BFAA898AD9F98B79C2D724E5FE6F84CF439E0A"
+                  },
+                  {
+                      "Path":  "LatestValidation.txt",
+                      "SHA256":  "012D412DABA3F3B4B8D3D575E0BFAA898AD9F98B79C2D724E5FE6F84CF439E0A"
+                  }
+              ],
+    "Note":  "Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.",
+    "Milestone":  "M3",
+    "PreservedAt":  "2026-12-11T20:12:15.2503978-05:00"
+}

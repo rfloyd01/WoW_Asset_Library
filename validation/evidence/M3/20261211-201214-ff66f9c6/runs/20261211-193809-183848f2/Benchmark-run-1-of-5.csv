@@ -1,0 +1,19 @@
+﻿Warm-cache benchmark: 3 warmups, 20 measured iterations per operation
+
+Asset: DesolaceRock01
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.169400,0.173850,0.175375,0.192800
+M2_SKIN_parse_and_assemble_memory,0.042700,0.044000,0.044495,0.052300
+manifest_aware_load,0.405900,0.417500,0.417950,0.435700
+BLP_read_parse_decode_all_mips,4.986800,5.557550,5.875250,7.326700
+OBJ_MTL_TGA_export,12.997200,14.790300,14.718685,16.863300
+load_and_export,13.479300,14.365450,14.731465,19.585700
+
+Asset: SwampSorrowCanopyTree02
+operation,min_ms,median_ms,mean_ms,max_ms
+M2_SKIN_read,0.170600,0.173850,0.174170,0.182800
+M2_SKIN_parse_and_assemble_memory,0.032400,0.032700,0.032820,0.033700
+manifest_aware_load,0.424600,0.433100,0.436885,0.470100
+BLP_read_parse_decode_all_mips,25.784600,26.839400,26.828840,28.371700
+OBJ_MTL_TGA_export,36.702300,38.347850,38.558305,41.112500
+load_and_export,37.083400,39.672500,43.253245,73.279700

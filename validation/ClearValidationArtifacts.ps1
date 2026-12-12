@@ -1,6 +1,7 @@
-[CmdletBinding(SupportsShouldProcess=$true)]
+﻿[CmdletBinding(SupportsShouldProcess=$true)]
 param([Parameter(Mandatory=$true)][ValidatePattern('^M[0-9]+$')][string]$Milestone,
-      [string[]]$AllowLegacyRun = @())
+      [string[]]$AllowLegacyRun = @(),
+      [switch]$AllowNoBenchmarks)
 $ErrorActionPreference = 'Stop'
 # Run only after validation has stopped. Never touch references or native inputs.
 function Inventory([string]$Path) {
@@ -64,7 +65,10 @@ foreach ($run in @(Get-ChildItem -LiteralPath $generated -Directory -Force -Erro
         $plan += [pscustomobject]@{Source=$file.FullName; Path=('runs/'+$run.Name+'/'+$file.Name); SHA256=(Get-FileHash -LiteralPath $file.FullName).Hash}
     }
 }
-if (!($plan | Where-Object { $_.Path -like '*/BenchmarkSummary.csv' })) { throw 'No complete benchmark evidence found; milestone cleanup refused.' }
+if (!($plan | Where-Object { $_.Path -like '*/BenchmarkSummary.csv' })) {
+    if (!$AllowNoBenchmarks) { throw 'No complete benchmark evidence found; use -AllowNoBenchmarks only after reviewing the intentional benchmark deferral.' }
+    Write-Warning 'Benchmark evidence requirement explicitly waived; correctness evidence is still required.'
+}
 $plan += [pscustomobject]@{Source=$log;Path='LatestValidation.log';SHA256=(Get-FileHash -LiteralPath $log).Hash}
 # Preserve the latest complete log for test counts, hash checks and provenance.
 $batch = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8)
@@ -85,7 +89,7 @@ foreach ($entry in $plan) {
 # Use .txt so the existing archive's log exclusion does not drop this evidence.
 Rename-Item -LiteralPath (Join-Path $dest 'LatestValidation.log') -NewName 'LatestValidation.txt'
 $plan[-1].Path = 'LatestValidation.txt'
-$manifest = @{Milestone=$Milestone;PreservedAt=(Get-Date -Format o);CleanupHead=$commit;CleanupGitStatus=$status;Note='Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.';Runs=$runRecords;Files=@($plan | Select-Object Path,SHA256)}
+$manifest = @{Milestone=$Milestone;PreservedAt=(Get-Date -Format o);CleanupHead=$commit;CleanupGitStatus=$status;Note='Cleanup HEAD is not necessarily the tested revision. Older runs may lack individual provenance.';BenchmarkWaiver=[bool]$AllowNoBenchmarks;Runs=$runRecords;Files=@($plan | Select-Object Path,SHA256)}
 $manifestPath = Join-Path $dest 'EvidenceManifest.json'
 $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 $verified = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json

@@ -33,24 +33,24 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-027 | P2 | Vertex attribute validation | W3.2 | Resolved |
 | F-028 | P2 | Mesh section ownership | W3.3/W5.1 | W3.3 resolved; W5.1 open |
 | F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 and W3.2 resolved |
-| F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | W3.6–7 established; W4.6–10 open |
+| F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | W3.6–7 established; W4.6–10 open | Partial; complete expressions future functionality |
 | F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | W3.7–9 ownership resolved; W5.5 open |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | W3.5 established; W6.2 open |
-| F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open |
+| F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open | Resolved for W3/W4 scope |
 | F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Open |
 | F-035 | P2 | Common asset ownership contracts | W3.10 | Resolved |
 | F-036 | P2 | Canonical coordinates | W3.4 | Partially addressed; source convention evidence pending |
 | F-037 | P3 | Common asset header consolidation | W3.1 | Resolved |
-| F-038 | P1 | Rendering semantics in assembly | W4.1–6 | Open |
-| F-039 | P2 | Shader definition/trait consolidation | W4.2–3 | Partial / candidate \|
-| F-040 | P3 | Known shader range checks | W4.4 | Partial / candidate \|
-| F-041 | P2 | Shader names and metadata tables | W4.2–4 | Partial / candidate \|
-| F-042 | P2 | Native material/texture flags | W4.5 | Open |
-| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open |
-| F-044 | P2 | Redundant dependency information | W4.7–10 | Open |
+| F-038 | P1 | Rendering semantics in assembly | W4.1–6 | Open | Resolved for W4 interpretation scope |
+| F-039 | P2 | Shader definition/trait consolidation | W4.2–3 | Partial / candidate \| Resolved for W4 scope |
+| F-040 | P3 | Known shader range checks | W4.4 | Partial / candidate \| Resolved for W4 scope |
+| F-041 | P2 | Shader names and metadata tables | W4.2–4 | Partial / candidate \| Resolved for W4 scope |
+| F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
+| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open | W4 projection resolved; W5.4 integration open |
+| F-044 | P2 | Redundant dependency information | W4.7–10 | Open | Partial; review W5.7–8 |
 | F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Open |
 | F-046 | P3 | Intermediate index allocation | W5.1–2 | Open |
-| F-047 | P2 | Resolution completeness | W4.10 | Open |
+| F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
 | F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Native representations addressed; W5.3 open |
 | F-049 | P3 | Filesystem normalization | W1.9 | Resolved |
 | F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
@@ -311,3 +311,13 @@ W4.5–W4.6 accepted and committed following user-reported Debug validation. W4.
 ## W4.9–W4.10 — Analysis and resolution candidate
 
 W4.7–8 accepted and committed after user-reported Debug tests. Common ShaderAnalysis derives calculation and preview dependencies from known facts; native preview dependency analysis delegates to it. Structural equality remains provenance-sensitive and semantic equivalence remains false. Explicit rendering/binding metadata predicates preserve existing compatibility results; complete shader semantics are not asserted. F-033 and F-047 advanced; F-030 remains partial and F-044 remains open for retained diagnostic aggregates and later diagnostic ownership review. No intentional output or snapshot changes. Expected 1,874 Debug tests (+2); local validation pending. W4 exit requires Debug and Release tests, RunValidation.ps1, four-model regression, expected Waterfall rejection, five-run comparison against W3, and architectural audit. No new milestone tag.
+
+## W4 final acceptance — 2026-12-11
+
+Static audit of condensed archive at `845cdd6d09b659257ca317756fa8f3c4ec64014d`: all 339 manifest hashes verified. Both committed regression JSON snapshots match the preceding W3 condensed archive byte-for-byte. Rendering has eight registered production and twelve registered test translation units; no direct rendering includes of assembly, resources or exporters, or obsolete assembly resolver includes found in the inspected source trees. The 37 pixel and 19 vertex catalog rows centralize identifiers and metadata. Common shader/material projection is geometry-independent; assembly retains reference validation and orchestration. ShaderAnalysis derives known calculation and preview facts; structural equality preserves provenance, and complete semantics and semantic equivalence remain unsupported. Metadata predicates retain compatibility wrappers.
+
+User reports successful Debug/Release tests, validation script execution and visual checks of all four reference assets in Blender. Expected final count is 1,874 per configuration; exact final counts, individual CLI outcomes and validation summary were not supplied for independent verification. No independent MSVC build or runtime execution performed. No snapshot regeneration. W4 implementation accepted for scheduled refactoring scope; final documentation and cleanup remain local actions. M3 tag remains reserved for W5 completion.
+
+Finding dispositions: F-033, F-038–42 and F-047 resolved for scheduled W4 scope. F-043 rendering projection resolved; W5.4 integration remains. F-030 partial: complete shader expressions are future functionality, not inferred from recognition. F-044 partial: native/common dependency aggregation and stored all/effective-preview diagnostic masks remain; review during W5.7–8 optional diagnostics and retained-copy reduction. Existing diagnostic consumers and compatibility wrappers remain transitional. Other findings unchanged.
+
+Validation policy superseding earlier prospective requirements: normalize delivered non-Markdown source/build file timestamps per package; run full Debug tests per package. At each workstream exit run Debug and Release tests, automated regression and four-reference-asset checks, Blender review, architectural audit and documentation reconciliation. Use `validation/RunValidation.ps1 -SkipBenchmarks` for routine workstream acceptance. Routine five-run benchmarks are deferred by user; retain existing infrastructure and historical W3 accepted performance baseline. Revisit on material slowdown, algorithmic/resource-management risk or representative post-refactor workloads. No new performance acceptance or timing claims. Cleanup must preserve successful validation evidence; explicit benchmark waiver permits cleanup without a complete benchmark set but never permits partial benchmark artifacts or failed runs. Cleanup script change is a local validation candidate, not independently executed.

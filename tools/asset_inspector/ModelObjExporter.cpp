@@ -80,7 +80,7 @@ namespace wow::tools
             << source.skinPath << '\n'
 
             << "Registered resources: "
-            << source.resourceIndex.size() << '\n'
+            << source.resourceIndex->size() << '\n'
 
             << "Vertices:             "
             << model.vertexCount() << '\n'
@@ -132,7 +132,7 @@ namespace wow::tools
         const auto exported =
             exporters::ObjModelExporter::exportModel(
                 resolved,
-                source.resourceIndex,
+                *source.resourceIndex,
                 outputDirectory,
                 options);
 

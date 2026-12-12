@@ -177,10 +177,10 @@ Exit gate: Authoritative common reconstruction with temporary compatibility only
 
 ### W6 — Resource management
 
-- [ ] W6.1 — Rename module
-- [ ] W6.2 — Identity/path policy
-- [ ] W6.3 — Atomic batch registration
-- [ ] W6.4 — Index primary models
+- [x] W6.1 — Rename module
+- [x] W6.2 — Identity/path policy
+- [x] W6.3 — Atomic batch registration
+- [x] W6.4 — Index primary models
 - [ ] W6.5 — Binary resource ownership
 - [ ] W6.6 — Provider interface
 - [ ] W6.7 — Filesystem provider
@@ -418,3 +418,8 @@ W5 implementation and source audit accepted for scheduled scope. Preserve final 
 ## W6.1–W6.4 implementation candidate
 
 Module renamed to `wow::resource_management` (source, headers, tests and consumers); top-level resource data unchanged. Each index has an explicit logical dataset (default `wow.export` for existing consumers). Numeric identity wins; exact manifest-relative aliases resolve within that dataset; unknown filenames remain logical fallback identities. Physical paths retain existing absolute lexical normalization, without case folding or symlink resolution. Batch registration journals new forward/reverse entries and aliases, rolling back on errors and exceptions without copying the index. Primary M2 registration joins dependency registration when the actual model path is supplied; manifest-only inspection remains unchanged. Primary model aliases are not inferred from physical paths. F-032/F-050/F-051/F-055 implementation candidates pending validation; W6.5–W6.10 and unrelated findings remain open. Expected 1,884 tests (three new tests), not verified on Windows. Debug full suite required; Release, snapshots, four-model visual validation deferred to W6 exit. Benchmarks intentionally deferred.
+
+
+## W6.5–W6.8 implementation checkpoint
+
+W6.1–W6.4 accepted by user following local validation and commit. W6.5–W6.8 candidate: move-only BinaryResource transfers vector storage from BinaryFile to owning parsers without copying. ResourceProvider exposes synchronous identity-based acquisition; FilesystemResourceProvider canonicalizes identities through a shared const index, resolves regular files and returns owning bytes. Explicit path acquisition remains available for existing path-based consumers. Manifest-aware loading accepts an optional caller-owned mutable index and returns shared const ownership; default calls create an isolated index. Registration is atomic, but successful registration remains visible even if subsequent parsing fails. No concurrent mutation is supported. Existing diagnostic assembly remains intact. F-005 partially addressed; cache and loading-context work remain W6.9/W7. F-056/F-061 remain open. Expected four additional tests; full Debug validation pending. Release, regression and visual checks deferred to W6 exit; routine benchmarks deferred. No new milestone tag.

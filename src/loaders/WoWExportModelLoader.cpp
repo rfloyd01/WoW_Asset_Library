@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "wow/core/Error.h"
-#include "wow/io/BinaryFile.h"
+#include "wow/resource_management/FilesystemResourceProvider.h"
 
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2Container.h"
@@ -156,7 +156,8 @@ namespace wow::loaders
         WowExportModelLoader::load(
             const std::filesystem::path& m2Path,
             const std::filesystem::path& manifestPath,
-            const std::filesystem::path& exportRoot)
+            const std::filesystem::path& exportRoot,
+            std::shared_ptr<resource_management::AssetResourceIndex> resourceIndex)
     {
         if (m2Path.empty())
         {
@@ -177,20 +178,22 @@ namespace wow::loaders
             return LoadResult::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
         }
 
-        resource_management::AssetResourceIndex resourceIndex;
+        if (!resourceIndex)
+            resourceIndex = std::make_shared<resource_management::AssetResourceIndex>();
+        resource_management::FilesystemResourceProvider provider(resourceIndex);
 
         auto registration =
             resource_management::WowExportManifestLoader::
             registerResources(
                 manifest.value(),
-                resourceIndex, m2Path);
+                *resourceIndex, m2Path);
 
         if (!registration)
         {
             return LoadResult::failure(core::withContext(std::move(registration).error(), "Model loading [resource registration]"));
         }
 
-        auto m2File = io::BinaryFile::load(m2Path);
+        auto m2File = provider.read({resourceIndex->dataset(), manifest.value().fileDataId, {}});
 
         if (!m2File)
         {
@@ -233,14 +236,14 @@ namespace wow::loaders
                 std::move(textures).error(), "Model loading [texture dependency validation]"));
         }
 
-        auto skinPath = resourceIndex.resolve(primarySkin.value());
+        auto skinPath = resourceIndex->resolve(primarySkin.value());
 
         if (!skinPath)
         {
             return LoadResult::failure(core::withContext(std::move(skinPath).error(), "Model loading [primary SKIN resolution]"));
         }
 
-        auto skinFile = io::BinaryFile::load(skinPath.value());
+        auto skinFile = provider.read({resourceIndex->dataset(), primarySkin.value(), {}});
 
         if (!skinFile)
         {
@@ -262,7 +265,7 @@ namespace wow::loaders
             std::move(resolvedModel).value(),
             std::move(manifest).value(),
             std::move(resourceIndex),
-            m2File.value().path(),
+            m2Path,
             std::move(skinPath).value(),
             primarySkin.value()
             });

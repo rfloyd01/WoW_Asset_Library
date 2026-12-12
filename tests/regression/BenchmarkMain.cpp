@@ -100,7 +100,7 @@ namespace wow::regression
                 exporters::ObjModelExportOptions options;
                 options.filenameStem = model.stem().string();
                 return timed([&]{ auto report = require(exporters::ObjModelExporter::exportModel(
-                    loaded.resolvedModel,loaded.resourceIndex,temp.path(),options)); });
+                    loaded.resolvedModel,*loaded.resourceIndex,temp.path(),options)); });
             });
             measure("load_and_export", [&]{
                 tests::fixtures::TemporaryDirectory temp;
@@ -109,7 +109,7 @@ namespace wow::regression
                 options.filenameStem = model.stem().string();
                 return timed([&]{
                     auto result = require(loaders::WowExportModelLoader::load(model,manifest,root));
-                    auto report = require(exporters::ObjModelExporter::exportModel(result.resolvedModel,result.resourceIndex,temp.path(),options));
+                    auto report = require(exporters::ObjModelExporter::exportModel(result.resolvedModel,*result.resourceIndex,temp.path(),options));
                 });
             });
         }

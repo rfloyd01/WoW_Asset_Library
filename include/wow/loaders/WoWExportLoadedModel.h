@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <filesystem>
 
 #include "wow/assembly/ResolvedM2Model.h"
@@ -14,7 +15,7 @@ namespace wow::loaders
         assembly::ResolvedM2Model resolvedModel;
 
         resource_management::WowExportManifest manifest;
-        resource_management::AssetResourceIndex resourceIndex;
+        std::shared_ptr<const resource_management::AssetResourceIndex> resourceIndex;
 
         std::filesystem::path m2Path;
         std::filesystem::path skinPath;

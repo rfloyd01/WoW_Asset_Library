@@ -19,6 +19,8 @@ namespace wow::resource_management
         explicit AssetResourceIndex(std::string dataset = "wow.export")
             : m_dataset(std::move(dataset)) {}
 
+        [[nodiscard]] const std::string& dataset() const noexcept { return m_dataset; }
+
         struct Registration
         {
             std::uint32_t fileDataId;

@@ -116,10 +116,10 @@ namespace wow::loaders
     TEST_F(WowExportModelLoaderTests, PreservesResourceIndex)
     {
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_EQ(r.value().resourceIndex.size(), 3u);
-        EXPECT_TRUE(r.value().resourceIndex.contains(900));
-        EXPECT_TRUE(r.value().resourceIndex.contains(100));
-        EXPECT_TRUE(r.value().resourceIndex.contains(500));
+        EXPECT_EQ(r.value().resourceIndex->size(), 3u);
+        EXPECT_TRUE(r.value().resourceIndex->contains(900));
+        EXPECT_TRUE(r.value().resourceIndex->contains(100));
+        EXPECT_TRUE(r.value().resourceIndex->contains(500));
     }
     TEST_F(WowExportModelLoaderTests, PreservesSourcePaths)
     {
@@ -163,20 +163,20 @@ namespace wow::loaders
     {
         ASSERT_TRUE(writeManifest(std::string(texture)+","+extraTexture));
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_EQ(r.value().resourceIndex.size(),4u);
+        EXPECT_EQ(r.value().resourceIndex->size(),4u);
     }
     TEST_F(WowExportModelLoaderTests, AllowsMissingPhysicalTextures)
     {
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_TRUE(r.value().resourceIndex.find(100));
-        EXPECT_FALSE(r.value().resourceIndex.resolve(100));
+        EXPECT_TRUE(r.value().resourceIndex->find(100));
+        EXPECT_FALSE(r.value().resourceIndex->resolve(100));
     }
     TEST_F(WowExportModelLoaderTests, AllowsMissingUnusedLodSkin)
     {
         ASSERT_TRUE(writeFile(m2Path,makeModel({500,501})));
         ASSERT_TRUE(writeManifest(texture,skin,extraSkin));
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_FALSE(r.value().resourceIndex.resolve(501));
+        EXPECT_FALSE(r.value().resourceIndex->resolve(501));
     }
     TEST_F(WowExportModelLoaderTests, AllowsZeroTextureFileDataId)
     {
@@ -316,4 +316,20 @@ namespace wow::loaders
         EXPECT_EQ(result.error().offset, 0u);
     }
 
+}
+
+namespace wow::loaders
+{
+    TEST_F(WowExportModelLoaderTests, SharesCallerIndexAcrossLoads)
+    {
+        auto index = std::make_shared<resource_management::AssetResourceIndex>();
+        auto first = WowExportModelLoader::load(m2Path, manifestPath, directory.path(), index);
+        ASSERT_TRUE(first);
+        auto second = WowExportModelLoader::load(m2Path, manifestPath, directory.path(), index);
+        ASSERT_TRUE(second);
+        EXPECT_EQ(first.value().resourceIndex.get(), index.get());
+        EXPECT_EQ(second.value().resourceIndex.get(), index.get());
+        index.reset();
+        EXPECT_EQ(first.value().resourceIndex->size(), 3u);
+    }
 }

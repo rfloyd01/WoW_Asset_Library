@@ -46,6 +46,7 @@ add_library(wow_asset_library STATIC
     formats/m2/M2Material.cpp
     formats/m2/M2Texture.cpp
     formats/m2/M2Lookup.cpp
+    resource_management/FilesystemResourceProvider.cpp
     resource_management/AssetResourceIndex.cpp
     resource_management/WowExportManifestLoader.cpp
 )

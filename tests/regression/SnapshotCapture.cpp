@@ -191,7 +191,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
         for(const auto& binding:material.textureBindings) {
             const auto& ref=binding.reference;
             fs::path path;
-            if(ref.hasFileDataId()) path=require(loaded.resourceIndex.resolve(*ref.fileDataId),"Texture resolution");
+            if(ref.hasFileDataId()) path=require(loaded.resourceIndex->resolve(*ref.fileDataId),"Texture resolution");
             else if(ref.hasFilename()) path=root/ref.filename;
             else throw std::runtime_error("Texture binding has no identity");
             textures.emplace(std::make_pair(ref.fileDataId, makeRelativePath(root,path)),path);
@@ -204,7 +204,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     std::sort(s.nativeResources.begin(),s.nativeResources.end(),[](const auto& a,const auto& b){return std::tie(a.relativePath,a.fileDataId)<std::tie(b.relativePath,b.fileDataId);});
     if(!fs::create_directories(output)) throw std::runtime_error("Output directory must be new: "+output.string());
     exporters::ObjModelExportOptions options; options.filenameStem=model.stem().string();
-    auto report=require(exporters::ObjModelExporter::exportModel(r,loaded.resourceIndex,output,options),"OBJ export");
+    auto report=require(exporters::ObjModelExporter::exportModel(r,*loaded.resourceIndex,output,options),"OBJ export");
     for(const auto& entry:fs::recursive_directory_iterator(output)) {
         if(!entry.is_regular_file()) continue;
         auto ext=entry.path().extension().string();

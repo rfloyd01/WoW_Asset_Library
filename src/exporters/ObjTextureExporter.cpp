@@ -12,7 +12,7 @@
 
 #include "wow/core/Error.h"
 #include "wow/io/PathUtils.h"
-#include "wow/io/BinaryFile.h"
+#include "wow/resource_management/FilesystemResourceProvider.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
 #include "wow/formats/tga/TgaWriter.h"
@@ -409,7 +409,7 @@ namespace wow::exporters
             const PlannedTexture& texture)
         {
             auto file =
-                io::BinaryFile::load(
+                resource_management::FilesystemResourceProvider::readPath(
                     texture.sourcePath);
 
             if (!file)

@@ -116,7 +116,8 @@ namespace wow::loaders
     TEST_F(WowExportModelLoaderTests, PreservesResourceIndex)
     {
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_EQ(r.value().resourceIndex.size(), 2u);
+        EXPECT_EQ(r.value().resourceIndex.size(), 3u);
+        EXPECT_TRUE(r.value().resourceIndex.contains(900));
         EXPECT_TRUE(r.value().resourceIndex.contains(100));
         EXPECT_TRUE(r.value().resourceIndex.contains(500));
     }
@@ -162,7 +163,7 @@ namespace wow::loaders
     {
         ASSERT_TRUE(writeManifest(std::string(texture)+","+extraTexture));
         const auto r = load(); ASSERT_TRUE(r);
-        EXPECT_EQ(r.value().resourceIndex.size(),3u);
+        EXPECT_EQ(r.value().resourceIndex.size(),4u);
     }
     TEST_F(WowExportModelLoaderTests, AllowsMissingPhysicalTextures)
     {

@@ -9,9 +9,9 @@
 #include <system_error>
 
 #include "wow/core/Error.h"
-#include "wow/resources/WowExportManifestLoader.h"
+#include "wow/resource_management/WowExportManifestLoader.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     namespace
     {
@@ -1049,4 +1049,19 @@ namespace wow::resources
         EXPECT_TRUE(index.contains(507026));
         EXPECT_FALSE(index.resolve(507026));
     }
+}
+namespace wow::resource_management {
+TEST(WowExportManifestLoaderTests, PrimaryModelRegistrationIsAtomic)
+{
+    WowExportManifest manifest;
+    manifest.fileDataId = 10;
+    manifest.textures.push_back({11, "a.blp", "a.blp"});
+    AssetResourceIndex index;
+    ASSERT_TRUE(index.registerFile(11, "other.blp"));
+    EXPECT_FALSE(WowExportManifestLoader::registerResources(manifest, index, "model.m2"));
+    EXPECT_FALSE(index.contains(10));
+    index.clear();
+    ASSERT_TRUE(WowExportManifestLoader::registerResources(manifest, index, "model.m2"));
+    EXPECT_TRUE(index.contains(10)); EXPECT_EQ(index.size(), 2u);
+}
 }

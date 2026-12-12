@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <string>
 
-namespace wow::resources
+namespace wow::resource_management
 {
     struct WowExportResourceReference
     {

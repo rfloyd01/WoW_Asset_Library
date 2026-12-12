@@ -213,7 +213,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -252,7 +252,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -298,7 +298,7 @@ namespace wow::exporters
 
         ASSERT_TRUE(writeBytes(source, blp));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -368,7 +368,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ObjMaterialMapping mapping;
 
@@ -428,7 +428,7 @@ namespace wow::exporters
             directory.path() / "output";
 
         const ObjMaterialMapping mapping;
-        const resources::AssetResourceIndex index;
+        const resource_management::AssetResourceIndex index;
 
         const auto result =
             ObjTextureExporter::exportTextures(
@@ -447,7 +447,7 @@ namespace wow::exporters
     TEST(ObjTextureExporterTests, RejectsEmptyOutputDirectory)
     {
         const ObjMaterialMapping mapping;
-        const resources::AssetResourceIndex index;
+        const resource_management::AssetResourceIndex index;
 
         const auto result =
             ObjTextureExporter::exportTextures(
@@ -480,7 +480,7 @@ namespace wow::exporters
 
         mapping.textures.push_back(resource);
 
-        const resources::AssetResourceIndex index;
+        const resource_management::AssetResourceIndex index;
 
         const auto result =
             ObjTextureExporter::exportTextures(
@@ -506,7 +506,7 @@ namespace wow::exporters
         mapping.textures.push_back(
             createResource(0, "textures/0.tga"));
 
-        const resources::AssetResourceIndex index;
+        const resource_management::AssetResourceIndex index;
 
         const auto result =
             ObjTextureExporter::exportTextures(
@@ -532,7 +532,7 @@ namespace wow::exporters
         mapping.textures.push_back(
             createResource(100, "textures/100.tga"));
 
-        const resources::AssetResourceIndex index;
+        const resource_management::AssetResourceIndex index;
 
         const auto result =
             ObjTextureExporter::exportTextures(
@@ -557,7 +557,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(
@@ -597,7 +597,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -634,7 +634,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -685,7 +685,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -760,7 +760,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(second, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, first));
@@ -819,7 +819,7 @@ namespace wow::exporters
 
         ASSERT_TRUE(writeBytes(source, data));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -867,7 +867,7 @@ namespace wow::exporters
 
         ASSERT_TRUE(writeBytes(source, data));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -908,7 +908,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -947,7 +947,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -990,7 +990,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -1038,7 +1038,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(output, {}));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -1075,7 +1075,7 @@ namespace wow::exporters
         ASSERT_TRUE(
             writeBytes(source, createBlp()));
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ASSERT_TRUE(
             index.registerFile(100, source));
@@ -1111,7 +1111,7 @@ namespace wow::exporters
 
         ASSERT_FALSE(directory.path().empty());
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ObjMaterialMapping mapping;
 

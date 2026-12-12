@@ -4,10 +4,10 @@
 #include <string_view>
 
 #include "wow/core/Result.h"
-#include "wow/resources/AssetResourceIndex.h"
-#include "wow/resources/WowExportManifest.h"
+#include "wow/resource_management/AssetResourceIndex.h"
+#include "wow/resource_management/WowExportManifest.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     class WowExportManifestLoader
     {
@@ -26,6 +26,7 @@ namespace wow::resources
         [[nodiscard]]
         static core::Result<void> registerResources(
             const WowExportManifest& manifest,
-            AssetResourceIndex& index);
+            AssetResourceIndex& index,
+            const std::filesystem::path& primaryModelPath = {});
     };
 }

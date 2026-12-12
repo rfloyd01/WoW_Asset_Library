@@ -5,7 +5,7 @@
 #include "wow/core/Result.h"
 #include "wow/exporters/ObjMaterialMapping.h"
 #include "wow/exporters/ObjTextureExportReport.h"
-#include "wow/resources/AssetResourceIndex.h"
+#include "wow/resource_management/AssetResourceIndex.h"
 
 namespace wow::exporters
 {
@@ -17,7 +17,7 @@ namespace wow::exporters
         static core::Result<ObjTextureExportReport>
             exportTextures(
                 const ObjMaterialMapping& mapping,
-                const resources::AssetResourceIndex& index,
+                const resource_management::AssetResourceIndex& index,
                 const std::filesystem::path& outputDirectory);
     };
 }

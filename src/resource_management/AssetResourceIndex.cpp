@@ -1,14 +1,15 @@
-#include "wow/resources/AssetResourceIndex.h"
+#include "wow/resource_management/AssetResourceIndex.h"
 
 #include <optional>
 #include <string>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "wow/core/Error.h"
 #include "wow/io/PathUtils.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     namespace
     {
@@ -152,6 +153,56 @@ namespace wow::resources
         return core::Result<void>::success();
     }
 
+    core::Result<void> AssetResourceIndex::registerBatch(std::span<const Registration> entries)
+    {
+        // Journal only new entries. Reserve before mutating so journaling cannot allocate.
+        std::vector<std::uint32_t> inserted;
+        std::vector<decltype(m_aliases)::iterator> aliases;
+        inserted.reserve(entries.size());
+        aliases.reserve(entries.size());
+        m_aliases.reserve(m_aliases.size() + entries.size());
+        const auto rollback = [&]() noexcept {
+            for (auto it : aliases) m_aliases.erase(it);
+            for (auto id : inserted) {
+                auto it = m_files.find(id);
+                m_fileIds.erase(it->second);
+                m_files.erase(it);
+            }
+        };
+        try {
+            for (const auto& entry : entries) {
+                const bool existed = contains(entry.fileDataId);
+                auto result = registerFile(entry.fileDataId, entry.path);
+                if (!result) { rollback(); return result; }
+                if (!existed) inserted.push_back(entry.fileDataId);
+                if (!entry.alias.empty()) {
+                    const auto [it, added] = m_aliases.emplace(entry.alias, entry.fileDataId);
+                    if (added) aliases.push_back(it);
+                    else if (it->second != entry.fileDataId) {
+                        auto failure = core::Result<void>::failure({core::ErrorCode::InvalidData,
+                            "Conflicting logical resource alias: " + entry.alias, std::nullopt});
+                        rollback(); return failure;
+                    }
+                }
+            }
+        } catch (...) { rollback(); throw; }
+        return core::Result<void>::success();
+    }
+
+    core::Result<assets::ResourceIdentity> AssetResourceIndex::canonicalIdentity(
+        const assets::ResourceIdentity& identity) const
+    {
+        using R = core::Result<assets::ResourceIdentity>;
+        if (!identity.valid() || identity.dataset != m_dataset)
+            return R::failure({core::ErrorCode::InvalidArgument,
+                "Invalid resource identity or dataset mismatch.", std::nullopt});
+        if (identity.fileDataId && *identity.fileDataId != 0)
+            return R::success({m_dataset, identity.fileDataId, {}});
+        const auto it = m_aliases.find(identity.filename);
+        if (it != m_aliases.end()) return R::success({m_dataset, it->second, {}});
+        return R::success({m_dataset, std::nullopt, identity.filename});
+    }
+
     core::Result<std::filesystem::path>
         AssetResourceIndex::find(
             std::uint32_t fileDataId) const
@@ -267,6 +318,7 @@ namespace wow::resources
 
     void AssetResourceIndex::clear() noexcept
     {
+        m_aliases.clear();
         m_files.clear();
         m_fileIds.clear();
     }

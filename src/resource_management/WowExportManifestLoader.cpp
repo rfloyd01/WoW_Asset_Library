@@ -1,4 +1,4 @@
-#include "wow/resources/WowExportManifestLoader.h"
+#include "wow/resource_management/WowExportManifestLoader.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -15,7 +15,7 @@
 #include "wow/io/PathUtils.h"
 #include "wow/io/BinaryFile.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     namespace
     {
@@ -533,69 +533,16 @@ namespace wow::resources
     core::Result<void>
         WowExportManifestLoader::registerResources(
             const WowExportManifest& manifest,
-            AssetResourceIndex& index)
+            AssetResourceIndex& index,
+            const std::filesystem::path& primaryModelPath)
     {
-        AssetResourceIndex candidate = index;
-
-        const auto registerList =
-            [&candidate](
-                const ResourceList& resources,
-                const std::string& name)
-            -> core::Result<void>
-            {
-                for (std::size_t i = 0;
-                    i < resources.size();
-                    ++i)
-                {
-                    const auto& resource =
-                        resources[i];
-
-                    auto result =
-                        candidate.registerFile(
-                            resource.fileDataId,
-                            resource.physicalPath);
-
-                    if (!result)
-                    {
-                        return core::Result<void>::failure(core::withContext(std::move(result).error(), name + "[" + std::to_string(i) + "]"));
-                    }
-                }
-
-                return core::Result<void>::success();
-            };
-
-        auto result =
-            registerList(
-                manifest.textures,
-                "textures");
-
-        if (!result)
-        {
-            return result;
-        }
-
-        result =
-            registerList(
-                manifest.skins,
-                "skins");
-
-        if (!result)
-        {
-            return result;
-        }
-
-        result =
-            registerList(
-                manifest.lodSkins,
-                "lodSkins");
-
-        if (!result)
-        {
-            return result;
-        }
-
-        index = std::move(candidate);
-
-        return core::Result<void>::success();
+        std::vector<AssetResourceIndex::Registration> entries;
+        entries.reserve(manifest.resourceCount() + 1);
+        if (!primaryModelPath.empty())
+            entries.push_back({manifest.fileDataId, primaryModelPath, {}});
+        for (const auto* list : {&manifest.textures, &manifest.skins, &manifest.lodSkins})
+            for (const auto& resource : *list)
+                entries.push_back({resource.fileDataId, resource.physicalPath, resource.relativePath});
+        return index.registerBatch(entries);
     }
 }

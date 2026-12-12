@@ -165,7 +165,7 @@ namespace wow::exporters
 
         PlanResult buildExportPlan(
             const ObjMaterialMapping& mapping,
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             const Path& outputDirectory)
         {
             if (outputDirectory.empty())
@@ -497,7 +497,7 @@ namespace wow::exporters
     core::Result<ObjTextureExportReport>
         ObjTextureExporter::exportTextures(
             const ObjMaterialMapping& mapping,
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             const std::filesystem::path& outputDirectory)
     {
         auto plan =

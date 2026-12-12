@@ -1,4 +1,4 @@
-﻿add_library(wow_asset_library STATIC
+add_library(wow_asset_library STATIC
     assets/Image.cpp
     assets/TextureAsset.cpp
     assets/StaticMesh.cpp
@@ -46,8 +46,8 @@
     formats/m2/M2Material.cpp
     formats/m2/M2Texture.cpp
     formats/m2/M2Lookup.cpp
-    resources/AssetResourceIndex.cpp
-    resources/WowExportManifestLoader.cpp
+    resource_management/AssetResourceIndex.cpp
+    resource_management/WowExportManifestLoader.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)

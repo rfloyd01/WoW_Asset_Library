@@ -82,7 +82,7 @@ namespace wow::exporters
         std::filesystem::path sourcePath;
         std::filesystem::path outputPath;
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         ObjModelExportOptions options;
 

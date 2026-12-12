@@ -4,14 +4,32 @@
 #include <cstdint>
 #include <filesystem>
 #include <unordered_map>
+#include <span>
+#include <string>
+#include "wow/assets/ResourceIdentity.h"
 
 #include "wow/core/Result.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     class AssetResourceIndex
     {
     public:
+        // One index represents one logical dataset; physical roots are not identities.
+        explicit AssetResourceIndex(std::string dataset = "wow.export")
+            : m_dataset(std::move(dataset)) {}
+
+        struct Registration
+        {
+            std::uint32_t fileDataId;
+            std::filesystem::path path;
+            std::string alias;
+        };
+
+        [[nodiscard]] core::Result<void> registerBatch(std::span<const Registration> entries);
+        [[nodiscard]] core::Result<assets::ResourceIdentity> canonicalIdentity(
+            const assets::ResourceIdentity& identity) const;
+
         [[nodiscard]]
         core::Result<void> registerFile(
             std::uint32_t fileDataId,
@@ -38,6 +56,8 @@ namespace wow::resources
         void clear() noexcept;
 
     private:
+        std::string m_dataset;
+        std::unordered_map<std::string, std::uint32_t> m_aliases;
         std::unordered_map<
             std::uint32_t,
             std::filesystem::path> m_files;

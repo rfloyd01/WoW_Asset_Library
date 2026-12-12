@@ -5,9 +5,9 @@
 #include <filesystem>
 #include <vector>
 
-#include "wow/resources/WowExportResourceReference.h"
+#include "wow/resource_management/WowExportResourceReference.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     struct WowExportManifest
     {

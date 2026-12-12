@@ -4,8 +4,8 @@
 #include <filesystem>
 
 #include "wow/assembly/ResolvedM2Model.h"
-#include "wow/resources/AssetResourceIndex.h"
-#include "wow/resources/WowExportManifest.h"
+#include "wow/resource_management/AssetResourceIndex.h"
+#include "wow/resource_management/WowExportManifest.h"
 
 namespace wow::loaders
 {
@@ -13,8 +13,8 @@ namespace wow::loaders
     {
         assembly::ResolvedM2Model resolvedModel;
 
-        resources::WowExportManifest manifest;
-        resources::AssetResourceIndex resourceIndex;
+        resource_management::WowExportManifest manifest;
+        resource_management::AssetResourceIndex resourceIndex;
 
         std::filesystem::path m2Path;
         std::filesystem::path skinPath;

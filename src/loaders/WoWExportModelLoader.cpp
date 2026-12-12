@@ -19,8 +19,8 @@
 
 #include "wow/loaders/M2ModelLoader.h"
 
-#include "wow/resources/WowExportManifestLoader.h"
-#include "wow/resources/WowExportResourceReference.h"
+#include "wow/resource_management/WowExportManifestLoader.h"
+#include "wow/resource_management/WowExportResourceReference.h"
 
 namespace wow::loaders
 {
@@ -28,7 +28,7 @@ namespace wow::loaders
     {
         using LoadResult = core::Result<WowExportLoadedModel>;
         using SkinIdResult = core::Result<std::uint32_t>;
-        using ResourceReference = resources::WowExportResourceReference;
+        using ResourceReference = resource_management::WowExportResourceReference;
 
         bool containsResource(
             std::span<const ResourceReference> resources,
@@ -48,7 +48,7 @@ namespace wow::loaders
         SkinIdResult selectPrimarySkin(
             const formats::m2::M2Container& container,
             const formats::m2::M2Header& header,
-            const resources::WowExportManifest& manifest)
+            const resource_management::WowExportManifest& manifest)
         {
             if (header.skinProfileCount == 0)
             {
@@ -112,7 +112,7 @@ namespace wow::loaders
 
         core::Result<void> validateTextureDependencies(
             const formats::m2::M2Container& container,
-            const resources::WowExportManifest& manifest)
+            const resource_management::WowExportManifest& manifest)
         {
             const auto textureIds =
                 container.textureFileIds();
@@ -168,7 +168,7 @@ namespace wow::loaders
         }
 
         auto manifest =
-            resources::WowExportManifestLoader::load(
+            resource_management::WowExportManifestLoader::load(
                 manifestPath,
                 exportRoot);
 
@@ -177,13 +177,13 @@ namespace wow::loaders
             return LoadResult::failure(core::withContext(std::move(manifest).error(), "Model loading [manifest loading]"));
         }
 
-        resources::AssetResourceIndex resourceIndex;
+        resource_management::AssetResourceIndex resourceIndex;
 
         auto registration =
-            resources::WowExportManifestLoader::
+            resource_management::WowExportManifestLoader::
             registerResources(
                 manifest.value(),
-                resourceIndex);
+                resourceIndex, m2Path);
 
         if (!registration)
         {

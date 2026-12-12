@@ -439,7 +439,7 @@ namespace wow::exporters
     core::Result<ObjModelExportReport>
         ObjModelExporter::exportModel(
             const assembly::ResolvedM2Model& model,
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             const std::filesystem::path& outputDirectory,
             const ObjModelExportOptions& options)
     {

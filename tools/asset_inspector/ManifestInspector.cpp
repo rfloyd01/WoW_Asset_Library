@@ -8,9 +8,9 @@
 #include <unordered_map>
 
 #include "wow/core/Error.h"
-#include "wow/resources/AssetResourceIndex.h"
-#include "wow/resources/WowExportManifestLoader.h"
-#include "wow/resources/WowExportResourceReference.h"
+#include "wow/resource_management/AssetResourceIndex.h"
+#include "wow/resource_management/WowExportManifestLoader.h"
+#include "wow/resource_management/WowExportResourceReference.h"
 
 namespace wow::tools
 {
@@ -61,9 +61,9 @@ namespace wow::tools
         }
 
         void inspectResource(
-            const resources::WowExportResourceReference&
+            const resource_management::WowExportResourceReference&
             resource,
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             ResourceStatuses& statuses,
             InspectionStatistics& statistics)
         {
@@ -157,9 +157,9 @@ namespace wow::tools
         void inspectCollection(
             std::string_view name,
             std::span<
-            const resources::WowExportResourceReference>
+            const resource_management::WowExportResourceReference>
             collection,
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             ResourceStatuses& statuses,
             InspectionStatistics& statistics)
         {
@@ -188,7 +188,7 @@ namespace wow::tools
         }
 
         void printSummary(
-            const resources::AssetResourceIndex& index,
+            const resource_management::AssetResourceIndex& index,
             const InspectionStatistics& statistics)
         {
             std::cout
@@ -235,7 +235,7 @@ namespace wow::tools
             << '\n';
 
         const auto manifestResult =
-            resources::WowExportManifestLoader::load(
+            resource_management::WowExportManifestLoader::load(
                 manifestPath,
                 exportRoot);
 
@@ -268,10 +268,10 @@ namespace wow::tools
             << manifest.resourceCount()
             << '\n';
 
-        resources::AssetResourceIndex index;
+        resource_management::AssetResourceIndex index;
 
         const auto registration =
-            resources::WowExportManifestLoader::
+            resource_management::WowExportManifestLoader::
             registerResources(
                 manifest,
                 index);

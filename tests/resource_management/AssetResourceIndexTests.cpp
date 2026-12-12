@@ -8,9 +8,9 @@
 #include <system_error>
 
 #include "wow/core/Error.h"
-#include "wow/resources/AssetResourceIndex.h"
+#include "wow/resource_management/AssetResourceIndex.h"
 
-namespace wow::resources
+namespace wow::resource_management
 {
     namespace
     {
@@ -795,4 +795,32 @@ namespace wow::resources
             vines.value(),
             normalized(vinesPath));
     }
+}
+namespace wow::resource_management {
+TEST(AssetResourceIndexTests, BatchAliasAndDataset)
+{
+    AssetResourceIndex index("classic");
+    const AssetResourceIndex::Registration entries[] = {{42, "a.blp", "world/a.blp"}};
+    ASSERT_TRUE(index.registerBatch(entries));
+    ASSERT_TRUE(index.registerBatch(entries));
+    auto id = index.canonicalIdentity({"classic", {}, "world/a.blp"});
+    ASSERT_TRUE(id); EXPECT_EQ(id.value().fileDataId, 42u);
+    EXPECT_FALSE(index.canonicalIdentity({"other", 42, {}}));
+    auto unknown = index.canonicalIdentity({"classic", {}, "unknown"});
+    ASSERT_TRUE(unknown); EXPECT_EQ(unknown.value().filename, "unknown");
+    auto numeric = index.canonicalIdentity({"classic", 43, "world/a.blp"});
+    ASSERT_TRUE(numeric); EXPECT_EQ(numeric.value().fileDataId, 43u);
+}
+TEST(AssetResourceIndexTests, BatchRollbackPreservesBothIndexesAndAliases)
+{
+    AssetResourceIndex index;
+    const AssetResourceIndex::Registration initial[] = {{1, "a.blp", "a"}};
+    ASSERT_TRUE(index.registerBatch(initial));
+    const AssetResourceIndex::Registration bad[] = {{2, "b.blp", "b"}, {3, "c.blp", "a"}};
+    EXPECT_FALSE(index.registerBatch(bad)); EXPECT_EQ(index.size(), 1u);
+    auto id = index.canonicalIdentity({"wow.export", {}, "b"});
+    ASSERT_TRUE(id); EXPECT_FALSE(id.value().fileDataId);
+    EXPECT_TRUE(index.registerFile(4, "b.blp"));
+    EXPECT_TRUE(index.registerFile(5, "c.blp"));
+}
 }

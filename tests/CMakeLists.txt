@@ -83,8 +83,8 @@ add_executable(wow_asset_tests
     formats/m2/M2MaterialParserTests.cpp
     formats/m2/M2TextureParserTests.cpp
     formats/m2/M2LookupParserTests.cpp
-    resources/AssetResourceIndexTests.cpp
-    resources/WowExportManifestLoaderTests.cpp
+    resource_management/AssetResourceIndexTests.cpp
+    resource_management/WowExportManifestLoaderTests.cpp
     regression/ChecksumTests.cpp
     regression/SnapshotSerializerTests.cpp
     regression/SnapshotCaptureTests.cpp

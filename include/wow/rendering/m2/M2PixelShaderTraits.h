@@ -39,9 +39,7 @@ namespace wow::rendering::m2
         [[nodiscard]]
         constexpr bool hasKnownPixelShader() const noexcept
         {
-            return static_cast<std::uint8_t>(pixelShader) <=
-                static_cast<std::uint8_t>(
-                    M2PixelShader::Combiners_Mod_Mod_Depth);
+            return isKnownPixelShader(pixelShader);
         }
 
         [[nodiscard]]

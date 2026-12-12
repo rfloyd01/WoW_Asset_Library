@@ -163,6 +163,12 @@ namespace wow::rendering::m2
                 PS::Combiners_Mod_Mod_Depth }
             } };
 
+        static_assert([] {
+            for (const auto& pair : ShaderTable)
+                if (!isKnownVertexShader(pair.vertex) || !isKnownPixelShader(pair.pixel)) return false;
+            return true;
+        }(), "Invalid M2 shader selection table");
+
         constexpr std::uint16_t FirstEnvironmentMask =
             0x0080;
 

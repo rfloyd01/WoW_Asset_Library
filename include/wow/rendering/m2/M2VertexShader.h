@@ -1,31 +1,41 @@
 #pragma once
-
 #include <cstdint>
+#include <cstddef>
+#include <array>
+#include <string_view>
 
 namespace wow::rendering::m2
 {
     enum class M2VertexShader : std::uint8_t
     {
-        Diffuse_T1 = 0,
-        Diffuse_Env = 1,
-        Diffuse_T1_T2 = 2,
-        Diffuse_T1_Env = 3,
-        Diffuse_Env_T1 = 4,
-        Diffuse_Env_Env = 5,
-        Diffuse_T1_Env_T1 = 6,
-        Diffuse_T1_T1 = 7,
-        Diffuse_T1_T1_T1 = 8,
-        Diffuse_EdgeFade_T1 = 9,
-        Diffuse_T2 = 10,
-        Diffuse_T1_Env_T2 = 11,
-        Diffuse_EdgeFade_T1_T2 = 12,
-        Diffuse_EdgeFade_Env = 13,
-        Diffuse_T1_T2_T1 = 14,
-        Diffuse_T1_T2_T3 = 15,
-        Color_T1_T2_T3 = 16,
-        BW_Diffuse_T1 = 17,
-        BW_Diffuse_T1_T2 = 18,
-
+#define WOW_M2_SHADER(name, id) name = id,
+#include "wow/rendering/m2/M2VertexShaderCatalog.inc"
+#undef WOW_M2_SHADER
         Unknown = 255
     };
+
+    namespace detail
+    {
+        inline constexpr auto vertexShaderIds = std::array{
+#define WOW_M2_SHADER(name, id) M2VertexShader::name,
+#include "wow/rendering/m2/M2VertexShaderCatalog.inc"
+#undef WOW_M2_SHADER
+        };
+        inline constexpr auto vertexShaderNames = std::array{
+#define WOW_M2_SHADER(name, id) std::string_view{#name},
+#include "wow/rendering/m2/M2VertexShaderCatalog.inc"
+#undef WOW_M2_SHADER
+        };
+        static_assert([] {
+            for (std::size_t i = 0; i < vertexShaderIds.size(); ++i)
+                if (static_cast<std::size_t>(vertexShaderIds[i]) != i) return false;
+            return vertexShaderIds.size() < 255;
+        }());
+    }
+    inline constexpr std::size_t M2VertexShaderCount = detail::vertexShaderIds.size();
+
+    [[nodiscard]] constexpr bool isKnownVertexShader(M2VertexShader shader) noexcept
+    {
+        return static_cast<std::size_t>(shader) < M2VertexShaderCount;
+    }
 }

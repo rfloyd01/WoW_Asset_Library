@@ -26,9 +26,7 @@ namespace wow::rendering::m2
         [[nodiscard]]
         constexpr bool hasKnownVertexShader() const noexcept
         {
-            return static_cast<std::uint8_t>(vertexShader) <=
-                static_cast<std::uint8_t>(
-                    M2VertexShader::BW_Diffuse_T1_T2);
+            return isKnownVertexShader(vertexShader);
         }
 
         [[nodiscard]]

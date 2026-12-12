@@ -66,11 +66,8 @@ namespace wow::rendering::m2
             };
         }
 
-        constexpr std::size_t PixelShaderCount =
-            static_cast<std::size_t>(
-                PS::Combiners_Mod_Mod_Depth) + 1;
 
-        constexpr std::array<Traits, PixelShaderCount>
+        constexpr std::array<Traits, M2PixelShaderCount>
             ShaderTraits
         { {
                 // 0

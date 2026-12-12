@@ -42,13 +42,10 @@ namespace wow::rendering::m2
             Slot::None
         };
 
-        constexpr std::size_t VertexShaderCount =
-            static_cast<std::size_t>(
-                VS::BW_Diffuse_T1_T2) + 1;
 
         constexpr std::array<
             M2VertexCoordinateLayout,
-            VertexShaderCount> CoordinateLayouts
+            M2VertexShaderCount> CoordinateLayouts
         { {
                 // 0
                 {

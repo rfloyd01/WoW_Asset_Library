@@ -152,3 +152,18 @@ namespace wow::rendering::m2
         SUCCEED();
     }
 }
+namespace wow::rendering::m2
+{
+    TEST(M2ShaderNamesTests, RecognitionAndNamesAgreeForEveryUnderlyingValue)
+    {
+        for (unsigned i = 0; i < 256; ++i)
+        {
+            const auto pixel = static_cast<M2PixelShader>(i);
+            const auto vertex = static_cast<M2VertexShader>(i);
+            EXPECT_EQ(isKnownPixelShader(pixel), i < 37);
+            EXPECT_EQ(isKnownVertexShader(vertex), i < 19);
+            EXPECT_EQ(pixelShaderName(pixel) != "Unknown", i < 37);
+            EXPECT_EQ(vertexShaderName(vertex) != "Unknown", i < 19);
+        }
+    }
+}

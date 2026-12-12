@@ -29,15 +29,15 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-023 | P2 | Partial native validation guarantees | W2.7–12 | Open |
 | F-024 | P2 | Native parser file cohesion | W2.4–10 | Resolved for M2 and SKIN (W2) |
 | F-025 | P2 | Shared BC size calculations | W2.1–2 | Resolved by W2.2 |
-| F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | BLP and M2 container addressed; W5.8 open |
+| F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | Resolved for scheduled W2/W5 scope |
 | F-027 | P2 | Vertex attribute validation | W3.2 | Resolved |
-| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Resolved on W5.1 acceptance |
+| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Resolved |
 | F-029 | P3 | Reusable math operations | W1.6/W3.2 | W1.6 and W3.2 resolved |
 | F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | W3.6–7 established; W4.6–10 open | Partial; complete expressions future functionality |
-| F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | W3.7–9 ownership resolved; W5.5 addressed pending validation |
+| F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | Resolved for scheduled ownership and conservative sharing scope |
 | F-032 | P2 | Canonical resource identity | W3.5/W6.2 | W3.5 established; W6.2 open |
 | F-033 | P2 | Separate preview policy | W3.8/W4.9 | W3.8 resolved; W4.9 open | Resolved for W3/W4 scope |
-| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Open |
+| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Partial; W7.9/W9.1 compatibility migration remains |
 | F-035 | P2 | Common asset ownership contracts | W3.10 | Resolved |
 | F-036 | P2 | Canonical coordinates | W3.4 | Partially addressed; source convention evidence pending |
 | F-037 | P3 | Common asset header consolidation | W3.1 | Resolved |
@@ -46,12 +46,12 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-040 | P3 | Known shader range checks | W4.4 | Partial / candidate \| Resolved for W4 scope |
 | F-041 | P2 | Shader names and metadata tables | W4.2–4 | Partial / candidate \| Resolved for W4 scope |
 | F-042 | P2 | Native material/texture flags | W4.5 | Open | Resolved for W4 scope |
-| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open | W4 projection resolved; W5.4 addressed pending validation |
-| F-044 | P2 | Redundant dependency information | W4.7–10 | Open | Partial; review W5.7–8 |
-| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Open |
-| F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved on acceptance |
+| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Resolved for W4/W5 scope |
+| F-044 | P2 | Redundant dependency information | W4.7–10 | Partial; retained aggregates removed; residual duplication review W9.1 |
+| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Partial; authoritative model and optional assembly diagnostics established; W7.9/W9.1 remain |
+| F-046 | P3 | Intermediate index allocation | W5.1–2 | Resolved |
 | F-047 | P2 | Resolution completeness | W4.10 | Open | Resolved for W4 metadata scope |
-| F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved on W5.3 acceptance |
+| F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Resolved for scheduled native input scope |
 | F-049 | P3 | Filesystem normalization | W1.9 | Resolved |
 | F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
 | F-051 | P1 | Quadratic index registration copying | W6.3 | Open |
@@ -338,3 +338,11 @@ W5.4–5 accepted per user report (all tests passing; expected baseline 1,879). 
 ### W5.7–W5.8 candidate
 
 W5.6 accepted per user report. W5.7–8 candidate adds M2ModelAssembler::assembleAsset, returning only ModelAsset through the same reconstruction and validation implementation; full assemble remains the compatibility path for inspector, loader, exporter and regression consumers. Asset-only assembly avoids retaining the native header, submeshes, material/texture tables, lookup, file IDs and batch diagnostics; transient native metadata remains necessary for conservative sharing. Retained binding diagnostics no longer store all/effective-preview dependency aggregates; regression capture derives these from retained pixel traits and material blend mode with the original recognition guard. Undeclared masks and native binding records remain for compatibility; F-034/F-045 remain partial for W7.9/W9.1 and F-044 remains partial for residual diagnostic/native-common duplication. F-026 assembly retention scope addressed by the asset-only path; existing owned container parsing retained. F-030 remains partial. No snapshot regeneration or shader semantic change intended. Two additional tests expected (1,881 total); local MSVC and runtime validation pending. W5 exit requires Debug and Release suites, RunValidation.ps1 -SkipBenchmarks, unchanged snapshots, four reference models including expected Waterfall rejection, Blender verification and final audit before M3. No routine benchmarks.
+
+## W5 exit audit — M3 acceptance
+
+The final condensed archive identifies branch `feature/refactor`, clean source revision `fe6d4df29bd619302b9ffc8e2acba38428c9c0c3`. All 357 manifest-listed file hashes matched. Both committed regression baseline JSON files are byte-identical to the W4 condensed archive. User reports successful final validation and indicates Debug, Release, regression, four-reference-asset and Blender checks complete. Expected final count is 1,881 per configuration; current W5 validation log and exact counts were not supplied, so runtime results are user-reported, not independently verified. Routine benchmarks intentionally deferred; no new performance claims.
+
+Source audit: complete geometry orchestration, direct validated topology lookup, cohesive borrowed native inputs, rendering-owned batch interpretation, deterministic first-occurrence conservative material sharing, authoritative common model ownership and asset-only reconstruction are present. Retained diagnostics no longer own common drafts or all/effective-preview dependency aggregates. Existing diagnostic-enabled loader/exporter paths remain transitional. No blocking defect identified in reviewed W5 scope. F-026, F-028, F-031, F-043, F-046 and F-048 resolved for scheduled scope; F-030 remains partial (complete shader expressions), F-034/F-045 remain partial (W7.9/W9.1 compatibility migration), F-044 remains partial (residual dependency duplication; review at W9.1). Linear material lookup remains a known quadratic worst-case tradeoff; no benchmark required absent evidence of significant slowdown.
+
+W5 implementation and source audit accepted for scheduled scope. Preserve final validation evidence with `ClearValidationArtifacts.ps1 -Milestone M3 -AllowNoBenchmarks`, review exact counts and expected Waterfall rejection, commit documentation/evidence and create `refactor-common-assets` only after local confirmation. Archive label M5 is a workstream label, not evidence of a formal Git milestone. W6 is next.
